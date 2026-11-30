@@ -9,5 +9,5 @@ description: >-
 schema_url: https://otel-industrial.github.io/schemas/industrial/0.0.1
 
 dependencies:
-  - name: otel
+  - schema_url: https://opentelemetry.io/schemas/1.42.0
     registry_path: https://github.com/open-telemetry/semantic-conventions/archive/refs/tags/v1.42.0.zip[model]
