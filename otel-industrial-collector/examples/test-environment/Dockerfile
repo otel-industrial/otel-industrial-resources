@@ -4,7 +4,7 @@
 # Build context is the repo root (compose.yaml and run-podman.sh set this).
 
 # ---- build stage: needs internet for Go modules -----------------------------
-FROM golang:1.26-bookworm AS build
+FROM docker.io/library/golang:1.26-bookworm AS build
 RUN apt-get update && apt-get install -y --no-install-recommends make \
  && rm -rf /var/lib/apt/lists/*
 WORKDIR /src
@@ -37,7 +37,7 @@ RUN cd /sim/sparkplug \
  && go build -o /out/sparkplug-simulator .
 
 # ---- run stage: no Go toolchain, unprivileged user --------------------------
-FROM debian:bookworm-slim
+FROM docker.io/library/debian:bookworm-slim
 RUN useradd --uid 10001 --no-create-home --shell /usr/sbin/nologin demo
 COPY --from=build /out/ /usr/local/bin/
 USER demo

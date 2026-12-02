@@ -38,10 +38,11 @@ services:
       # the OCB manifests. The first build downloads the .NET SDK image.
       context: https://github.com/bruegth/opentelemetry-collector-opcua-receiver.git#91d3129184f0439fb1a744e41096e68b1bc37392:testserver
     healthcheck:
-      # The receiver aborts collector startup if the server isn't listening yet.
-      test: ["CMD", "bash", "-c", "echo > /dev/tcp/127.0.0.1/4840"]
+      # The receiver aborts collector startup if the server isn't ready. Port 4840
+      # opens before the server can serve requests, so wait 5 s more after it opens.
+      test: ["CMD", "bash", "-c", "echo > /dev/tcp/127.0.0.1/4840 && sleep 5"]
       interval: 2s
-      timeout: 2s
+      timeout: 10s
       retries: 30
 
   gateway:
@@ -58,7 +59,7 @@ services:
       - ./collector.yaml:/etc/otelcol/collector.yaml:ro
 
   prometheus:
-    image: prom/prometheus:v3.5.0
+    image: docker.io/prom/prometheus:v3.5.0
     command:
       - --config.file=/etc/prometheus/prometheus.yaml
       - --storage.tsdb.path=/prometheus
@@ -69,10 +70,10 @@ services:
       - "127.0.0.1:9090:9090"
 
   loki:
-    image: grafana/loki:3.5.0    # OTLP logs on :3100/otlp; not published
+    image: docker.io/grafana/loki:3.5.0    # OTLP logs on :3100/otlp; not published
 
   grafana:
-    image: grafana/grafana:11.6.0
+    image: docker.io/grafana/grafana:11.6.0
     depends_on: [prometheus, loki]
     environment:
       GF_AUTH_ANONYMOUS_ENABLED: "true"

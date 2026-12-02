@@ -52,17 +52,18 @@ run modbus-sim "$IMAGE" modbus-simulator -addr 0.0.0.0:5020
 run enip-sim "$IMAGE" enip-simulator
 run prometheus -p 127.0.0.1:9090:9090 \
   -v "$PWD/prometheus.yaml:/etc/prometheus/prometheus.yaml:ro" \
-  prom/prometheus:v3.5.0 \
+  docker.io/prom/prometheus:v3.5.0 \
   --config.file=/etc/prometheus/prometheus.yaml --storage.tsdb.path=/prometheus --web.enable-otlp-receiver
-run loki grafana/loki:3.5.0
+run loki docker.io/grafana/loki:3.5.0
 run opcua-sim "$OPCUA_IMAGE"
 
-# The OPC UA receiver aborts collector startup if the server isn't listening
-# yet, so wait for port 4840 before starting the gateway.
+# The OPC UA receiver aborts collector startup if the server isn't ready, and
+# port 4840 opens before the server can serve requests. So wait for the line
+# the server logs once startup has finished.
 echo "==> Waiting for the OPC UA test server"
 ready=
 for _ in $(seq 1 60); do
-  if podman exec "$NET-opcua-sim" bash -c 'echo > /dev/tcp/127.0.0.1/4840' 2>/dev/null; then ready=1; break; fi
+  if podman logs "$NET-opcua-sim" 2>&1 | grep -q 'Press Ctrl+C to exit'; then ready=1; break; fi
   sleep 1
 done
 [ -n "$ready" ] || { echo "OPC UA test server did not start; see: podman logs $NET-opcua-sim"; exit 1; }
@@ -80,7 +81,7 @@ run grafana -p 127.0.0.1:3000:3000 \
   -v "$PWD/grafana/datasource.yaml:/etc/grafana/provisioning/datasources/datasource.yaml:ro" \
   -v "$PWD/grafana/dashboards.yaml:/etc/grafana/provisioning/dashboards/dashboards.yaml:ro" \
   -v "$PWD/grafana/dashboards:/var/lib/grafana/dashboards:ro" \
-  grafana/grafana:11.6.0
+  docker.io/grafana/grafana:11.6.0
 
 echo "==> Running. Grafana: http://localhost:3000  Prometheus: http://localhost:9090"
 echo "    Collector logs: podman logs -f $NET-gateway"
