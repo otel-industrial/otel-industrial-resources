@@ -1,0 +1,471 @@
+groups:
+  - id: metric_attributes.industrial.sensor.common
+    type: attribute_group
+    brief: Attributes common to industrial sensor metrics.
+    attributes:
+      - ref: hw.id
+        requirement_level: required
+      - ref: hw.name
+        requirement_level: recommended
+      - ref: hw.type
+        requirement_level:
+          recommended: When the core semantic conventions define a value for the component.
+      - ref: hw.sensor_location
+        requirement_level:
+          recommended: When the kernel exposes a label for the channel.
+      - ref: industrial.sensor.subsystem
+        requirement_level: required
+      - ref: industrial.sensor.axis
+        requirement_level:
+          conditionally_required: If the channel has an axis or quaternion component modifier.
+      - ref: industrial.sensor.modifier
+        requirement_level:
+          conditionally_required: If the channel has a modifier that is not an axis.
+
+  - id: metric_attributes.industrial.sensor.measurement
+    type: attribute_group
+    brief: Attributes of an industrial sensor metric that summarizes samples.
+    extends: metric_attributes.industrial.sensor.common
+    attributes:
+      - ref: industrial.sensor.statistic
+        requirement_level:
+          conditionally_required: If the value summarizes samples taken in the collection interval.
+
+  - id: metric_attributes.industrial.sensor.limit
+    type: attribute_group
+    brief: Attributes of an industrial sensor limit metric.
+    note: >
+      Limits come only from hwmon, which has no axis or modifier, so this
+      group does not extend the common group.
+    attributes:
+      - ref: hw.id
+        requirement_level: required
+      - ref: hw.name
+        requirement_level: recommended
+      - ref: hw.type
+        requirement_level:
+          recommended: When the core semantic conventions define a value for the component.
+      - ref: hw.sensor_location
+        requirement_level:
+          recommended: When the kernel exposes a label for the channel.
+      - ref: hw.limit_type
+        requirement_level: recommended
+      - ref: industrial.sensor.subsystem
+        requirement_level: required
+
+  - id: metric.industrial.sensor.current
+    type: metric
+    metric_name: industrial.sensor.current
+    stability: development
+    brief: "Electric current."
+    instrument: gauge
+    unit: "A"
+    extends: metric_attributes.industrial.sensor.measurement
+
+  - id: metric.industrial.sensor.altcurrent
+    type: metric
+    metric_name: industrial.sensor.altcurrent
+    stability: development
+    brief: "Alternating (AC) current."
+    instrument: gauge
+    unit: "A"
+    extends: metric_attributes.industrial.sensor.measurement
+
+  - id: metric.industrial.sensor.altvoltage
+    type: metric
+    metric_name: industrial.sensor.altvoltage
+    stability: development
+    brief: "Alternating (AC) voltage."
+    instrument: gauge
+    unit: "V"
+    extends: metric_attributes.industrial.sensor.measurement
+
+  - id: metric.industrial.sensor.acceleration
+    type: metric
+    metric_name: industrial.sensor.acceleration
+    stability: development
+    brief: "Linear acceleration."
+    instrument: gauge
+    unit: "m/s2"
+    extends: metric_attributes.industrial.sensor.measurement
+
+  - id: metric.industrial.sensor.angular_velocity
+    type: metric
+    metric_name: industrial.sensor.angular_velocity
+    stability: development
+    brief: "Angular velocity."
+    instrument: gauge
+    unit: "rad/s"
+    extends: metric_attributes.industrial.sensor.measurement
+
+  - id: metric.industrial.sensor.magnetic_field
+    type: metric
+    metric_name: industrial.sensor.magnetic_field
+    stability: development
+    brief: "Magnetic flux density."
+    instrument: gauge
+    unit: "T"
+    extends: metric_attributes.industrial.sensor.measurement
+
+  - id: metric.industrial.sensor.illuminance
+    type: metric
+    metric_name: industrial.sensor.illuminance
+    stability: development
+    brief: "Illuminance."
+    instrument: gauge
+    unit: "lx"
+    extends: metric_attributes.industrial.sensor.measurement
+
+  - id: metric.industrial.sensor.intensity
+    type: metric
+    metric_name: industrial.sensor.intensity
+    stability: development
+    brief: "Light intensity, in the device's own scale."
+    instrument: gauge
+    unit: "1"
+    extends: metric_attributes.industrial.sensor.measurement
+
+  - id: metric.industrial.sensor.proximity
+    type: metric
+    metric_name: industrial.sensor.proximity
+    stability: development
+    brief: "Proximity of an object to the sensor."
+    instrument: gauge
+    unit: "m"
+    extends: metric_attributes.industrial.sensor.measurement
+
+  - id: metric.industrial.sensor.inclination
+    type: metric
+    metric_name: industrial.sensor.inclination
+    stability: development
+    brief: "Inclination about an axis."
+    instrument: gauge
+    unit: "rad"
+    extends: metric_attributes.industrial.sensor.measurement
+
+  - id: metric.industrial.sensor.rotation
+    type: metric
+    metric_name: industrial.sensor.rotation
+    stability: development
+    brief: "Rotation as an angle: Euler angle, or rotation from north."
+    instrument: gauge
+    unit: "rad"
+    extends: metric_attributes.industrial.sensor.measurement
+
+  - id: metric.industrial.sensor.rotation.quaternion
+    type: metric
+    metric_name: industrial.sensor.rotation.quaternion
+    stability: development
+    brief: "Rotation as a component of a unit quaternion."
+    instrument: gauge
+    unit: "1"
+    extends: metric_attributes.industrial.sensor.measurement
+
+  - id: metric.industrial.sensor.angle
+    type: metric
+    metric_name: industrial.sensor.angle
+    stability: development
+    brief: "Angle of rotation."
+    instrument: gauge
+    unit: "rad"
+    extends: metric_attributes.industrial.sensor.measurement
+
+  - id: metric.industrial.sensor.capacitance
+    type: metric
+    metric_name: industrial.sensor.capacitance
+    stability: development
+    brief: "Capacitance."
+    instrument: gauge
+    unit: "F"
+    extends: metric_attributes.industrial.sensor.measurement
+
+  - id: metric.industrial.sensor.correlated_color_temperature
+    type: metric
+    metric_name: industrial.sensor.correlated_color_temperature
+    stability: development
+    brief: "Correlated color temperature of light."
+    instrument: gauge
+    unit: "K"
+    extends: metric_attributes.industrial.sensor.measurement
+
+  - id: metric.industrial.sensor.color_temperature
+    type: metric
+    metric_name: industrial.sensor.color_temperature
+    stability: development
+    brief: "Color temperature of light."
+    instrument: gauge
+    unit: "K"
+    extends: metric_attributes.industrial.sensor.measurement
+
+  - id: metric.industrial.sensor.pressure
+    type: metric
+    metric_name: industrial.sensor.pressure
+    stability: development
+    brief: "Pressure."
+    instrument: gauge
+    unit: "Pa"
+    extends: metric_attributes.industrial.sensor.measurement
+
+  - id: metric.industrial.sensor.humidity
+    type: metric
+    metric_name: industrial.sensor.humidity
+    stability: development
+    brief: "Relative humidity, as a fraction from 0 to 1."
+    instrument: gauge
+    unit: "1"
+    extends: metric_attributes.industrial.sensor.measurement
+
+  - id: metric.industrial.sensor.activity
+    type: metric
+    metric_name: industrial.sensor.activity
+    stability: development
+    brief: "Confidence that an activity is taking place, from 0 to 1."
+    instrument: gauge
+    unit: "1"
+    extends: metric_attributes.industrial.sensor.measurement
+
+  - id: metric.industrial.sensor.steps
+    type: metric
+    metric_name: industrial.sensor.steps
+    stability: development
+    brief: "Steps counted since the counter was last reset."
+    instrument: counter
+    unit: "{step}"
+    extends: metric_attributes.industrial.sensor.common
+
+  - id: metric.industrial.sensor.distance
+    type: metric
+    metric_name: industrial.sensor.distance
+    stability: development
+    brief: "Distance."
+    instrument: gauge
+    unit: "m"
+    extends: metric_attributes.industrial.sensor.measurement
+
+  - id: metric.industrial.sensor.velocity
+    type: metric
+    metric_name: industrial.sensor.velocity
+    stability: development
+    brief: "Linear velocity."
+    instrument: gauge
+    unit: "m/s"
+    extends: metric_attributes.industrial.sensor.measurement
+
+  - id: metric.industrial.sensor.concentration
+    type: metric
+    metric_name: industrial.sensor.concentration
+    stability: development
+    brief: "Concentration of a substance, as a fraction from 0 to 1."
+    instrument: gauge
+    unit: "1"
+    extends: metric_attributes.industrial.sensor.measurement
+
+  - id: metric.industrial.sensor.resistance
+    type: metric
+    metric_name: industrial.sensor.resistance
+    stability: development
+    brief: "Electrical resistance."
+    instrument: gauge
+    unit: "Ohm"
+    extends: metric_attributes.industrial.sensor.measurement
+
+  - id: metric.industrial.sensor.ph
+    type: metric
+    metric_name: industrial.sensor.ph
+    stability: development
+    brief: "Acidity or basicity (pH)."
+    instrument: gauge
+    unit: "[pH]"
+    extends: metric_attributes.industrial.sensor.measurement
+
+  - id: metric.industrial.sensor.uv_index
+    type: metric
+    metric_name: industrial.sensor.uv_index
+    stability: development
+    brief: "UV index."
+    instrument: gauge
+    unit: "1"
+    extends: metric_attributes.industrial.sensor.measurement
+
+  - id: metric.industrial.sensor.electrical_conductivity
+    type: metric
+    metric_name: industrial.sensor.electrical_conductivity
+    stability: development
+    brief: "Electrical conductivity."
+    instrument: gauge
+    unit: "S/m"
+    extends: metric_attributes.industrial.sensor.measurement
+
+  - id: metric.industrial.sensor.count
+    type: metric
+    metric_name: industrial.sensor.count
+    stability: development
+    brief: "Counter device count."
+    instrument: updowncounter
+    unit: "{count}"
+    extends: metric_attributes.industrial.sensor.common
+
+  - id: metric.industrial.sensor.gravity
+    type: metric
+    metric_name: industrial.sensor.gravity
+    stability: development
+    brief: "Gravitational acceleration."
+    instrument: gauge
+    unit: "m/s2"
+    extends: metric_attributes.industrial.sensor.measurement
+
+  - id: metric.industrial.sensor.position_relative
+    type: metric
+    metric_name: industrial.sensor.position_relative
+    stability: development
+    brief: "Position relative to the size of the sensing surface, from 0 to 1."
+    instrument: gauge
+    unit: "1"
+    extends: metric_attributes.industrial.sensor.measurement
+
+  - id: metric.industrial.sensor.phase
+    type: metric
+    metric_name: industrial.sensor.phase
+    stability: development
+    brief: "Phase difference."
+    instrument: gauge
+    unit: "rad"
+    extends: metric_attributes.industrial.sensor.measurement
+
+  - id: metric.industrial.sensor.mass_concentration
+    type: metric
+    metric_name: industrial.sensor.mass_concentration
+    stability: development
+    brief: "Mass concentration, for example of particulate matter."
+    instrument: gauge
+    unit: "g/m3"
+    extends: metric_attributes.industrial.sensor.measurement
+
+  - id: metric.industrial.sensor.delta_angle
+    type: metric
+    metric_name: industrial.sensor.delta_angle
+    stability: development
+    brief: "Angular displacement between two consecutive device samples."
+    instrument: gauge
+    unit: "rad"
+    extends: metric_attributes.industrial.sensor.measurement
+
+  - id: metric.industrial.sensor.delta_velocity
+    type: metric
+    metric_name: industrial.sensor.delta_velocity
+    stability: development
+    brief: "Change in linear velocity between two consecutive device samples."
+    instrument: gauge
+    unit: "m/s"
+    extends: metric_attributes.industrial.sensor.measurement
+
+  - id: metric.industrial.sensor.chromaticity
+    type: metric
+    metric_name: industrial.sensor.chromaticity
+    stability: development
+    brief: "CIE 1931 chromaticity coordinate."
+    instrument: gauge
+    unit: "1"
+    extends: metric_attributes.industrial.sensor.measurement
+
+  - id: metric.industrial.sensor.attention
+    type: metric
+    metric_name: industrial.sensor.attention
+    stability: development
+    brief: "Attention of the user to the system, from 0 to 1."
+    instrument: gauge
+    unit: "1"
+    extends: metric_attributes.industrial.sensor.measurement
+
+  - id: metric.industrial.sensor.coverage
+    type: metric
+    metric_name: industrial.sensor.coverage
+    stability: development
+    brief: "Fraction of the sensing element covered, from 0 to 1."
+    instrument: gauge
+    unit: "1"
+    extends: metric_attributes.industrial.sensor.measurement
+
+  - id: metric.industrial.sensor.volume_flow
+    type: metric
+    metric_name: industrial.sensor.volume_flow
+    stability: development
+    brief: "Volumetric flow rate."
+    instrument: gauge
+    unit: "m3/s"
+    extends: metric_attributes.industrial.sensor.measurement
+
+  - id: metric.industrial.sensor.frequency
+    type: metric
+    metric_name: industrial.sensor.frequency
+    stability: development
+    brief: "Frequency."
+    instrument: gauge
+    unit: "Hz"
+    extends: metric_attributes.industrial.sensor.measurement
+
+  - id: metric.industrial.sensor.pwm
+    type: metric
+    metric_name: industrial.sensor.pwm
+    stability: development
+    brief: "Pulse width modulation duty cycle, from 0 to 1."
+    instrument: gauge
+    unit: "1"
+    extends: metric_attributes.industrial.sensor.measurement
+
+  - id: metric.industrial.sensor.fan.target
+    type: metric
+    metric_name: industrial.sensor.fan.target
+    stability: development
+    brief: "Target fan speed."
+    instrument: gauge
+    unit: "rpm"
+    extends: metric_attributes.industrial.sensor.common
+
+  - id: metric.industrial.sensor.current.limit
+    type: metric
+    metric_name: industrial.sensor.current.limit
+    stability: development
+    brief: "Current limit."
+    instrument: gauge
+    unit: "A"
+    extends: metric_attributes.industrial.sensor.limit
+
+  - id: metric.industrial.sensor.humidity.limit
+    type: metric
+    metric_name: industrial.sensor.humidity.limit
+    stability: development
+    brief: "Relative humidity limit, as a fraction from 0 to 1."
+    instrument: gauge
+    unit: "1"
+    extends: metric_attributes.industrial.sensor.limit
+
+  - id: metric.industrial.sensor.power.limit
+    type: metric
+    metric_name: industrial.sensor.power.limit
+    stability: development
+    brief: "Power limit."
+    instrument: gauge
+    unit: "W"
+    extends: metric_attributes.industrial.sensor.limit
+
+  - id: metric.industrial.sensor.samples
+    type: metric
+    metric_name: industrial.sensor.samples
+    stability: development
+    brief: "Number of samples taken from a sensor channel in the collection interval."
+    note: >
+      The population behind each `industrial.sensor.statistic` value of the
+      channel.
+    instrument: gauge
+    unit: "{sample}"
+    extends: metric_attributes.industrial.sensor.common
+
+  - id: metric.industrial.sensor.samples.dropped
+    type: metric
+    metric_name: industrial.sensor.samples.dropped
+    stability: development
+    brief: "Number of samples lost to buffer overruns."
+    instrument: counter
+    unit: "{sample}"
+    extends: metric_attributes.industrial.sensor.common
