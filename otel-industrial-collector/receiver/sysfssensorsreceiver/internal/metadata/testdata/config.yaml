@@ -1,0 +1,511 @@
+default:
+all_set:
+  metrics:
+    hw.energy:
+      enabled: true
+      attributes: ["hw.id","hw.name","hw.sensor_location","hw.type","industrial.sensor.subsystem"]
+    hw.fan.speed:
+      enabled: true
+      attributes: ["hw.id","hw.name","hw.sensor_location","hw.type","industrial.sensor.axis","industrial.sensor.modifier","industrial.sensor.statistic","industrial.sensor.subsystem"]
+    hw.fan.speed.limit:
+      enabled: true
+      attributes: ["hw.id","hw.limit_type","hw.name","hw.sensor_location","hw.type","industrial.sensor.subsystem"]
+    hw.power:
+      enabled: true
+      attributes: ["hw.id","hw.name","hw.sensor_location","hw.type","industrial.sensor.axis","industrial.sensor.modifier","industrial.sensor.statistic","industrial.sensor.subsystem"]
+    hw.status:
+      enabled: true
+      attributes: ["hw.id","hw.name","hw.sensor_location","hw.state","hw.type","industrial.sensor.subsystem"]
+    hw.temperature:
+      enabled: true
+      attributes: ["hw.id","hw.name","hw.sensor_location","hw.type","industrial.sensor.axis","industrial.sensor.modifier","industrial.sensor.statistic","industrial.sensor.subsystem"]
+    hw.temperature.limit:
+      enabled: true
+      attributes: ["hw.id","hw.limit_type","hw.name","hw.sensor_location","hw.type","industrial.sensor.subsystem"]
+    hw.voltage:
+      enabled: true
+      attributes: ["hw.id","hw.name","hw.sensor_location","hw.type","industrial.sensor.axis","industrial.sensor.modifier","industrial.sensor.statistic","industrial.sensor.subsystem"]
+    hw.voltage.limit:
+      enabled: true
+      attributes: ["hw.id","hw.limit_type","hw.name","hw.sensor_location","hw.type","industrial.sensor.subsystem"]
+    hw.voltage.nominal:
+      enabled: true
+      attributes: ["hw.id","hw.name","hw.sensor_location","hw.type","industrial.sensor.subsystem"]
+    industrial.sensor.acceleration:
+      enabled: true
+      attributes: ["hw.id","hw.name","hw.sensor_location","hw.type","industrial.sensor.axis","industrial.sensor.modifier","industrial.sensor.statistic","industrial.sensor.subsystem"]
+    industrial.sensor.activity:
+      enabled: true
+      attributes: ["hw.id","hw.name","hw.sensor_location","hw.type","industrial.sensor.axis","industrial.sensor.modifier","industrial.sensor.statistic","industrial.sensor.subsystem"]
+    industrial.sensor.altcurrent:
+      enabled: true
+      attributes: ["hw.id","hw.name","hw.sensor_location","hw.type","industrial.sensor.axis","industrial.sensor.modifier","industrial.sensor.statistic","industrial.sensor.subsystem"]
+    industrial.sensor.altvoltage:
+      enabled: true
+      attributes: ["hw.id","hw.name","hw.sensor_location","hw.type","industrial.sensor.axis","industrial.sensor.modifier","industrial.sensor.statistic","industrial.sensor.subsystem"]
+    industrial.sensor.angle:
+      enabled: true
+      attributes: ["hw.id","hw.name","hw.sensor_location","hw.type","industrial.sensor.axis","industrial.sensor.modifier","industrial.sensor.statistic","industrial.sensor.subsystem"]
+    industrial.sensor.angular_velocity:
+      enabled: true
+      attributes: ["hw.id","hw.name","hw.sensor_location","hw.type","industrial.sensor.axis","industrial.sensor.modifier","industrial.sensor.statistic","industrial.sensor.subsystem"]
+    industrial.sensor.attention:
+      enabled: true
+      attributes: ["hw.id","hw.name","hw.sensor_location","hw.type","industrial.sensor.axis","industrial.sensor.modifier","industrial.sensor.statistic","industrial.sensor.subsystem"]
+    industrial.sensor.capacitance:
+      enabled: true
+      attributes: ["hw.id","hw.name","hw.sensor_location","hw.type","industrial.sensor.axis","industrial.sensor.modifier","industrial.sensor.statistic","industrial.sensor.subsystem"]
+    industrial.sensor.chromaticity:
+      enabled: true
+      attributes: ["hw.id","hw.name","hw.sensor_location","hw.type","industrial.sensor.axis","industrial.sensor.modifier","industrial.sensor.statistic","industrial.sensor.subsystem"]
+    industrial.sensor.color_temperature:
+      enabled: true
+      attributes: ["hw.id","hw.name","hw.sensor_location","hw.type","industrial.sensor.axis","industrial.sensor.modifier","industrial.sensor.statistic","industrial.sensor.subsystem"]
+    industrial.sensor.concentration:
+      enabled: true
+      attributes: ["hw.id","hw.name","hw.sensor_location","hw.type","industrial.sensor.axis","industrial.sensor.modifier","industrial.sensor.statistic","industrial.sensor.subsystem"]
+    industrial.sensor.correlated_color_temperature:
+      enabled: true
+      attributes: ["hw.id","hw.name","hw.sensor_location","hw.type","industrial.sensor.axis","industrial.sensor.modifier","industrial.sensor.statistic","industrial.sensor.subsystem"]
+    industrial.sensor.count:
+      enabled: true
+      attributes: ["hw.id","hw.name","hw.sensor_location","hw.type","industrial.sensor.axis","industrial.sensor.modifier","industrial.sensor.subsystem"]
+    industrial.sensor.coverage:
+      enabled: true
+      attributes: ["hw.id","hw.name","hw.sensor_location","hw.type","industrial.sensor.axis","industrial.sensor.modifier","industrial.sensor.statistic","industrial.sensor.subsystem"]
+    industrial.sensor.current:
+      enabled: true
+      attributes: ["hw.id","hw.name","hw.sensor_location","hw.type","industrial.sensor.axis","industrial.sensor.modifier","industrial.sensor.statistic","industrial.sensor.subsystem"]
+    industrial.sensor.current.limit:
+      enabled: true
+      attributes: ["hw.id","hw.limit_type","hw.name","hw.sensor_location","hw.type","industrial.sensor.subsystem"]
+    industrial.sensor.delta_angle:
+      enabled: true
+      attributes: ["hw.id","hw.name","hw.sensor_location","hw.type","industrial.sensor.axis","industrial.sensor.modifier","industrial.sensor.statistic","industrial.sensor.subsystem"]
+    industrial.sensor.delta_velocity:
+      enabled: true
+      attributes: ["hw.id","hw.name","hw.sensor_location","hw.type","industrial.sensor.axis","industrial.sensor.modifier","industrial.sensor.statistic","industrial.sensor.subsystem"]
+    industrial.sensor.distance:
+      enabled: true
+      attributes: ["hw.id","hw.name","hw.sensor_location","hw.type","industrial.sensor.axis","industrial.sensor.modifier","industrial.sensor.statistic","industrial.sensor.subsystem"]
+    industrial.sensor.electrical_conductivity:
+      enabled: true
+      attributes: ["hw.id","hw.name","hw.sensor_location","hw.type","industrial.sensor.axis","industrial.sensor.modifier","industrial.sensor.statistic","industrial.sensor.subsystem"]
+    industrial.sensor.fan.target:
+      enabled: true
+      attributes: ["hw.id","hw.name","hw.sensor_location","hw.type","industrial.sensor.axis","industrial.sensor.modifier","industrial.sensor.subsystem"]
+    industrial.sensor.frequency:
+      enabled: true
+      attributes: ["hw.id","hw.name","hw.sensor_location","hw.type","industrial.sensor.axis","industrial.sensor.modifier","industrial.sensor.statistic","industrial.sensor.subsystem"]
+    industrial.sensor.gravity:
+      enabled: true
+      attributes: ["hw.id","hw.name","hw.sensor_location","hw.type","industrial.sensor.axis","industrial.sensor.modifier","industrial.sensor.statistic","industrial.sensor.subsystem"]
+    industrial.sensor.humidity:
+      enabled: true
+      attributes: ["hw.id","hw.name","hw.sensor_location","hw.type","industrial.sensor.axis","industrial.sensor.modifier","industrial.sensor.statistic","industrial.sensor.subsystem"]
+    industrial.sensor.humidity.limit:
+      enabled: true
+      attributes: ["hw.id","hw.limit_type","hw.name","hw.sensor_location","hw.type","industrial.sensor.subsystem"]
+    industrial.sensor.illuminance:
+      enabled: true
+      attributes: ["hw.id","hw.name","hw.sensor_location","hw.type","industrial.sensor.axis","industrial.sensor.modifier","industrial.sensor.statistic","industrial.sensor.subsystem"]
+    industrial.sensor.inclination:
+      enabled: true
+      attributes: ["hw.id","hw.name","hw.sensor_location","hw.type","industrial.sensor.axis","industrial.sensor.modifier","industrial.sensor.statistic","industrial.sensor.subsystem"]
+    industrial.sensor.intensity:
+      enabled: true
+      attributes: ["hw.id","hw.name","hw.sensor_location","hw.type","industrial.sensor.axis","industrial.sensor.modifier","industrial.sensor.statistic","industrial.sensor.subsystem"]
+    industrial.sensor.magnetic_field:
+      enabled: true
+      attributes: ["hw.id","hw.name","hw.sensor_location","hw.type","industrial.sensor.axis","industrial.sensor.modifier","industrial.sensor.statistic","industrial.sensor.subsystem"]
+    industrial.sensor.mass_concentration:
+      enabled: true
+      attributes: ["hw.id","hw.name","hw.sensor_location","hw.type","industrial.sensor.axis","industrial.sensor.modifier","industrial.sensor.statistic","industrial.sensor.subsystem"]
+    industrial.sensor.ph:
+      enabled: true
+      attributes: ["hw.id","hw.name","hw.sensor_location","hw.type","industrial.sensor.axis","industrial.sensor.modifier","industrial.sensor.statistic","industrial.sensor.subsystem"]
+    industrial.sensor.phase:
+      enabled: true
+      attributes: ["hw.id","hw.name","hw.sensor_location","hw.type","industrial.sensor.axis","industrial.sensor.modifier","industrial.sensor.statistic","industrial.sensor.subsystem"]
+    industrial.sensor.position_relative:
+      enabled: true
+      attributes: ["hw.id","hw.name","hw.sensor_location","hw.type","industrial.sensor.axis","industrial.sensor.modifier","industrial.sensor.statistic","industrial.sensor.subsystem"]
+    industrial.sensor.power.limit:
+      enabled: true
+      attributes: ["hw.id","hw.limit_type","hw.name","hw.sensor_location","hw.type","industrial.sensor.subsystem"]
+    industrial.sensor.pressure:
+      enabled: true
+      attributes: ["hw.id","hw.name","hw.sensor_location","hw.type","industrial.sensor.axis","industrial.sensor.modifier","industrial.sensor.statistic","industrial.sensor.subsystem"]
+    industrial.sensor.proximity:
+      enabled: true
+      attributes: ["hw.id","hw.name","hw.sensor_location","hw.type","industrial.sensor.axis","industrial.sensor.modifier","industrial.sensor.statistic","industrial.sensor.subsystem"]
+    industrial.sensor.pwm:
+      enabled: true
+      attributes: ["hw.id","hw.name","hw.sensor_location","hw.type","industrial.sensor.axis","industrial.sensor.modifier","industrial.sensor.statistic","industrial.sensor.subsystem"]
+    industrial.sensor.resistance:
+      enabled: true
+      attributes: ["hw.id","hw.name","hw.sensor_location","hw.type","industrial.sensor.axis","industrial.sensor.modifier","industrial.sensor.statistic","industrial.sensor.subsystem"]
+    industrial.sensor.rotation:
+      enabled: true
+      attributes: ["hw.id","hw.name","hw.sensor_location","hw.type","industrial.sensor.axis","industrial.sensor.modifier","industrial.sensor.statistic","industrial.sensor.subsystem"]
+    industrial.sensor.rotation.quaternion:
+      enabled: true
+      attributes: ["hw.id","hw.name","hw.sensor_location","hw.type","industrial.sensor.axis","industrial.sensor.modifier","industrial.sensor.statistic","industrial.sensor.subsystem"]
+    industrial.sensor.samples:
+      enabled: true
+      attributes: ["hw.id","hw.name","hw.sensor_location","hw.type","industrial.sensor.axis","industrial.sensor.modifier","industrial.sensor.subsystem"]
+    industrial.sensor.samples.dropped:
+      enabled: true
+      attributes: ["hw.id","hw.name","hw.sensor_location","hw.type","industrial.sensor.axis","industrial.sensor.modifier","industrial.sensor.subsystem"]
+    industrial.sensor.steps:
+      enabled: true
+      attributes: ["hw.id","hw.name","hw.sensor_location","hw.type","industrial.sensor.axis","industrial.sensor.modifier","industrial.sensor.subsystem"]
+    industrial.sensor.uv_index:
+      enabled: true
+      attributes: ["hw.id","hw.name","hw.sensor_location","hw.type","industrial.sensor.axis","industrial.sensor.modifier","industrial.sensor.statistic","industrial.sensor.subsystem"]
+    industrial.sensor.velocity:
+      enabled: true
+      attributes: ["hw.id","hw.name","hw.sensor_location","hw.type","industrial.sensor.axis","industrial.sensor.modifier","industrial.sensor.statistic","industrial.sensor.subsystem"]
+    industrial.sensor.volume_flow:
+      enabled: true
+      attributes: ["hw.id","hw.name","hw.sensor_location","hw.type","industrial.sensor.axis","industrial.sensor.modifier","industrial.sensor.statistic","industrial.sensor.subsystem"]
+reaggregate_set:
+  metrics:
+    hw.energy:
+      enabled: true
+      attributes: ["hw.id","industrial.sensor.subsystem"]
+    hw.fan.speed:
+      enabled: true
+      attributes: ["hw.id","industrial.sensor.subsystem"]
+    hw.fan.speed.limit:
+      enabled: true
+      attributes: ["hw.id","industrial.sensor.subsystem"]
+    hw.power:
+      enabled: true
+      attributes: ["hw.id","industrial.sensor.subsystem"]
+    hw.status:
+      enabled: true
+      attributes: ["hw.id","hw.state","industrial.sensor.subsystem"]
+    hw.temperature:
+      enabled: true
+      attributes: ["hw.id","industrial.sensor.subsystem"]
+    hw.temperature.limit:
+      enabled: true
+      attributes: ["hw.id","industrial.sensor.subsystem"]
+    hw.voltage:
+      enabled: true
+      attributes: ["hw.id","industrial.sensor.subsystem"]
+    hw.voltage.limit:
+      enabled: true
+      attributes: ["hw.id","industrial.sensor.subsystem"]
+    hw.voltage.nominal:
+      enabled: true
+      attributes: ["hw.id","industrial.sensor.subsystem"]
+    industrial.sensor.acceleration:
+      enabled: true
+      attributes: ["hw.id","industrial.sensor.subsystem"]
+    industrial.sensor.activity:
+      enabled: true
+      attributes: ["hw.id","industrial.sensor.subsystem"]
+    industrial.sensor.altcurrent:
+      enabled: true
+      attributes: ["hw.id","industrial.sensor.subsystem"]
+    industrial.sensor.altvoltage:
+      enabled: true
+      attributes: ["hw.id","industrial.sensor.subsystem"]
+    industrial.sensor.angle:
+      enabled: true
+      attributes: ["hw.id","industrial.sensor.subsystem"]
+    industrial.sensor.angular_velocity:
+      enabled: true
+      attributes: ["hw.id","industrial.sensor.subsystem"]
+    industrial.sensor.attention:
+      enabled: true
+      attributes: ["hw.id","industrial.sensor.subsystem"]
+    industrial.sensor.capacitance:
+      enabled: true
+      attributes: ["hw.id","industrial.sensor.subsystem"]
+    industrial.sensor.chromaticity:
+      enabled: true
+      attributes: ["hw.id","industrial.sensor.subsystem"]
+    industrial.sensor.color_temperature:
+      enabled: true
+      attributes: ["hw.id","industrial.sensor.subsystem"]
+    industrial.sensor.concentration:
+      enabled: true
+      attributes: ["hw.id","industrial.sensor.subsystem"]
+    industrial.sensor.correlated_color_temperature:
+      enabled: true
+      attributes: ["hw.id","industrial.sensor.subsystem"]
+    industrial.sensor.count:
+      enabled: true
+      attributes: ["hw.id","industrial.sensor.subsystem"]
+    industrial.sensor.coverage:
+      enabled: true
+      attributes: ["hw.id","industrial.sensor.subsystem"]
+    industrial.sensor.current:
+      enabled: true
+      attributes: ["hw.id","industrial.sensor.subsystem"]
+    industrial.sensor.current.limit:
+      enabled: true
+      attributes: ["hw.id","industrial.sensor.subsystem"]
+    industrial.sensor.delta_angle:
+      enabled: true
+      attributes: ["hw.id","industrial.sensor.subsystem"]
+    industrial.sensor.delta_velocity:
+      enabled: true
+      attributes: ["hw.id","industrial.sensor.subsystem"]
+    industrial.sensor.distance:
+      enabled: true
+      attributes: ["hw.id","industrial.sensor.subsystem"]
+    industrial.sensor.electrical_conductivity:
+      enabled: true
+      attributes: ["hw.id","industrial.sensor.subsystem"]
+    industrial.sensor.fan.target:
+      enabled: true
+      attributes: ["hw.id","industrial.sensor.subsystem"]
+    industrial.sensor.frequency:
+      enabled: true
+      attributes: ["hw.id","industrial.sensor.subsystem"]
+    industrial.sensor.gravity:
+      enabled: true
+      attributes: ["hw.id","industrial.sensor.subsystem"]
+    industrial.sensor.humidity:
+      enabled: true
+      attributes: ["hw.id","industrial.sensor.subsystem"]
+    industrial.sensor.humidity.limit:
+      enabled: true
+      attributes: ["hw.id","industrial.sensor.subsystem"]
+    industrial.sensor.illuminance:
+      enabled: true
+      attributes: ["hw.id","industrial.sensor.subsystem"]
+    industrial.sensor.inclination:
+      enabled: true
+      attributes: ["hw.id","industrial.sensor.subsystem"]
+    industrial.sensor.intensity:
+      enabled: true
+      attributes: ["hw.id","industrial.sensor.subsystem"]
+    industrial.sensor.magnetic_field:
+      enabled: true
+      attributes: ["hw.id","industrial.sensor.subsystem"]
+    industrial.sensor.mass_concentration:
+      enabled: true
+      attributes: ["hw.id","industrial.sensor.subsystem"]
+    industrial.sensor.ph:
+      enabled: true
+      attributes: ["hw.id","industrial.sensor.subsystem"]
+    industrial.sensor.phase:
+      enabled: true
+      attributes: ["hw.id","industrial.sensor.subsystem"]
+    industrial.sensor.position_relative:
+      enabled: true
+      attributes: ["hw.id","industrial.sensor.subsystem"]
+    industrial.sensor.power.limit:
+      enabled: true
+      attributes: ["hw.id","industrial.sensor.subsystem"]
+    industrial.sensor.pressure:
+      enabled: true
+      attributes: ["hw.id","industrial.sensor.subsystem"]
+    industrial.sensor.proximity:
+      enabled: true
+      attributes: ["hw.id","industrial.sensor.subsystem"]
+    industrial.sensor.pwm:
+      enabled: true
+      attributes: ["hw.id","industrial.sensor.subsystem"]
+    industrial.sensor.resistance:
+      enabled: true
+      attributes: ["hw.id","industrial.sensor.subsystem"]
+    industrial.sensor.rotation:
+      enabled: true
+      attributes: ["hw.id","industrial.sensor.subsystem"]
+    industrial.sensor.rotation.quaternion:
+      enabled: true
+      attributes: ["hw.id","industrial.sensor.subsystem"]
+    industrial.sensor.samples:
+      enabled: true
+      attributes: ["hw.id","industrial.sensor.subsystem"]
+    industrial.sensor.samples.dropped:
+      enabled: true
+      attributes: ["hw.id","industrial.sensor.subsystem"]
+    industrial.sensor.steps:
+      enabled: true
+      attributes: ["hw.id","industrial.sensor.subsystem"]
+    industrial.sensor.uv_index:
+      enabled: true
+      attributes: ["hw.id","industrial.sensor.subsystem"]
+    industrial.sensor.velocity:
+      enabled: true
+      attributes: ["hw.id","industrial.sensor.subsystem"]
+    industrial.sensor.volume_flow:
+      enabled: true
+      attributes: ["hw.id","industrial.sensor.subsystem"]
+none_set:
+  metrics:
+    hw.energy:
+      enabled: false
+      attributes: ["hw.id","hw.name","hw.sensor_location","hw.type","industrial.sensor.subsystem"]
+    hw.fan.speed:
+      enabled: false
+      attributes: ["hw.id","hw.name","hw.sensor_location","hw.type","industrial.sensor.axis","industrial.sensor.modifier","industrial.sensor.statistic","industrial.sensor.subsystem"]
+    hw.fan.speed.limit:
+      enabled: false
+      attributes: ["hw.id","hw.limit_type","hw.name","hw.sensor_location","hw.type","industrial.sensor.subsystem"]
+    hw.power:
+      enabled: false
+      attributes: ["hw.id","hw.name","hw.sensor_location","hw.type","industrial.sensor.axis","industrial.sensor.modifier","industrial.sensor.statistic","industrial.sensor.subsystem"]
+    hw.status:
+      enabled: false
+      attributes: ["hw.id","hw.name","hw.sensor_location","hw.state","hw.type","industrial.sensor.subsystem"]
+    hw.temperature:
+      enabled: false
+      attributes: ["hw.id","hw.name","hw.sensor_location","hw.type","industrial.sensor.axis","industrial.sensor.modifier","industrial.sensor.statistic","industrial.sensor.subsystem"]
+    hw.temperature.limit:
+      enabled: false
+      attributes: ["hw.id","hw.limit_type","hw.name","hw.sensor_location","hw.type","industrial.sensor.subsystem"]
+    hw.voltage:
+      enabled: false
+      attributes: ["hw.id","hw.name","hw.sensor_location","hw.type","industrial.sensor.axis","industrial.sensor.modifier","industrial.sensor.statistic","industrial.sensor.subsystem"]
+    hw.voltage.limit:
+      enabled: false
+      attributes: ["hw.id","hw.limit_type","hw.name","hw.sensor_location","hw.type","industrial.sensor.subsystem"]
+    hw.voltage.nominal:
+      enabled: false
+      attributes: ["hw.id","hw.name","hw.sensor_location","hw.type","industrial.sensor.subsystem"]
+    industrial.sensor.acceleration:
+      enabled: false
+      attributes: ["hw.id","hw.name","hw.sensor_location","hw.type","industrial.sensor.axis","industrial.sensor.modifier","industrial.sensor.statistic","industrial.sensor.subsystem"]
+    industrial.sensor.activity:
+      enabled: false
+      attributes: ["hw.id","hw.name","hw.sensor_location","hw.type","industrial.sensor.axis","industrial.sensor.modifier","industrial.sensor.statistic","industrial.sensor.subsystem"]
+    industrial.sensor.altcurrent:
+      enabled: false
+      attributes: ["hw.id","hw.name","hw.sensor_location","hw.type","industrial.sensor.axis","industrial.sensor.modifier","industrial.sensor.statistic","industrial.sensor.subsystem"]
+    industrial.sensor.altvoltage:
+      enabled: false
+      attributes: ["hw.id","hw.name","hw.sensor_location","hw.type","industrial.sensor.axis","industrial.sensor.modifier","industrial.sensor.statistic","industrial.sensor.subsystem"]
+    industrial.sensor.angle:
+      enabled: false
+      attributes: ["hw.id","hw.name","hw.sensor_location","hw.type","industrial.sensor.axis","industrial.sensor.modifier","industrial.sensor.statistic","industrial.sensor.subsystem"]
+    industrial.sensor.angular_velocity:
+      enabled: false
+      attributes: ["hw.id","hw.name","hw.sensor_location","hw.type","industrial.sensor.axis","industrial.sensor.modifier","industrial.sensor.statistic","industrial.sensor.subsystem"]
+    industrial.sensor.attention:
+      enabled: false
+      attributes: ["hw.id","hw.name","hw.sensor_location","hw.type","industrial.sensor.axis","industrial.sensor.modifier","industrial.sensor.statistic","industrial.sensor.subsystem"]
+    industrial.sensor.capacitance:
+      enabled: false
+      attributes: ["hw.id","hw.name","hw.sensor_location","hw.type","industrial.sensor.axis","industrial.sensor.modifier","industrial.sensor.statistic","industrial.sensor.subsystem"]
+    industrial.sensor.chromaticity:
+      enabled: false
+      attributes: ["hw.id","hw.name","hw.sensor_location","hw.type","industrial.sensor.axis","industrial.sensor.modifier","industrial.sensor.statistic","industrial.sensor.subsystem"]
+    industrial.sensor.color_temperature:
+      enabled: false
+      attributes: ["hw.id","hw.name","hw.sensor_location","hw.type","industrial.sensor.axis","industrial.sensor.modifier","industrial.sensor.statistic","industrial.sensor.subsystem"]
+    industrial.sensor.concentration:
+      enabled: false
+      attributes: ["hw.id","hw.name","hw.sensor_location","hw.type","industrial.sensor.axis","industrial.sensor.modifier","industrial.sensor.statistic","industrial.sensor.subsystem"]
+    industrial.sensor.correlated_color_temperature:
+      enabled: false
+      attributes: ["hw.id","hw.name","hw.sensor_location","hw.type","industrial.sensor.axis","industrial.sensor.modifier","industrial.sensor.statistic","industrial.sensor.subsystem"]
+    industrial.sensor.count:
+      enabled: false
+      attributes: ["hw.id","hw.name","hw.sensor_location","hw.type","industrial.sensor.axis","industrial.sensor.modifier","industrial.sensor.subsystem"]
+    industrial.sensor.coverage:
+      enabled: false
+      attributes: ["hw.id","hw.name","hw.sensor_location","hw.type","industrial.sensor.axis","industrial.sensor.modifier","industrial.sensor.statistic","industrial.sensor.subsystem"]
+    industrial.sensor.current:
+      enabled: false
+      attributes: ["hw.id","hw.name","hw.sensor_location","hw.type","industrial.sensor.axis","industrial.sensor.modifier","industrial.sensor.statistic","industrial.sensor.subsystem"]
+    industrial.sensor.current.limit:
+      enabled: false
+      attributes: ["hw.id","hw.limit_type","hw.name","hw.sensor_location","hw.type","industrial.sensor.subsystem"]
+    industrial.sensor.delta_angle:
+      enabled: false
+      attributes: ["hw.id","hw.name","hw.sensor_location","hw.type","industrial.sensor.axis","industrial.sensor.modifier","industrial.sensor.statistic","industrial.sensor.subsystem"]
+    industrial.sensor.delta_velocity:
+      enabled: false
+      attributes: ["hw.id","hw.name","hw.sensor_location","hw.type","industrial.sensor.axis","industrial.sensor.modifier","industrial.sensor.statistic","industrial.sensor.subsystem"]
+    industrial.sensor.distance:
+      enabled: false
+      attributes: ["hw.id","hw.name","hw.sensor_location","hw.type","industrial.sensor.axis","industrial.sensor.modifier","industrial.sensor.statistic","industrial.sensor.subsystem"]
+    industrial.sensor.electrical_conductivity:
+      enabled: false
+      attributes: ["hw.id","hw.name","hw.sensor_location","hw.type","industrial.sensor.axis","industrial.sensor.modifier","industrial.sensor.statistic","industrial.sensor.subsystem"]
+    industrial.sensor.fan.target:
+      enabled: false
+      attributes: ["hw.id","hw.name","hw.sensor_location","hw.type","industrial.sensor.axis","industrial.sensor.modifier","industrial.sensor.subsystem"]
+    industrial.sensor.frequency:
+      enabled: false
+      attributes: ["hw.id","hw.name","hw.sensor_location","hw.type","industrial.sensor.axis","industrial.sensor.modifier","industrial.sensor.statistic","industrial.sensor.subsystem"]
+    industrial.sensor.gravity:
+      enabled: false
+      attributes: ["hw.id","hw.name","hw.sensor_location","hw.type","industrial.sensor.axis","industrial.sensor.modifier","industrial.sensor.statistic","industrial.sensor.subsystem"]
+    industrial.sensor.humidity:
+      enabled: false
+      attributes: ["hw.id","hw.name","hw.sensor_location","hw.type","industrial.sensor.axis","industrial.sensor.modifier","industrial.sensor.statistic","industrial.sensor.subsystem"]
+    industrial.sensor.humidity.limit:
+      enabled: false
+      attributes: ["hw.id","hw.limit_type","hw.name","hw.sensor_location","hw.type","industrial.sensor.subsystem"]
+    industrial.sensor.illuminance:
+      enabled: false
+      attributes: ["hw.id","hw.name","hw.sensor_location","hw.type","industrial.sensor.axis","industrial.sensor.modifier","industrial.sensor.statistic","industrial.sensor.subsystem"]
+    industrial.sensor.inclination:
+      enabled: false
+      attributes: ["hw.id","hw.name","hw.sensor_location","hw.type","industrial.sensor.axis","industrial.sensor.modifier","industrial.sensor.statistic","industrial.sensor.subsystem"]
+    industrial.sensor.intensity:
+      enabled: false
+      attributes: ["hw.id","hw.name","hw.sensor_location","hw.type","industrial.sensor.axis","industrial.sensor.modifier","industrial.sensor.statistic","industrial.sensor.subsystem"]
+    industrial.sensor.magnetic_field:
+      enabled: false
+      attributes: ["hw.id","hw.name","hw.sensor_location","hw.type","industrial.sensor.axis","industrial.sensor.modifier","industrial.sensor.statistic","industrial.sensor.subsystem"]
+    industrial.sensor.mass_concentration:
+      enabled: false
+      attributes: ["hw.id","hw.name","hw.sensor_location","hw.type","industrial.sensor.axis","industrial.sensor.modifier","industrial.sensor.statistic","industrial.sensor.subsystem"]
+    industrial.sensor.ph:
+      enabled: false
+      attributes: ["hw.id","hw.name","hw.sensor_location","hw.type","industrial.sensor.axis","industrial.sensor.modifier","industrial.sensor.statistic","industrial.sensor.subsystem"]
+    industrial.sensor.phase:
+      enabled: false
+      attributes: ["hw.id","hw.name","hw.sensor_location","hw.type","industrial.sensor.axis","industrial.sensor.modifier","industrial.sensor.statistic","industrial.sensor.subsystem"]
+    industrial.sensor.position_relative:
+      enabled: false
+      attributes: ["hw.id","hw.name","hw.sensor_location","hw.type","industrial.sensor.axis","industrial.sensor.modifier","industrial.sensor.statistic","industrial.sensor.subsystem"]
+    industrial.sensor.power.limit:
+      enabled: false
+      attributes: ["hw.id","hw.limit_type","hw.name","hw.sensor_location","hw.type","industrial.sensor.subsystem"]
+    industrial.sensor.pressure:
+      enabled: false
+      attributes: ["hw.id","hw.name","hw.sensor_location","hw.type","industrial.sensor.axis","industrial.sensor.modifier","industrial.sensor.statistic","industrial.sensor.subsystem"]
+    industrial.sensor.proximity:
+      enabled: false
+      attributes: ["hw.id","hw.name","hw.sensor_location","hw.type","industrial.sensor.axis","industrial.sensor.modifier","industrial.sensor.statistic","industrial.sensor.subsystem"]
+    industrial.sensor.pwm:
+      enabled: false
+      attributes: ["hw.id","hw.name","hw.sensor_location","hw.type","industrial.sensor.axis","industrial.sensor.modifier","industrial.sensor.statistic","industrial.sensor.subsystem"]
+    industrial.sensor.resistance:
+      enabled: false
+      attributes: ["hw.id","hw.name","hw.sensor_location","hw.type","industrial.sensor.axis","industrial.sensor.modifier","industrial.sensor.statistic","industrial.sensor.subsystem"]
+    industrial.sensor.rotation:
+      enabled: false
+      attributes: ["hw.id","hw.name","hw.sensor_location","hw.type","industrial.sensor.axis","industrial.sensor.modifier","industrial.sensor.statistic","industrial.sensor.subsystem"]
+    industrial.sensor.rotation.quaternion:
+      enabled: false
+      attributes: ["hw.id","hw.name","hw.sensor_location","hw.type","industrial.sensor.axis","industrial.sensor.modifier","industrial.sensor.statistic","industrial.sensor.subsystem"]
+    industrial.sensor.samples:
+      enabled: false
+      attributes: ["hw.id","hw.name","hw.sensor_location","hw.type","industrial.sensor.axis","industrial.sensor.modifier","industrial.sensor.subsystem"]
+    industrial.sensor.samples.dropped:
+      enabled: false
+      attributes: ["hw.id","hw.name","hw.sensor_location","hw.type","industrial.sensor.axis","industrial.sensor.modifier","industrial.sensor.subsystem"]
+    industrial.sensor.steps:
+      enabled: false
+      attributes: ["hw.id","hw.name","hw.sensor_location","hw.type","industrial.sensor.axis","industrial.sensor.modifier","industrial.sensor.subsystem"]
+    industrial.sensor.uv_index:
+      enabled: false
+      attributes: ["hw.id","hw.name","hw.sensor_location","hw.type","industrial.sensor.axis","industrial.sensor.modifier","industrial.sensor.statistic","industrial.sensor.subsystem"]
+    industrial.sensor.velocity:
+      enabled: false
+      attributes: ["hw.id","hw.name","hw.sensor_location","hw.type","industrial.sensor.axis","industrial.sensor.modifier","industrial.sensor.statistic","industrial.sensor.subsystem"]
+    industrial.sensor.volume_flow:
+      enabled: false
+      attributes: ["hw.id","hw.name","hw.sensor_location","hw.type","industrial.sensor.axis","industrial.sensor.modifier","industrial.sensor.statistic","industrial.sensor.subsystem"]
