@@ -1,0 +1,47 @@
+# No settings; everything uses defaults.
+sysfssensors:
+
+# Every setting the receiver exposes.
+sysfssensors/all_settings:
+  # How often values are reported.
+  collection_interval: 30s
+  # Delay before the first scrape.
+  initial_delay: 2s
+  # Where sysfs and /dev are mounted. Set these to the host mounts when the
+  # collector runs in a container.
+  root_path: /host/sys
+  dev_path: /host/dev
+  hwmon:
+    enabled: true
+  iio:
+    enabled: true
+    # Hz of sysfs polling per IIO device. 0 reads once per scrape.
+    sample_rate: 20
+  # Only channels matching an include filter are read (all when empty).
+  # device and type are path.Match globs.
+  include:
+    - subsystem: iio
+      device: "hts221*"
+      type: "*"
+    - subsystem: hwmon
+  # Channels matching an exclude filter are skipped.
+  exclude:
+    - subsystem: hwmon
+      device: "ucsi_*"
+  # Per-device overrides; the first match wins.
+  devices:
+    - match:
+        device: lsm9ds1_accel
+      mode: buffered
+      sample_rate: 400
+      statistics: [min, max, mean, rms, peak_to_peak]
+    - match:
+        subsystem: iio
+        device: "lps25h*"
+        type: pressure
+      mode: poll
+      statistics: [mean]
+  # Per-metric settings; unlisted metrics keep their defaults.
+  metrics:
+    industrial.sensor.samples:
+      enabled: false
