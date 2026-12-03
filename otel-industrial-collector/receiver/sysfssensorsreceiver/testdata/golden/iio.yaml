@@ -1,0 +1,2177 @@
+resourceMetrics:
+  - resource: {}
+    scopeMetrics:
+      - metrics:
+          - description: Temperature in degrees Celsius.
+            gauge:
+              dataPoints:
+                - asDouble: 42.708333326500004
+                  attributes:
+                    - key: hw.id
+                      value:
+                        stringValue: pci0000:00/0000:00:15.0/i2c_designware.0/i2c-1/1-005d/temp
+                    - key: hw.name
+                      value:
+                        stringValue: lps25h
+                    - key: hw.type
+                      value:
+                        stringValue: temperature
+                    - key: industrial.sensor.statistic
+                      value:
+                        stringValue: max
+                    - key: industrial.sensor.subsystem
+                      value:
+                        stringValue: iio
+                  startTimeUnixNano: "2000000"
+                  timeUnixNano: "1000000"
+                - asDouble: 42.708333326500004
+                  attributes:
+                    - key: hw.id
+                      value:
+                        stringValue: pci0000:00/0000:00:15.0/i2c_designware.0/i2c-1/1-005d/temp
+                    - key: hw.name
+                      value:
+                        stringValue: lps25h
+                    - key: hw.type
+                      value:
+                        stringValue: temperature
+                    - key: industrial.sensor.statistic
+                      value:
+                        stringValue: mean
+                    - key: industrial.sensor.subsystem
+                      value:
+                        stringValue: iio
+                  startTimeUnixNano: "2000000"
+                  timeUnixNano: "1000000"
+                - asDouble: 42.708333326500004
+                  attributes:
+                    - key: hw.id
+                      value:
+                        stringValue: pci0000:00/0000:00:15.0/i2c_designware.0/i2c-1/1-005d/temp
+                    - key: hw.name
+                      value:
+                        stringValue: lps25h
+                    - key: hw.type
+                      value:
+                        stringValue: temperature
+                    - key: industrial.sensor.statistic
+                      value:
+                        stringValue: min
+                    - key: industrial.sensor.subsystem
+                      value:
+                        stringValue: iio
+                  startTimeUnixNano: "2000000"
+                  timeUnixNano: "1000000"
+                - asDouble: 23.5
+                  attributes:
+                    - key: hw.id
+                      value:
+                        stringValue: pci0000:00/0000:00:15.0/i2c_designware.0/i2c-1/1-005f/temp
+                    - key: hw.name
+                      value:
+                        stringValue: hts221
+                    - key: hw.type
+                      value:
+                        stringValue: temperature
+                    - key: industrial.sensor.statistic
+                      value:
+                        stringValue: max
+                    - key: industrial.sensor.subsystem
+                      value:
+                        stringValue: iio
+                  startTimeUnixNano: "2000000"
+                  timeUnixNano: "1000000"
+                - asDouble: 23.5
+                  attributes:
+                    - key: hw.id
+                      value:
+                        stringValue: pci0000:00/0000:00:15.0/i2c_designware.0/i2c-1/1-005f/temp
+                    - key: hw.name
+                      value:
+                        stringValue: hts221
+                    - key: hw.type
+                      value:
+                        stringValue: temperature
+                    - key: industrial.sensor.statistic
+                      value:
+                        stringValue: rms
+                    - key: industrial.sensor.subsystem
+                      value:
+                        stringValue: iio
+                  startTimeUnixNano: "2000000"
+                  timeUnixNano: "1000000"
+                - asDouble: 21.5
+                  attributes:
+                    - key: hw.id
+                      value:
+                        stringValue: virtual/unnamed/temp
+                    - key: hw.name
+                      value:
+                        stringValue: unnamed
+                    - key: hw.type
+                      value:
+                        stringValue: temperature
+                    - key: industrial.sensor.statistic
+                      value:
+                        stringValue: max
+                    - key: industrial.sensor.subsystem
+                      value:
+                        stringValue: iio
+                  startTimeUnixNano: "2000000"
+                  timeUnixNano: "1000000"
+                - asDouble: 21.5
+                  attributes:
+                    - key: hw.id
+                      value:
+                        stringValue: virtual/unnamed/temp
+                    - key: hw.name
+                      value:
+                        stringValue: unnamed
+                    - key: hw.type
+                      value:
+                        stringValue: temperature
+                    - key: industrial.sensor.statistic
+                      value:
+                        stringValue: mean
+                    - key: industrial.sensor.subsystem
+                      value:
+                        stringValue: iio
+                  startTimeUnixNano: "2000000"
+                  timeUnixNano: "1000000"
+                - asDouble: 21.5
+                  attributes:
+                    - key: hw.id
+                      value:
+                        stringValue: virtual/unnamed/temp
+                    - key: hw.name
+                      value:
+                        stringValue: unnamed
+                    - key: hw.type
+                      value:
+                        stringValue: temperature
+                    - key: industrial.sensor.statistic
+                      value:
+                        stringValue: min
+                    - key: industrial.sensor.subsystem
+                      value:
+                        stringValue: iio
+                  startTimeUnixNano: "2000000"
+                  timeUnixNano: "1000000"
+            name: hw.temperature
+            unit: Cel
+          - description: Voltage measured by the sensor.
+            gauge:
+              dataPoints:
+                - asDouble: 0.001342331
+                  attributes:
+                    - key: hw.id
+                      value:
+                        stringValue: virtual/iio_dummy_part_no0/voltage0
+                    - key: hw.name
+                      value:
+                        stringValue: iio_dummy_part_no0
+                    - key: hw.type
+                      value:
+                        stringValue: voltage
+                    - key: industrial.sensor.statistic
+                      value:
+                        stringValue: max
+                    - key: industrial.sensor.subsystem
+                      value:
+                        stringValue: iio
+                  startTimeUnixNano: "2000000"
+                  timeUnixNano: "1000000"
+                - asDouble: 0.001342331
+                  attributes:
+                    - key: hw.id
+                      value:
+                        stringValue: virtual/iio_dummy_part_no0/voltage0
+                    - key: hw.name
+                      value:
+                        stringValue: iio_dummy_part_no0
+                    - key: hw.type
+                      value:
+                        stringValue: voltage
+                    - key: industrial.sensor.statistic
+                      value:
+                        stringValue: mean
+                    - key: industrial.sensor.subsystem
+                      value:
+                        stringValue: iio
+                  startTimeUnixNano: "2000000"
+                  timeUnixNano: "1000000"
+                - asDouble: 0.001342331
+                  attributes:
+                    - key: hw.id
+                      value:
+                        stringValue: virtual/iio_dummy_part_no0/voltage0
+                    - key: hw.name
+                      value:
+                        stringValue: iio_dummy_part_no0
+                    - key: hw.type
+                      value:
+                        stringValue: voltage
+                    - key: industrial.sensor.statistic
+                      value:
+                        stringValue: min
+                    - key: industrial.sensor.subsystem
+                      value:
+                        stringValue: iio
+                  startTimeUnixNano: "2000000"
+                  timeUnixNano: "1000000"
+                - asDouble: 0
+                  attributes:
+                    - key: hw.id
+                      value:
+                        stringValue: virtual/iio_dummy_part_no0/voltage0
+                    - key: hw.name
+                      value:
+                        stringValue: iio_dummy_part_no0
+                    - key: hw.type
+                      value:
+                        stringValue: voltage
+                    - key: industrial.sensor.statistic
+                      value:
+                        stringValue: peak_to_peak
+                    - key: industrial.sensor.subsystem
+                      value:
+                        stringValue: iio
+                  startTimeUnixNano: "2000000"
+                  timeUnixNano: "1000000"
+                - asDouble: 0.001342331
+                  attributes:
+                    - key: hw.id
+                      value:
+                        stringValue: virtual/iio_dummy_part_no0/voltage0
+                    - key: hw.name
+                      value:
+                        stringValue: iio_dummy_part_no0
+                    - key: hw.type
+                      value:
+                        stringValue: voltage
+                    - key: industrial.sensor.statistic
+                      value:
+                        stringValue: rms
+                    - key: industrial.sensor.subsystem
+                      value:
+                        stringValue: iio
+                  startTimeUnixNano: "2000000"
+                  timeUnixNano: "1000000"
+                - asDouble: 2.688e-06
+                  attributes:
+                    - key: hw.id
+                      value:
+                        stringValue: virtual/iio_dummy_part_no0/voltage1-voltage2
+                    - key: hw.name
+                      value:
+                        stringValue: iio_dummy_part_no0
+                    - key: hw.type
+                      value:
+                        stringValue: voltage
+                    - key: industrial.sensor.statistic
+                      value:
+                        stringValue: max
+                    - key: industrial.sensor.subsystem
+                      value:
+                        stringValue: iio
+                  startTimeUnixNano: "2000000"
+                  timeUnixNano: "1000000"
+                - asDouble: 2.688e-06
+                  attributes:
+                    - key: hw.id
+                      value:
+                        stringValue: virtual/iio_dummy_part_no0/voltage1-voltage2
+                    - key: hw.name
+                      value:
+                        stringValue: iio_dummy_part_no0
+                    - key: hw.type
+                      value:
+                        stringValue: voltage
+                    - key: industrial.sensor.statistic
+                      value:
+                        stringValue: mean
+                    - key: industrial.sensor.subsystem
+                      value:
+                        stringValue: iio
+                  startTimeUnixNano: "2000000"
+                  timeUnixNano: "1000000"
+                - asDouble: 2.688e-06
+                  attributes:
+                    - key: hw.id
+                      value:
+                        stringValue: virtual/iio_dummy_part_no0/voltage1-voltage2
+                    - key: hw.name
+                      value:
+                        stringValue: iio_dummy_part_no0
+                    - key: hw.type
+                      value:
+                        stringValue: voltage
+                    - key: industrial.sensor.statistic
+                      value:
+                        stringValue: min
+                    - key: industrial.sensor.subsystem
+                      value:
+                        stringValue: iio
+                  startTimeUnixNano: "2000000"
+                  timeUnixNano: "1000000"
+                - asDouble: 0
+                  attributes:
+                    - key: hw.id
+                      value:
+                        stringValue: virtual/iio_dummy_part_no0/voltage1-voltage2
+                    - key: hw.name
+                      value:
+                        stringValue: iio_dummy_part_no0
+                    - key: hw.type
+                      value:
+                        stringValue: voltage
+                    - key: industrial.sensor.statistic
+                      value:
+                        stringValue: peak_to_peak
+                    - key: industrial.sensor.subsystem
+                      value:
+                        stringValue: iio
+                  startTimeUnixNano: "2000000"
+                  timeUnixNano: "1000000"
+                - asDouble: 2.688e-06
+                  attributes:
+                    - key: hw.id
+                      value:
+                        stringValue: virtual/iio_dummy_part_no0/voltage1-voltage2
+                    - key: hw.name
+                      value:
+                        stringValue: iio_dummy_part_no0
+                    - key: hw.type
+                      value:
+                        stringValue: voltage
+                    - key: industrial.sensor.statistic
+                      value:
+                        stringValue: rms
+                    - key: industrial.sensor.subsystem
+                      value:
+                        stringValue: iio
+                  startTimeUnixNano: "2000000"
+                  timeUnixNano: "1000000"
+                - asDouble: 4.032e-06
+                  attributes:
+                    - key: hw.id
+                      value:
+                        stringValue: virtual/iio_dummy_part_no0/voltage3-voltage4
+                    - key: hw.name
+                      value:
+                        stringValue: iio_dummy_part_no0
+                    - key: hw.type
+                      value:
+                        stringValue: voltage
+                    - key: industrial.sensor.statistic
+                      value:
+                        stringValue: max
+                    - key: industrial.sensor.subsystem
+                      value:
+                        stringValue: iio
+                  startTimeUnixNano: "2000000"
+                  timeUnixNano: "1000000"
+                - asDouble: 4.032e-06
+                  attributes:
+                    - key: hw.id
+                      value:
+                        stringValue: virtual/iio_dummy_part_no0/voltage3-voltage4
+                    - key: hw.name
+                      value:
+                        stringValue: iio_dummy_part_no0
+                    - key: hw.type
+                      value:
+                        stringValue: voltage
+                    - key: industrial.sensor.statistic
+                      value:
+                        stringValue: mean
+                    - key: industrial.sensor.subsystem
+                      value:
+                        stringValue: iio
+                  startTimeUnixNano: "2000000"
+                  timeUnixNano: "1000000"
+                - asDouble: 4.032e-06
+                  attributes:
+                    - key: hw.id
+                      value:
+                        stringValue: virtual/iio_dummy_part_no0/voltage3-voltage4
+                    - key: hw.name
+                      value:
+                        stringValue: iio_dummy_part_no0
+                    - key: hw.type
+                      value:
+                        stringValue: voltage
+                    - key: industrial.sensor.statistic
+                      value:
+                        stringValue: min
+                    - key: industrial.sensor.subsystem
+                      value:
+                        stringValue: iio
+                  startTimeUnixNano: "2000000"
+                  timeUnixNano: "1000000"
+                - asDouble: 0
+                  attributes:
+                    - key: hw.id
+                      value:
+                        stringValue: virtual/iio_dummy_part_no0/voltage3-voltage4
+                    - key: hw.name
+                      value:
+                        stringValue: iio_dummy_part_no0
+                    - key: hw.type
+                      value:
+                        stringValue: voltage
+                    - key: industrial.sensor.statistic
+                      value:
+                        stringValue: peak_to_peak
+                    - key: industrial.sensor.subsystem
+                      value:
+                        stringValue: iio
+                  startTimeUnixNano: "2000000"
+                  timeUnixNano: "1000000"
+                - asDouble: 4.032e-06
+                  attributes:
+                    - key: hw.id
+                      value:
+                        stringValue: virtual/iio_dummy_part_no0/voltage3-voltage4
+                    - key: hw.name
+                      value:
+                        stringValue: iio_dummy_part_no0
+                    - key: hw.type
+                      value:
+                        stringValue: voltage
+                    - key: industrial.sensor.statistic
+                      value:
+                        stringValue: rms
+                    - key: industrial.sensor.subsystem
+                      value:
+                        stringValue: iio
+                  startTimeUnixNano: "2000000"
+                  timeUnixNano: "1000000"
+            name: hw.voltage
+            unit: V
+          - description: Linear acceleration.
+            gauge:
+              dataPoints:
+                - asDouble: 10
+                  attributes:
+                    - key: hw.id
+                      value:
+                        stringValue: virtual/iio_dummy_part_no0/accel_x
+                    - key: hw.name
+                      value:
+                        stringValue: iio_dummy_part_no0
+                    - key: hw.type
+                      value:
+                        stringValue: acceleration
+                    - key: industrial.sensor.axis
+                      value:
+                        stringValue: x
+                    - key: industrial.sensor.statistic
+                      value:
+                        stringValue: max
+                    - key: industrial.sensor.subsystem
+                      value:
+                        stringValue: iio
+                  startTimeUnixNano: "2000000"
+                  timeUnixNano: "1000000"
+                - asDouble: 10
+                  attributes:
+                    - key: hw.id
+                      value:
+                        stringValue: virtual/iio_dummy_part_no0/accel_x
+                    - key: hw.name
+                      value:
+                        stringValue: iio_dummy_part_no0
+                    - key: hw.type
+                      value:
+                        stringValue: acceleration
+                    - key: industrial.sensor.axis
+                      value:
+                        stringValue: x
+                    - key: industrial.sensor.statistic
+                      value:
+                        stringValue: mean
+                    - key: industrial.sensor.subsystem
+                      value:
+                        stringValue: iio
+                  startTimeUnixNano: "2000000"
+                  timeUnixNano: "1000000"
+                - asDouble: 10
+                  attributes:
+                    - key: hw.id
+                      value:
+                        stringValue: virtual/iio_dummy_part_no0/accel_x
+                    - key: hw.name
+                      value:
+                        stringValue: iio_dummy_part_no0
+                    - key: hw.type
+                      value:
+                        stringValue: acceleration
+                    - key: industrial.sensor.axis
+                      value:
+                        stringValue: x
+                    - key: industrial.sensor.statistic
+                      value:
+                        stringValue: min
+                    - key: industrial.sensor.subsystem
+                      value:
+                        stringValue: iio
+                  startTimeUnixNano: "2000000"
+                  timeUnixNano: "1000000"
+                - asDouble: 0
+                  attributes:
+                    - key: hw.id
+                      value:
+                        stringValue: virtual/iio_dummy_part_no0/accel_x
+                    - key: hw.name
+                      value:
+                        stringValue: iio_dummy_part_no0
+                    - key: hw.type
+                      value:
+                        stringValue: acceleration
+                    - key: industrial.sensor.axis
+                      value:
+                        stringValue: x
+                    - key: industrial.sensor.statistic
+                      value:
+                        stringValue: peak_to_peak
+                    - key: industrial.sensor.subsystem
+                      value:
+                        stringValue: iio
+                  startTimeUnixNano: "2000000"
+                  timeUnixNano: "1000000"
+                - asDouble: 10
+                  attributes:
+                    - key: hw.id
+                      value:
+                        stringValue: virtual/iio_dummy_part_no0/accel_x
+                    - key: hw.name
+                      value:
+                        stringValue: iio_dummy_part_no0
+                    - key: hw.type
+                      value:
+                        stringValue: acceleration
+                    - key: industrial.sensor.axis
+                      value:
+                        stringValue: x
+                    - key: industrial.sensor.statistic
+                      value:
+                        stringValue: rms
+                    - key: industrial.sensor.subsystem
+                      value:
+                        stringValue: iio
+                  startTimeUnixNano: "2000000"
+                  timeUnixNano: "1000000"
+                - asDouble: 20
+                  attributes:
+                    - key: hw.id
+                      value:
+                        stringValue: virtual/iio_dummy_part_no0/accel_y
+                    - key: hw.name
+                      value:
+                        stringValue: iio_dummy_part_no0
+                    - key: hw.type
+                      value:
+                        stringValue: acceleration
+                    - key: industrial.sensor.axis
+                      value:
+                        stringValue: "y"
+                    - key: industrial.sensor.statistic
+                      value:
+                        stringValue: max
+                    - key: industrial.sensor.subsystem
+                      value:
+                        stringValue: iio
+                  startTimeUnixNano: "2000000"
+                  timeUnixNano: "1000000"
+                - asDouble: 20
+                  attributes:
+                    - key: hw.id
+                      value:
+                        stringValue: virtual/iio_dummy_part_no0/accel_y
+                    - key: hw.name
+                      value:
+                        stringValue: iio_dummy_part_no0
+                    - key: hw.type
+                      value:
+                        stringValue: acceleration
+                    - key: industrial.sensor.axis
+                      value:
+                        stringValue: "y"
+                    - key: industrial.sensor.statistic
+                      value:
+                        stringValue: mean
+                    - key: industrial.sensor.subsystem
+                      value:
+                        stringValue: iio
+                  startTimeUnixNano: "2000000"
+                  timeUnixNano: "1000000"
+                - asDouble: 20
+                  attributes:
+                    - key: hw.id
+                      value:
+                        stringValue: virtual/iio_dummy_part_no0/accel_y
+                    - key: hw.name
+                      value:
+                        stringValue: iio_dummy_part_no0
+                    - key: hw.type
+                      value:
+                        stringValue: acceleration
+                    - key: industrial.sensor.axis
+                      value:
+                        stringValue: "y"
+                    - key: industrial.sensor.statistic
+                      value:
+                        stringValue: min
+                    - key: industrial.sensor.subsystem
+                      value:
+                        stringValue: iio
+                  startTimeUnixNano: "2000000"
+                  timeUnixNano: "1000000"
+                - asDouble: 0
+                  attributes:
+                    - key: hw.id
+                      value:
+                        stringValue: virtual/iio_dummy_part_no0/accel_y
+                    - key: hw.name
+                      value:
+                        stringValue: iio_dummy_part_no0
+                    - key: hw.type
+                      value:
+                        stringValue: acceleration
+                    - key: industrial.sensor.axis
+                      value:
+                        stringValue: "y"
+                    - key: industrial.sensor.statistic
+                      value:
+                        stringValue: peak_to_peak
+                    - key: industrial.sensor.subsystem
+                      value:
+                        stringValue: iio
+                  startTimeUnixNano: "2000000"
+                  timeUnixNano: "1000000"
+                - asDouble: 20
+                  attributes:
+                    - key: hw.id
+                      value:
+                        stringValue: virtual/iio_dummy_part_no0/accel_y
+                    - key: hw.name
+                      value:
+                        stringValue: iio_dummy_part_no0
+                    - key: hw.type
+                      value:
+                        stringValue: acceleration
+                    - key: industrial.sensor.axis
+                      value:
+                        stringValue: "y"
+                    - key: industrial.sensor.statistic
+                      value:
+                        stringValue: rms
+                    - key: industrial.sensor.subsystem
+                      value:
+                        stringValue: iio
+                  startTimeUnixNano: "2000000"
+                  timeUnixNano: "1000000"
+                - asDouble: 30
+                  attributes:
+                    - key: hw.id
+                      value:
+                        stringValue: virtual/iio_dummy_part_no0/accel_z
+                    - key: hw.name
+                      value:
+                        stringValue: iio_dummy_part_no0
+                    - key: hw.type
+                      value:
+                        stringValue: acceleration
+                    - key: industrial.sensor.axis
+                      value:
+                        stringValue: z
+                    - key: industrial.sensor.statistic
+                      value:
+                        stringValue: max
+                    - key: industrial.sensor.subsystem
+                      value:
+                        stringValue: iio
+                  startTimeUnixNano: "2000000"
+                  timeUnixNano: "1000000"
+                - asDouble: 30
+                  attributes:
+                    - key: hw.id
+                      value:
+                        stringValue: virtual/iio_dummy_part_no0/accel_z
+                    - key: hw.name
+                      value:
+                        stringValue: iio_dummy_part_no0
+                    - key: hw.type
+                      value:
+                        stringValue: acceleration
+                    - key: industrial.sensor.axis
+                      value:
+                        stringValue: z
+                    - key: industrial.sensor.statistic
+                      value:
+                        stringValue: mean
+                    - key: industrial.sensor.subsystem
+                      value:
+                        stringValue: iio
+                  startTimeUnixNano: "2000000"
+                  timeUnixNano: "1000000"
+                - asDouble: 30
+                  attributes:
+                    - key: hw.id
+                      value:
+                        stringValue: virtual/iio_dummy_part_no0/accel_z
+                    - key: hw.name
+                      value:
+                        stringValue: iio_dummy_part_no0
+                    - key: hw.type
+                      value:
+                        stringValue: acceleration
+                    - key: industrial.sensor.axis
+                      value:
+                        stringValue: z
+                    - key: industrial.sensor.statistic
+                      value:
+                        stringValue: min
+                    - key: industrial.sensor.subsystem
+                      value:
+                        stringValue: iio
+                  startTimeUnixNano: "2000000"
+                  timeUnixNano: "1000000"
+                - asDouble: 0
+                  attributes:
+                    - key: hw.id
+                      value:
+                        stringValue: virtual/iio_dummy_part_no0/accel_z
+                    - key: hw.name
+                      value:
+                        stringValue: iio_dummy_part_no0
+                    - key: hw.type
+                      value:
+                        stringValue: acceleration
+                    - key: industrial.sensor.axis
+                      value:
+                        stringValue: z
+                    - key: industrial.sensor.statistic
+                      value:
+                        stringValue: peak_to_peak
+                    - key: industrial.sensor.subsystem
+                      value:
+                        stringValue: iio
+                  startTimeUnixNano: "2000000"
+                  timeUnixNano: "1000000"
+                - asDouble: 30
+                  attributes:
+                    - key: hw.id
+                      value:
+                        stringValue: virtual/iio_dummy_part_no0/accel_z
+                    - key: hw.name
+                      value:
+                        stringValue: iio_dummy_part_no0
+                    - key: hw.type
+                      value:
+                        stringValue: acceleration
+                    - key: industrial.sensor.axis
+                      value:
+                        stringValue: z
+                    - key: industrial.sensor.statistic
+                      value:
+                        stringValue: rms
+                    - key: industrial.sensor.subsystem
+                      value:
+                        stringValue: iio
+                  startTimeUnixNano: "2000000"
+                  timeUnixNano: "1000000"
+            name: industrial.sensor.acceleration
+            unit: m/s2
+          - description: Confidence that an activity is taking place, from 0 to 1.
+            gauge:
+              dataPoints:
+                - asDouble: 0.3
+                  attributes:
+                    - key: hw.id
+                      value:
+                        stringValue: virtual/iio_dummy_part_no0/activity_running
+                    - key: hw.name
+                      value:
+                        stringValue: iio_dummy_part_no0
+                    - key: hw.type
+                      value:
+                        stringValue: activity
+                    - key: industrial.sensor.modifier
+                      value:
+                        stringValue: running
+                    - key: industrial.sensor.statistic
+                      value:
+                        stringValue: max
+                    - key: industrial.sensor.subsystem
+                      value:
+                        stringValue: iio
+                  startTimeUnixNano: "2000000"
+                  timeUnixNano: "1000000"
+                - asDouble: 0.3
+                  attributes:
+                    - key: hw.id
+                      value:
+                        stringValue: virtual/iio_dummy_part_no0/activity_running
+                    - key: hw.name
+                      value:
+                        stringValue: iio_dummy_part_no0
+                    - key: hw.type
+                      value:
+                        stringValue: activity
+                    - key: industrial.sensor.modifier
+                      value:
+                        stringValue: running
+                    - key: industrial.sensor.statistic
+                      value:
+                        stringValue: mean
+                    - key: industrial.sensor.subsystem
+                      value:
+                        stringValue: iio
+                  startTimeUnixNano: "2000000"
+                  timeUnixNano: "1000000"
+                - asDouble: 0.3
+                  attributes:
+                    - key: hw.id
+                      value:
+                        stringValue: virtual/iio_dummy_part_no0/activity_running
+                    - key: hw.name
+                      value:
+                        stringValue: iio_dummy_part_no0
+                    - key: hw.type
+                      value:
+                        stringValue: activity
+                    - key: industrial.sensor.modifier
+                      value:
+                        stringValue: running
+                    - key: industrial.sensor.statistic
+                      value:
+                        stringValue: min
+                    - key: industrial.sensor.subsystem
+                      value:
+                        stringValue: iio
+                  startTimeUnixNano: "2000000"
+                  timeUnixNano: "1000000"
+                - asDouble: 0.65
+                  attributes:
+                    - key: hw.id
+                      value:
+                        stringValue: virtual/iio_dummy_part_no0/activity_walking
+                    - key: hw.name
+                      value:
+                        stringValue: iio_dummy_part_no0
+                    - key: hw.type
+                      value:
+                        stringValue: activity
+                    - key: industrial.sensor.modifier
+                      value:
+                        stringValue: walking
+                    - key: industrial.sensor.statistic
+                      value:
+                        stringValue: max
+                    - key: industrial.sensor.subsystem
+                      value:
+                        stringValue: iio
+                  startTimeUnixNano: "2000000"
+                  timeUnixNano: "1000000"
+                - asDouble: 0.65
+                  attributes:
+                    - key: hw.id
+                      value:
+                        stringValue: virtual/iio_dummy_part_no0/activity_walking
+                    - key: hw.name
+                      value:
+                        stringValue: iio_dummy_part_no0
+                    - key: hw.type
+                      value:
+                        stringValue: activity
+                    - key: industrial.sensor.modifier
+                      value:
+                        stringValue: walking
+                    - key: industrial.sensor.statistic
+                      value:
+                        stringValue: mean
+                    - key: industrial.sensor.subsystem
+                      value:
+                        stringValue: iio
+                  startTimeUnixNano: "2000000"
+                  timeUnixNano: "1000000"
+                - asDouble: 0.65
+                  attributes:
+                    - key: hw.id
+                      value:
+                        stringValue: virtual/iio_dummy_part_no0/activity_walking
+                    - key: hw.name
+                      value:
+                        stringValue: iio_dummy_part_no0
+                    - key: hw.type
+                      value:
+                        stringValue: activity
+                    - key: industrial.sensor.modifier
+                      value:
+                        stringValue: walking
+                    - key: industrial.sensor.statistic
+                      value:
+                        stringValue: min
+                    - key: industrial.sensor.subsystem
+                      value:
+                        stringValue: iio
+                  startTimeUnixNano: "2000000"
+                  timeUnixNano: "1000000"
+            name: industrial.sensor.activity
+            unit: "1"
+          - description: Relative humidity, as a fraction from 0 to 1.
+            gauge:
+              dataPoints:
+                - asDouble: 0.5078125
+                  attributes:
+                    - key: hw.id
+                      value:
+                        stringValue: pci0000:00/0000:00:15.0/i2c_designware.0/i2c-1/1-005f/humidityrelative
+                    - key: hw.name
+                      value:
+                        stringValue: hts221
+                    - key: hw.type
+                      value:
+                        stringValue: humidity
+                    - key: industrial.sensor.statistic
+                      value:
+                        stringValue: max
+                    - key: industrial.sensor.subsystem
+                      value:
+                        stringValue: iio
+                  startTimeUnixNano: "2000000"
+                  timeUnixNano: "1000000"
+                - asDouble: 0.5078125
+                  attributes:
+                    - key: hw.id
+                      value:
+                        stringValue: pci0000:00/0000:00:15.0/i2c_designware.0/i2c-1/1-005f/humidityrelative
+                    - key: hw.name
+                      value:
+                        stringValue: hts221
+                    - key: hw.type
+                      value:
+                        stringValue: humidity
+                    - key: industrial.sensor.statistic
+                      value:
+                        stringValue: rms
+                    - key: industrial.sensor.subsystem
+                      value:
+                        stringValue: iio
+                  startTimeUnixNano: "2000000"
+                  timeUnixNano: "1000000"
+            name: industrial.sensor.humidity
+            unit: "1"
+          - description: Illuminance.
+            gauge:
+              dataPoints:
+                - asDouble: 250
+                  attributes:
+                    - key: hw.id
+                      value:
+                        stringValue: platform/light/illuminance
+                    - key: hw.name
+                      value:
+                        stringValue: light
+                    - key: hw.type
+                      value:
+                        stringValue: illuminance
+                    - key: industrial.sensor.statistic
+                      value:
+                        stringValue: max
+                    - key: industrial.sensor.subsystem
+                      value:
+                        stringValue: iio
+                  startTimeUnixNano: "2000000"
+                  timeUnixNano: "1000000"
+                - asDouble: 250
+                  attributes:
+                    - key: hw.id
+                      value:
+                        stringValue: platform/light/illuminance
+                    - key: hw.name
+                      value:
+                        stringValue: light
+                    - key: hw.type
+                      value:
+                        stringValue: illuminance
+                    - key: industrial.sensor.statistic
+                      value:
+                        stringValue: mean
+                    - key: industrial.sensor.subsystem
+                      value:
+                        stringValue: iio
+                  startTimeUnixNano: "2000000"
+                  timeUnixNano: "1000000"
+                - asDouble: 250
+                  attributes:
+                    - key: hw.id
+                      value:
+                        stringValue: platform/light/illuminance
+                    - key: hw.name
+                      value:
+                        stringValue: light
+                    - key: hw.type
+                      value:
+                        stringValue: illuminance
+                    - key: industrial.sensor.statistic
+                      value:
+                        stringValue: min
+                    - key: industrial.sensor.subsystem
+                      value:
+                        stringValue: iio
+                  startTimeUnixNano: "2000000"
+                  timeUnixNano: "1000000"
+            name: industrial.sensor.illuminance
+            unit: lx
+          - description: Light intensity, in the device's own scale.
+            gauge:
+              dataPoints:
+                - asDouble: 321
+                  attributes:
+                    - key: hw.id
+                      value:
+                        stringValue: platform/light/intensity_ir
+                    - key: hw.name
+                      value:
+                        stringValue: light
+                    - key: hw.type
+                      value:
+                        stringValue: intensity
+                    - key: industrial.sensor.modifier
+                      value:
+                        stringValue: ir
+                    - key: industrial.sensor.statistic
+                      value:
+                        stringValue: max
+                    - key: industrial.sensor.subsystem
+                      value:
+                        stringValue: iio
+                  startTimeUnixNano: "2000000"
+                  timeUnixNano: "1000000"
+                - asDouble: 321
+                  attributes:
+                    - key: hw.id
+                      value:
+                        stringValue: platform/light/intensity_ir
+                    - key: hw.name
+                      value:
+                        stringValue: light
+                    - key: hw.type
+                      value:
+                        stringValue: intensity
+                    - key: industrial.sensor.modifier
+                      value:
+                        stringValue: ir
+                    - key: industrial.sensor.statistic
+                      value:
+                        stringValue: mean
+                    - key: industrial.sensor.subsystem
+                      value:
+                        stringValue: iio
+                  startTimeUnixNano: "2000000"
+                  timeUnixNano: "1000000"
+                - asDouble: 321
+                  attributes:
+                    - key: hw.id
+                      value:
+                        stringValue: platform/light/intensity_ir
+                    - key: hw.name
+                      value:
+                        stringValue: light
+                    - key: hw.type
+                      value:
+                        stringValue: intensity
+                    - key: industrial.sensor.modifier
+                      value:
+                        stringValue: ir
+                    - key: industrial.sensor.statistic
+                      value:
+                        stringValue: min
+                    - key: industrial.sensor.subsystem
+                      value:
+                        stringValue: iio
+                  startTimeUnixNano: "2000000"
+                  timeUnixNano: "1000000"
+            name: industrial.sensor.intensity
+            unit: "1"
+          - description: Pressure.
+            gauge:
+              dataPoints:
+                - asDouble: 99999.744
+                  attributes:
+                    - key: hw.id
+                      value:
+                        stringValue: pci0000:00/0000:00:15.0/i2c_designware.0/i2c-1/1-005d/pressure
+                    - key: hw.name
+                      value:
+                        stringValue: lps25h
+                    - key: hw.type
+                      value:
+                        stringValue: pressure
+                    - key: industrial.sensor.statistic
+                      value:
+                        stringValue: max
+                    - key: industrial.sensor.subsystem
+                      value:
+                        stringValue: iio
+                  startTimeUnixNano: "2000000"
+                  timeUnixNano: "1000000"
+                - asDouble: 99999.744
+                  attributes:
+                    - key: hw.id
+                      value:
+                        stringValue: pci0000:00/0000:00:15.0/i2c_designware.0/i2c-1/1-005d/pressure
+                    - key: hw.name
+                      value:
+                        stringValue: lps25h
+                    - key: hw.type
+                      value:
+                        stringValue: pressure
+                    - key: industrial.sensor.statistic
+                      value:
+                        stringValue: mean
+                    - key: industrial.sensor.subsystem
+                      value:
+                        stringValue: iio
+                  startTimeUnixNano: "2000000"
+                  timeUnixNano: "1000000"
+                - asDouble: 99999.744
+                  attributes:
+                    - key: hw.id
+                      value:
+                        stringValue: pci0000:00/0000:00:15.0/i2c_designware.0/i2c-1/1-005d/pressure
+                    - key: hw.name
+                      value:
+                        stringValue: lps25h
+                    - key: hw.type
+                      value:
+                        stringValue: pressure
+                    - key: industrial.sensor.statistic
+                      value:
+                        stringValue: min
+                    - key: industrial.sensor.subsystem
+                      value:
+                        stringValue: iio
+                  startTimeUnixNano: "2000000"
+                  timeUnixNano: "1000000"
+            name: industrial.sensor.pressure
+            unit: Pa
+          - description: 'Rotation as an angle: Euler angle, or rotation from north.'
+            gauge:
+              dataPoints:
+                - asDouble: 1.5707963267948966
+                  attributes:
+                    - key: hw.id
+                      value:
+                        stringValue: platform/orient/rot_yaw
+                    - key: hw.name
+                      value:
+                        stringValue: orient
+                    - key: hw.type
+                      value:
+                        stringValue: rotation
+                    - key: industrial.sensor.modifier
+                      value:
+                        stringValue: yaw
+                    - key: industrial.sensor.statistic
+                      value:
+                        stringValue: max
+                    - key: industrial.sensor.subsystem
+                      value:
+                        stringValue: iio
+                  startTimeUnixNano: "2000000"
+                  timeUnixNano: "1000000"
+                - asDouble: 1.5707963267948966
+                  attributes:
+                    - key: hw.id
+                      value:
+                        stringValue: platform/orient/rot_yaw
+                    - key: hw.name
+                      value:
+                        stringValue: orient
+                    - key: hw.type
+                      value:
+                        stringValue: rotation
+                    - key: industrial.sensor.modifier
+                      value:
+                        stringValue: yaw
+                    - key: industrial.sensor.statistic
+                      value:
+                        stringValue: mean
+                    - key: industrial.sensor.subsystem
+                      value:
+                        stringValue: iio
+                  startTimeUnixNano: "2000000"
+                  timeUnixNano: "1000000"
+                - asDouble: 1.5707963267948966
+                  attributes:
+                    - key: hw.id
+                      value:
+                        stringValue: platform/orient/rot_yaw
+                    - key: hw.name
+                      value:
+                        stringValue: orient
+                    - key: hw.type
+                      value:
+                        stringValue: rotation
+                    - key: industrial.sensor.modifier
+                      value:
+                        stringValue: yaw
+                    - key: industrial.sensor.statistic
+                      value:
+                        stringValue: min
+                    - key: industrial.sensor.subsystem
+                      value:
+                        stringValue: iio
+                  startTimeUnixNano: "2000000"
+                  timeUnixNano: "1000000"
+                - asDouble: 0
+                  attributes:
+                    - key: hw.id
+                      value:
+                        stringValue: platform/orient/rot_yaw
+                    - key: hw.name
+                      value:
+                        stringValue: orient
+                    - key: hw.type
+                      value:
+                        stringValue: rotation
+                    - key: industrial.sensor.modifier
+                      value:
+                        stringValue: yaw
+                    - key: industrial.sensor.statistic
+                      value:
+                        stringValue: peak_to_peak
+                    - key: industrial.sensor.subsystem
+                      value:
+                        stringValue: iio
+                  startTimeUnixNano: "2000000"
+                  timeUnixNano: "1000000"
+                - asDouble: 1.5707963267948966
+                  attributes:
+                    - key: hw.id
+                      value:
+                        stringValue: platform/orient/rot_yaw
+                    - key: hw.name
+                      value:
+                        stringValue: orient
+                    - key: hw.type
+                      value:
+                        stringValue: rotation
+                    - key: industrial.sensor.modifier
+                      value:
+                        stringValue: yaw
+                    - key: industrial.sensor.statistic
+                      value:
+                        stringValue: rms
+                    - key: industrial.sensor.subsystem
+                      value:
+                        stringValue: iio
+                  startTimeUnixNano: "2000000"
+                  timeUnixNano: "1000000"
+            name: industrial.sensor.rotation
+            unit: rad
+          - description: Rotation as a component of a unit quaternion.
+            gauge:
+              dataPoints:
+                - asDouble: 0.7071069999999999
+                  attributes:
+                    - key: hw.id
+                      value:
+                        stringValue: platform/orient/rot_quaternion_w
+                    - key: hw.name
+                      value:
+                        stringValue: orient
+                    - key: hw.type
+                      value:
+                        stringValue: rotation
+                    - key: industrial.sensor.axis
+                      value:
+                        stringValue: w
+                    - key: industrial.sensor.modifier
+                      value:
+                        stringValue: quaternion
+                    - key: industrial.sensor.statistic
+                      value:
+                        stringValue: max
+                    - key: industrial.sensor.subsystem
+                      value:
+                        stringValue: iio
+                  startTimeUnixNano: "2000000"
+                  timeUnixNano: "1000000"
+                - asDouble: 0.7071069999999999
+                  attributes:
+                    - key: hw.id
+                      value:
+                        stringValue: platform/orient/rot_quaternion_w
+                    - key: hw.name
+                      value:
+                        stringValue: orient
+                    - key: hw.type
+                      value:
+                        stringValue: rotation
+                    - key: industrial.sensor.axis
+                      value:
+                        stringValue: w
+                    - key: industrial.sensor.modifier
+                      value:
+                        stringValue: quaternion
+                    - key: industrial.sensor.statistic
+                      value:
+                        stringValue: mean
+                    - key: industrial.sensor.subsystem
+                      value:
+                        stringValue: iio
+                  startTimeUnixNano: "2000000"
+                  timeUnixNano: "1000000"
+                - asDouble: 0.7071069999999999
+                  attributes:
+                    - key: hw.id
+                      value:
+                        stringValue: platform/orient/rot_quaternion_w
+                    - key: hw.name
+                      value:
+                        stringValue: orient
+                    - key: hw.type
+                      value:
+                        stringValue: rotation
+                    - key: industrial.sensor.axis
+                      value:
+                        stringValue: w
+                    - key: industrial.sensor.modifier
+                      value:
+                        stringValue: quaternion
+                    - key: industrial.sensor.statistic
+                      value:
+                        stringValue: min
+                    - key: industrial.sensor.subsystem
+                      value:
+                        stringValue: iio
+                  startTimeUnixNano: "2000000"
+                  timeUnixNano: "1000000"
+                - asDouble: 0
+                  attributes:
+                    - key: hw.id
+                      value:
+                        stringValue: platform/orient/rot_quaternion_w
+                    - key: hw.name
+                      value:
+                        stringValue: orient
+                    - key: hw.type
+                      value:
+                        stringValue: rotation
+                    - key: industrial.sensor.axis
+                      value:
+                        stringValue: w
+                    - key: industrial.sensor.modifier
+                      value:
+                        stringValue: quaternion
+                    - key: industrial.sensor.statistic
+                      value:
+                        stringValue: peak_to_peak
+                    - key: industrial.sensor.subsystem
+                      value:
+                        stringValue: iio
+                  startTimeUnixNano: "2000000"
+                  timeUnixNano: "1000000"
+                - asDouble: 0.7071069999999999
+                  attributes:
+                    - key: hw.id
+                      value:
+                        stringValue: platform/orient/rot_quaternion_w
+                    - key: hw.name
+                      value:
+                        stringValue: orient
+                    - key: hw.type
+                      value:
+                        stringValue: rotation
+                    - key: industrial.sensor.axis
+                      value:
+                        stringValue: w
+                    - key: industrial.sensor.modifier
+                      value:
+                        stringValue: quaternion
+                    - key: industrial.sensor.statistic
+                      value:
+                        stringValue: rms
+                    - key: industrial.sensor.subsystem
+                      value:
+                        stringValue: iio
+                  startTimeUnixNano: "2000000"
+                  timeUnixNano: "1000000"
+                - asDouble: 0
+                  attributes:
+                    - key: hw.id
+                      value:
+                        stringValue: platform/orient/rot_quaternion_x
+                    - key: hw.name
+                      value:
+                        stringValue: orient
+                    - key: hw.type
+                      value:
+                        stringValue: rotation
+                    - key: industrial.sensor.axis
+                      value:
+                        stringValue: x
+                    - key: industrial.sensor.modifier
+                      value:
+                        stringValue: quaternion
+                    - key: industrial.sensor.statistic
+                      value:
+                        stringValue: max
+                    - key: industrial.sensor.subsystem
+                      value:
+                        stringValue: iio
+                  startTimeUnixNano: "2000000"
+                  timeUnixNano: "1000000"
+                - asDouble: 0
+                  attributes:
+                    - key: hw.id
+                      value:
+                        stringValue: platform/orient/rot_quaternion_x
+                    - key: hw.name
+                      value:
+                        stringValue: orient
+                    - key: hw.type
+                      value:
+                        stringValue: rotation
+                    - key: industrial.sensor.axis
+                      value:
+                        stringValue: x
+                    - key: industrial.sensor.modifier
+                      value:
+                        stringValue: quaternion
+                    - key: industrial.sensor.statistic
+                      value:
+                        stringValue: mean
+                    - key: industrial.sensor.subsystem
+                      value:
+                        stringValue: iio
+                  startTimeUnixNano: "2000000"
+                  timeUnixNano: "1000000"
+                - asDouble: 0
+                  attributes:
+                    - key: hw.id
+                      value:
+                        stringValue: platform/orient/rot_quaternion_x
+                    - key: hw.name
+                      value:
+                        stringValue: orient
+                    - key: hw.type
+                      value:
+                        stringValue: rotation
+                    - key: industrial.sensor.axis
+                      value:
+                        stringValue: x
+                    - key: industrial.sensor.modifier
+                      value:
+                        stringValue: quaternion
+                    - key: industrial.sensor.statistic
+                      value:
+                        stringValue: min
+                    - key: industrial.sensor.subsystem
+                      value:
+                        stringValue: iio
+                  startTimeUnixNano: "2000000"
+                  timeUnixNano: "1000000"
+                - asDouble: 0
+                  attributes:
+                    - key: hw.id
+                      value:
+                        stringValue: platform/orient/rot_quaternion_x
+                    - key: hw.name
+                      value:
+                        stringValue: orient
+                    - key: hw.type
+                      value:
+                        stringValue: rotation
+                    - key: industrial.sensor.axis
+                      value:
+                        stringValue: x
+                    - key: industrial.sensor.modifier
+                      value:
+                        stringValue: quaternion
+                    - key: industrial.sensor.statistic
+                      value:
+                        stringValue: peak_to_peak
+                    - key: industrial.sensor.subsystem
+                      value:
+                        stringValue: iio
+                  startTimeUnixNano: "2000000"
+                  timeUnixNano: "1000000"
+                - asDouble: 0
+                  attributes:
+                    - key: hw.id
+                      value:
+                        stringValue: platform/orient/rot_quaternion_x
+                    - key: hw.name
+                      value:
+                        stringValue: orient
+                    - key: hw.type
+                      value:
+                        stringValue: rotation
+                    - key: industrial.sensor.axis
+                      value:
+                        stringValue: x
+                    - key: industrial.sensor.modifier
+                      value:
+                        stringValue: quaternion
+                    - key: industrial.sensor.statistic
+                      value:
+                        stringValue: rms
+                    - key: industrial.sensor.subsystem
+                      value:
+                        stringValue: iio
+                  startTimeUnixNano: "2000000"
+                  timeUnixNano: "1000000"
+                - asDouble: 0
+                  attributes:
+                    - key: hw.id
+                      value:
+                        stringValue: platform/orient/rot_quaternion_y
+                    - key: hw.name
+                      value:
+                        stringValue: orient
+                    - key: hw.type
+                      value:
+                        stringValue: rotation
+                    - key: industrial.sensor.axis
+                      value:
+                        stringValue: "y"
+                    - key: industrial.sensor.modifier
+                      value:
+                        stringValue: quaternion
+                    - key: industrial.sensor.statistic
+                      value:
+                        stringValue: max
+                    - key: industrial.sensor.subsystem
+                      value:
+                        stringValue: iio
+                  startTimeUnixNano: "2000000"
+                  timeUnixNano: "1000000"
+                - asDouble: 0
+                  attributes:
+                    - key: hw.id
+                      value:
+                        stringValue: platform/orient/rot_quaternion_y
+                    - key: hw.name
+                      value:
+                        stringValue: orient
+                    - key: hw.type
+                      value:
+                        stringValue: rotation
+                    - key: industrial.sensor.axis
+                      value:
+                        stringValue: "y"
+                    - key: industrial.sensor.modifier
+                      value:
+                        stringValue: quaternion
+                    - key: industrial.sensor.statistic
+                      value:
+                        stringValue: mean
+                    - key: industrial.sensor.subsystem
+                      value:
+                        stringValue: iio
+                  startTimeUnixNano: "2000000"
+                  timeUnixNano: "1000000"
+                - asDouble: 0
+                  attributes:
+                    - key: hw.id
+                      value:
+                        stringValue: platform/orient/rot_quaternion_y
+                    - key: hw.name
+                      value:
+                        stringValue: orient
+                    - key: hw.type
+                      value:
+                        stringValue: rotation
+                    - key: industrial.sensor.axis
+                      value:
+                        stringValue: "y"
+                    - key: industrial.sensor.modifier
+                      value:
+                        stringValue: quaternion
+                    - key: industrial.sensor.statistic
+                      value:
+                        stringValue: min
+                    - key: industrial.sensor.subsystem
+                      value:
+                        stringValue: iio
+                  startTimeUnixNano: "2000000"
+                  timeUnixNano: "1000000"
+                - asDouble: 0
+                  attributes:
+                    - key: hw.id
+                      value:
+                        stringValue: platform/orient/rot_quaternion_y
+                    - key: hw.name
+                      value:
+                        stringValue: orient
+                    - key: hw.type
+                      value:
+                        stringValue: rotation
+                    - key: industrial.sensor.axis
+                      value:
+                        stringValue: "y"
+                    - key: industrial.sensor.modifier
+                      value:
+                        stringValue: quaternion
+                    - key: industrial.sensor.statistic
+                      value:
+                        stringValue: peak_to_peak
+                    - key: industrial.sensor.subsystem
+                      value:
+                        stringValue: iio
+                  startTimeUnixNano: "2000000"
+                  timeUnixNano: "1000000"
+                - asDouble: 0
+                  attributes:
+                    - key: hw.id
+                      value:
+                        stringValue: platform/orient/rot_quaternion_y
+                    - key: hw.name
+                      value:
+                        stringValue: orient
+                    - key: hw.type
+                      value:
+                        stringValue: rotation
+                    - key: industrial.sensor.axis
+                      value:
+                        stringValue: "y"
+                    - key: industrial.sensor.modifier
+                      value:
+                        stringValue: quaternion
+                    - key: industrial.sensor.statistic
+                      value:
+                        stringValue: rms
+                    - key: industrial.sensor.subsystem
+                      value:
+                        stringValue: iio
+                  startTimeUnixNano: "2000000"
+                  timeUnixNano: "1000000"
+                - asDouble: 0.7071069999999999
+                  attributes:
+                    - key: hw.id
+                      value:
+                        stringValue: platform/orient/rot_quaternion_z
+                    - key: hw.name
+                      value:
+                        stringValue: orient
+                    - key: hw.type
+                      value:
+                        stringValue: rotation
+                    - key: industrial.sensor.axis
+                      value:
+                        stringValue: z
+                    - key: industrial.sensor.modifier
+                      value:
+                        stringValue: quaternion
+                    - key: industrial.sensor.statistic
+                      value:
+                        stringValue: max
+                    - key: industrial.sensor.subsystem
+                      value:
+                        stringValue: iio
+                  startTimeUnixNano: "2000000"
+                  timeUnixNano: "1000000"
+                - asDouble: 0.7071069999999999
+                  attributes:
+                    - key: hw.id
+                      value:
+                        stringValue: platform/orient/rot_quaternion_z
+                    - key: hw.name
+                      value:
+                        stringValue: orient
+                    - key: hw.type
+                      value:
+                        stringValue: rotation
+                    - key: industrial.sensor.axis
+                      value:
+                        stringValue: z
+                    - key: industrial.sensor.modifier
+                      value:
+                        stringValue: quaternion
+                    - key: industrial.sensor.statistic
+                      value:
+                        stringValue: mean
+                    - key: industrial.sensor.subsystem
+                      value:
+                        stringValue: iio
+                  startTimeUnixNano: "2000000"
+                  timeUnixNano: "1000000"
+                - asDouble: 0.7071069999999999
+                  attributes:
+                    - key: hw.id
+                      value:
+                        stringValue: platform/orient/rot_quaternion_z
+                    - key: hw.name
+                      value:
+                        stringValue: orient
+                    - key: hw.type
+                      value:
+                        stringValue: rotation
+                    - key: industrial.sensor.axis
+                      value:
+                        stringValue: z
+                    - key: industrial.sensor.modifier
+                      value:
+                        stringValue: quaternion
+                    - key: industrial.sensor.statistic
+                      value:
+                        stringValue: min
+                    - key: industrial.sensor.subsystem
+                      value:
+                        stringValue: iio
+                  startTimeUnixNano: "2000000"
+                  timeUnixNano: "1000000"
+                - asDouble: 0
+                  attributes:
+                    - key: hw.id
+                      value:
+                        stringValue: platform/orient/rot_quaternion_z
+                    - key: hw.name
+                      value:
+                        stringValue: orient
+                    - key: hw.type
+                      value:
+                        stringValue: rotation
+                    - key: industrial.sensor.axis
+                      value:
+                        stringValue: z
+                    - key: industrial.sensor.modifier
+                      value:
+                        stringValue: quaternion
+                    - key: industrial.sensor.statistic
+                      value:
+                        stringValue: peak_to_peak
+                    - key: industrial.sensor.subsystem
+                      value:
+                        stringValue: iio
+                  startTimeUnixNano: "2000000"
+                  timeUnixNano: "1000000"
+                - asDouble: 0.7071069999999999
+                  attributes:
+                    - key: hw.id
+                      value:
+                        stringValue: platform/orient/rot_quaternion_z
+                    - key: hw.name
+                      value:
+                        stringValue: orient
+                    - key: hw.type
+                      value:
+                        stringValue: rotation
+                    - key: industrial.sensor.axis
+                      value:
+                        stringValue: z
+                    - key: industrial.sensor.modifier
+                      value:
+                        stringValue: quaternion
+                    - key: industrial.sensor.statistic
+                      value:
+                        stringValue: rms
+                    - key: industrial.sensor.subsystem
+                      value:
+                        stringValue: iio
+                  startTimeUnixNano: "2000000"
+                  timeUnixNano: "1000000"
+            name: industrial.sensor.rotation.quaternion
+            unit: "1"
+          - description: Number of samples taken from a sensor channel in the collection interval.
+            gauge:
+              dataPoints:
+                - asDouble: 1
+                  attributes:
+                    - key: hw.id
+                      value:
+                        stringValue: pci0000:00/0000:00:15.0/i2c_designware.0/i2c-1/1-005d/pressure
+                    - key: hw.name
+                      value:
+                        stringValue: lps25h
+                    - key: hw.type
+                      value:
+                        stringValue: pressure
+                    - key: industrial.sensor.subsystem
+                      value:
+                        stringValue: iio
+                  startTimeUnixNano: "2000000"
+                  timeUnixNano: "1000000"
+                - asDouble: 1
+                  attributes:
+                    - key: hw.id
+                      value:
+                        stringValue: pci0000:00/0000:00:15.0/i2c_designware.0/i2c-1/1-005d/temp
+                    - key: hw.name
+                      value:
+                        stringValue: lps25h
+                    - key: hw.type
+                      value:
+                        stringValue: temperature
+                    - key: industrial.sensor.subsystem
+                      value:
+                        stringValue: iio
+                  startTimeUnixNano: "2000000"
+                  timeUnixNano: "1000000"
+                - asDouble: 1
+                  attributes:
+                    - key: hw.id
+                      value:
+                        stringValue: pci0000:00/0000:00:15.0/i2c_designware.0/i2c-1/1-005f/humidityrelative
+                    - key: hw.name
+                      value:
+                        stringValue: hts221
+                    - key: hw.type
+                      value:
+                        stringValue: humidity
+                    - key: industrial.sensor.subsystem
+                      value:
+                        stringValue: iio
+                  startTimeUnixNano: "2000000"
+                  timeUnixNano: "1000000"
+                - asDouble: 1
+                  attributes:
+                    - key: hw.id
+                      value:
+                        stringValue: pci0000:00/0000:00:15.0/i2c_designware.0/i2c-1/1-005f/temp
+                    - key: hw.name
+                      value:
+                        stringValue: hts221
+                    - key: hw.type
+                      value:
+                        stringValue: temperature
+                    - key: industrial.sensor.subsystem
+                      value:
+                        stringValue: iio
+                  startTimeUnixNano: "2000000"
+                  timeUnixNano: "1000000"
+                - asDouble: 1
+                  attributes:
+                    - key: hw.id
+                      value:
+                        stringValue: platform/light/illuminance
+                    - key: hw.name
+                      value:
+                        stringValue: light
+                    - key: hw.type
+                      value:
+                        stringValue: illuminance
+                    - key: industrial.sensor.subsystem
+                      value:
+                        stringValue: iio
+                  startTimeUnixNano: "2000000"
+                  timeUnixNano: "1000000"
+                - asDouble: 1
+                  attributes:
+                    - key: hw.id
+                      value:
+                        stringValue: virtual/iio_dummy_part_no0/voltage0
+                    - key: hw.name
+                      value:
+                        stringValue: iio_dummy_part_no0
+                    - key: hw.type
+                      value:
+                        stringValue: voltage
+                    - key: industrial.sensor.subsystem
+                      value:
+                        stringValue: iio
+                  startTimeUnixNano: "2000000"
+                  timeUnixNano: "1000000"
+                - asDouble: 1
+                  attributes:
+                    - key: hw.id
+                      value:
+                        stringValue: virtual/iio_dummy_part_no0/voltage1-voltage2
+                    - key: hw.name
+                      value:
+                        stringValue: iio_dummy_part_no0
+                    - key: hw.type
+                      value:
+                        stringValue: voltage
+                    - key: industrial.sensor.subsystem
+                      value:
+                        stringValue: iio
+                  startTimeUnixNano: "2000000"
+                  timeUnixNano: "1000000"
+                - asDouble: 1
+                  attributes:
+                    - key: hw.id
+                      value:
+                        stringValue: virtual/iio_dummy_part_no0/voltage3-voltage4
+                    - key: hw.name
+                      value:
+                        stringValue: iio_dummy_part_no0
+                    - key: hw.type
+                      value:
+                        stringValue: voltage
+                    - key: industrial.sensor.subsystem
+                      value:
+                        stringValue: iio
+                  startTimeUnixNano: "2000000"
+                  timeUnixNano: "1000000"
+                - asDouble: 1
+                  attributes:
+                    - key: hw.id
+                      value:
+                        stringValue: virtual/unnamed/temp
+                    - key: hw.name
+                      value:
+                        stringValue: unnamed
+                    - key: hw.type
+                      value:
+                        stringValue: temperature
+                    - key: industrial.sensor.subsystem
+                      value:
+                        stringValue: iio
+                  startTimeUnixNano: "2000000"
+                  timeUnixNano: "1000000"
+                - asDouble: 1
+                  attributes:
+                    - key: hw.id
+                      value:
+                        stringValue: platform/light/intensity_ir
+                    - key: hw.name
+                      value:
+                        stringValue: light
+                    - key: hw.type
+                      value:
+                        stringValue: intensity
+                    - key: industrial.sensor.modifier
+                      value:
+                        stringValue: ir
+                    - key: industrial.sensor.subsystem
+                      value:
+                        stringValue: iio
+                  startTimeUnixNano: "2000000"
+                  timeUnixNano: "1000000"
+                - asDouble: 1
+                  attributes:
+                    - key: hw.id
+                      value:
+                        stringValue: platform/orient/rot_yaw
+                    - key: hw.name
+                      value:
+                        stringValue: orient
+                    - key: hw.type
+                      value:
+                        stringValue: rotation
+                    - key: industrial.sensor.modifier
+                      value:
+                        stringValue: yaw
+                    - key: industrial.sensor.subsystem
+                      value:
+                        stringValue: iio
+                  startTimeUnixNano: "2000000"
+                  timeUnixNano: "1000000"
+                - asDouble: 1
+                  attributes:
+                    - key: hw.id
+                      value:
+                        stringValue: virtual/iio_dummy_part_no0/accel_x
+                    - key: hw.name
+                      value:
+                        stringValue: iio_dummy_part_no0
+                    - key: hw.type
+                      value:
+                        stringValue: acceleration
+                    - key: industrial.sensor.axis
+                      value:
+                        stringValue: x
+                    - key: industrial.sensor.subsystem
+                      value:
+                        stringValue: iio
+                  startTimeUnixNano: "2000000"
+                  timeUnixNano: "1000000"
+                - asDouble: 1
+                  attributes:
+                    - key: hw.id
+                      value:
+                        stringValue: virtual/iio_dummy_part_no0/accel_y
+                    - key: hw.name
+                      value:
+                        stringValue: iio_dummy_part_no0
+                    - key: hw.type
+                      value:
+                        stringValue: acceleration
+                    - key: industrial.sensor.axis
+                      value:
+                        stringValue: "y"
+                    - key: industrial.sensor.subsystem
+                      value:
+                        stringValue: iio
+                  startTimeUnixNano: "2000000"
+                  timeUnixNano: "1000000"
+                - asDouble: 1
+                  attributes:
+                    - key: hw.id
+                      value:
+                        stringValue: virtual/iio_dummy_part_no0/accel_z
+                    - key: hw.name
+                      value:
+                        stringValue: iio_dummy_part_no0
+                    - key: hw.type
+                      value:
+                        stringValue: acceleration
+                    - key: industrial.sensor.axis
+                      value:
+                        stringValue: z
+                    - key: industrial.sensor.subsystem
+                      value:
+                        stringValue: iio
+                  startTimeUnixNano: "2000000"
+                  timeUnixNano: "1000000"
+                - asDouble: 1
+                  attributes:
+                    - key: hw.id
+                      value:
+                        stringValue: virtual/iio_dummy_part_no0/activity_running
+                    - key: hw.name
+                      value:
+                        stringValue: iio_dummy_part_no0
+                    - key: hw.type
+                      value:
+                        stringValue: activity
+                    - key: industrial.sensor.modifier
+                      value:
+                        stringValue: running
+                    - key: industrial.sensor.subsystem
+                      value:
+                        stringValue: iio
+                  startTimeUnixNano: "2000000"
+                  timeUnixNano: "1000000"
+                - asDouble: 1
+                  attributes:
+                    - key: hw.id
+                      value:
+                        stringValue: virtual/iio_dummy_part_no0/activity_walking
+                    - key: hw.name
+                      value:
+                        stringValue: iio_dummy_part_no0
+                    - key: hw.type
+                      value:
+                        stringValue: activity
+                    - key: industrial.sensor.modifier
+                      value:
+                        stringValue: walking
+                    - key: industrial.sensor.subsystem
+                      value:
+                        stringValue: iio
+                  startTimeUnixNano: "2000000"
+                  timeUnixNano: "1000000"
+                - asDouble: 1
+                  attributes:
+                    - key: hw.id
+                      value:
+                        stringValue: platform/orient/rot_quaternion_w
+                    - key: hw.name
+                      value:
+                        stringValue: orient
+                    - key: hw.type
+                      value:
+                        stringValue: rotation
+                    - key: industrial.sensor.axis
+                      value:
+                        stringValue: w
+                    - key: industrial.sensor.modifier
+                      value:
+                        stringValue: quaternion
+                    - key: industrial.sensor.subsystem
+                      value:
+                        stringValue: iio
+                  startTimeUnixNano: "2000000"
+                  timeUnixNano: "1000000"
+                - asDouble: 1
+                  attributes:
+                    - key: hw.id
+                      value:
+                        stringValue: platform/orient/rot_quaternion_x
+                    - key: hw.name
+                      value:
+                        stringValue: orient
+                    - key: hw.type
+                      value:
+                        stringValue: rotation
+                    - key: industrial.sensor.axis
+                      value:
+                        stringValue: x
+                    - key: industrial.sensor.modifier
+                      value:
+                        stringValue: quaternion
+                    - key: industrial.sensor.subsystem
+                      value:
+                        stringValue: iio
+                  startTimeUnixNano: "2000000"
+                  timeUnixNano: "1000000"
+                - asDouble: 1
+                  attributes:
+                    - key: hw.id
+                      value:
+                        stringValue: platform/orient/rot_quaternion_y
+                    - key: hw.name
+                      value:
+                        stringValue: orient
+                    - key: hw.type
+                      value:
+                        stringValue: rotation
+                    - key: industrial.sensor.axis
+                      value:
+                        stringValue: "y"
+                    - key: industrial.sensor.modifier
+                      value:
+                        stringValue: quaternion
+                    - key: industrial.sensor.subsystem
+                      value:
+                        stringValue: iio
+                  startTimeUnixNano: "2000000"
+                  timeUnixNano: "1000000"
+                - asDouble: 1
+                  attributes:
+                    - key: hw.id
+                      value:
+                        stringValue: platform/orient/rot_quaternion_z
+                    - key: hw.name
+                      value:
+                        stringValue: orient
+                    - key: hw.type
+                      value:
+                        stringValue: rotation
+                    - key: industrial.sensor.axis
+                      value:
+                        stringValue: z
+                    - key: industrial.sensor.modifier
+                      value:
+                        stringValue: quaternion
+                    - key: industrial.sensor.subsystem
+                      value:
+                        stringValue: iio
+                  startTimeUnixNano: "2000000"
+                  timeUnixNano: "1000000"
+            name: industrial.sensor.samples
+            unit: '{sample}'
+          - description: Steps counted since the counter was last reset.
+            name: industrial.sensor.steps
+            sum:
+              aggregationTemporality: 2
+              dataPoints:
+                - asDouble: 4242
+                  attributes:
+                    - key: hw.id
+                      value:
+                        stringValue: virtual/iio_dummy_part_no0/steps
+                    - key: hw.name
+                      value:
+                        stringValue: iio_dummy_part_no0
+                    - key: hw.type
+                      value:
+                        stringValue: steps
+                    - key: industrial.sensor.subsystem
+                      value:
+                        stringValue: iio
+                  startTimeUnixNano: "2000000"
+                  timeUnixNano: "1000000"
+              isMonotonic: true
+            unit: '{step}'
+        scope:
+          name: otelcol/sysfssensorsreceiver
+          version: latest

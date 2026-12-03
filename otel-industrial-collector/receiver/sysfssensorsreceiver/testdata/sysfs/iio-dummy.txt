@@ -1,0 +1,28 @@
+# Synthetic values per the drivers' formulas, not a hardware capture.
+# The IIO dummy driver, hand-transcribed from drivers/iio/dummy/iio_simple_dummy.c
+# (iio_dummy_channels) and its iio_dummy_read_raw: in_voltage0 has an offset of
+# 7 and a scale of 0.001333, the differential voltages share
+# in_voltage-voltage_scale = 0.000001344, accel x/y/z have only raw (the
+# calibscale and calibbias files are not values), steps and the activity
+# modifiers are processed (_input). iio_simple_dummy.c allocates the IIO
+# device with parent = NULL (iio_dummy_probe), so it sits directly
+# under /sys/devices, has no parent device, and gets a virtual ID.
+l bus/iio/devices/iio:device2 ../../../devices/iio:device2
+f devices/iio:device2/name iio_dummy_part_no0
+f devices/iio:device2/in_voltage0_raw 1000
+f devices/iio:device2/in_voltage0_offset 7
+f devices/iio:device2/in_voltage0_scale 0.001333
+f devices/iio:device2/in_voltage1-voltage2_raw 2000
+f devices/iio:device2/in_voltage3-voltage4_raw 3000
+f devices/iio:device2/in_voltage-voltage_scale 0.000001344
+f devices/iio:device2/in_accel_x_raw 10
+f devices/iio:device2/in_accel_y_raw 20
+f devices/iio:device2/in_accel_z_raw 30
+f devices/iio:device2/in_accel_x_calibbias 5
+f devices/iio:device2/in_accel_x_calibscale 1
+f devices/iio:device2/in_steps_input 4242
+f devices/iio:device2/in_steps_en 1
+f devices/iio:device2/in_steps_calibheight 70
+f devices/iio:device2/in_activity_running_input 30
+f devices/iio:device2/in_activity_walking_input 65
+f devices/iio:device2/sampling_frequency 100
