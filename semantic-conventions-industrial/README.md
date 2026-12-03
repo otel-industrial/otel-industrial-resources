@@ -39,6 +39,8 @@ From the discussion in
     model/                    Weaver registry: YAML definitions (source of truth)
       manifest.yaml           Registry name, version and its dependency on
                               the core semantic conventions
+      sensor/                 Linux sensor metrics and attributes, mapped
+                              in docs/linux-sysfs-sensors.md
     check.sh                  Validates the registry with OpenTelemetry Weaver
 
 What goes where, as content arrives:
