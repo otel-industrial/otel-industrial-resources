@@ -138,8 +138,9 @@ docker compose start opcua-sim      # Podman: podman start otel-industrial-demo-
   subscription mode (`collection_mode: subscription`): the test server's
   `GetRecords` method returns fixed records from 2025, which Loki rejects as
   too old. The receiver also stops the whole collector at startup if the
-  server isn't reachable, so `run-podman.sh` and `compose.yaml` start the
-  gateway only after the server listens on port 4840.
+  server isn't reachable, and port 4840 opens before the server is ready. So
+  `run-podman.sh` starts the gateway only after the server logs that startup
+  has finished, and `compose.yaml` waits 5 s more after the port opens.
 - The Sparkplug B receiver runs the MQTT broker itself. Port 1883 is only
   reachable inside the demo network. At startup it logs one harmless
   `unexpected topic: STATE/demo-gateway` error for its own status message
