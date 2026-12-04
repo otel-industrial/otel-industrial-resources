@@ -1,0 +1,52 @@
+# config.example.yaml
+# Reads the sensors of the machine the collector runs on and prints them.
+#
+#   make build && make run
+
+receivers:
+  sysfssensors:
+    # How often statistics are reported.
+    collection_interval: 10s
+
+    # Where sysfs is mounted. Use /host/sys when the collector runs in a
+    # container with the host's /sys bind-mounted there.
+    root_path: /sys
+
+    hwmon:
+      enabled: true
+
+    iio:
+      enabled: true
+      # Sysfs polling rate per IIO device, in Hz. 0 reads once per collection.
+      sample_rate: 10
+
+    # Optional. Only matching channels are read. device and type are globs.
+    # include:
+    #   - subsystem: iio
+    #     device: "hts221*"
+
+    # Optional. Matching channels are skipped.
+    # exclude:
+    #   - subsystem: hwmon
+    #     device: "ucsi_*"
+
+    # Optional. Per-device overrides. The first match wins.
+    # devices:
+    #   - match:
+    #       device: "lsm9ds1_accel"
+    #     sample_rate: 100
+    #     statistics: [min, max, mean, rms, peak_to_peak]
+
+processors:
+  batch:
+
+exporters:
+  debug:
+    verbosity: detailed
+
+service:
+  pipelines:
+    metrics:
+      receivers: [sysfssensors]
+      processors: [batch]
+      exporters: [debug]
