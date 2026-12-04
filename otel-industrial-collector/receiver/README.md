@@ -2,7 +2,7 @@
 
 This directory is a discovery point for OpenTelemetry Collector receivers relevant to industrial, OT, and IIoT environments. Some receivers live directly in this repository; others are maintained in separate projects and are referenced here with a short summary and a link.
 
-The goal is to make it easy to find existing work on a given protocol before starting something new. All four receivers below are included in the [OpenTelemetry Industrial Collector distributions](../manifests).
+The goal is to make it easy to find existing work on a given protocol before starting something new. All the receivers below are included in the [OpenTelemetry Industrial Collector distributions](../manifests).
 
 ## Receivers
 
@@ -12,6 +12,7 @@ The goal is to make it easy to find existing work on a given protocol before sta
 | Modbus | In this repository, [v0.1.0](https://github.com/otel-industrial/otel-industrial-resources/releases/tag/v0.1.0) (development: metrics) | [modbusreceiver](modbusreceiver) | `modbus-edge-gateway`, `industrial-gateway-full` |
 | OPC UA | External project (logs only, alpha) | [opcuareceiver](opcuareceiver/README.md) | `opcua-plant-floor`, `industrial-gateway-full` |
 | MQTT / Sparkplug B | External project | [mqttsparkplugreceiver](mqttsparkplugreceiver/README.md) | `iiot-sparkplug`, `industrial-gateway-full` |
+| Linux sysfs sensors (IIO, hwmon) | In this repository (development: metrics) | [sysfssensorsreceiver](sysfssensorsreceiver) | `industrial-gateway-full` |
 
 ## Contributing
 
