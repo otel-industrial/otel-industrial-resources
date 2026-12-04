@@ -16,8 +16,9 @@ This receiver reads Linux Industrial I/O (IIO) and hardware monitoring (hwmon) s
 The receiver reads Linux Industrial I/O (IIO) and hardware monitoring (hwmon)
 sensors through sysfs. Between collections it samples each channel, and on each
 collection interval it reports statistics over that interval instead of one
-instantaneous value. It uses only the Go standard library and never writes to
-sysfs.
+instantaneous value. It uses only the Go standard library. It writes to sysfs
+only for devices in buffered mode, and puts back what it wrote (see
+[Buffered capture](#buffered-capture)).
 
 By default, environmental channels (temperature, humidity, pressure, light,
 fan speed, PWM and similar) report `min`, `max` and `mean`. Motion and AC
@@ -61,7 +62,7 @@ across reboots.
 | `collection_interval` | `10s` | How often statistics are reported. |
 | `initial_delay` | `1s` | Delay before the first collection. |
 | `root_path` | `/sys` | Where sysfs is mounted. |
-| `dev_path` | `/dev` | Where `/dev` is mounted. Used by buffered IIO capture, which is not supported yet. |
+| `dev_path` | `/dev` | Where `/dev` is mounted. Buffered IIO capture reads `iio:deviceN` here. |
 | `hwmon.enabled` | `true` | Read hwmon chips. |
 | `iio.enabled` | `true` | Read IIO devices. |
 | `iio.sample_rate` | `10` | Sysfs polling rate per IIO device in Hz, from 0 to 10000. `0` reads once per collection. |
@@ -81,12 +82,104 @@ A `devices` entry has a `match` filter and these overrides:
 
 | Field | Description |
 |---|---|
-| `mode` | `poll` (default). `buffered` is accepted by validation but not supported yet. |
-| `sample_rate` | Polling rate in Hz for matched IIO devices. `0` inherits `iio.sample_rate`. hwmon is read once per collection. |
+| `mode` | `poll` (default) reads sysfs at the sampling rate. `buffered` captures matched IIO devices through their kernel buffer at that rate. See [Buffered capture](#buffered-capture). |
+| `sample_rate` | Sampling rate in Hz for matched IIO devices. `0` inherits `iio.sample_rate`. hwmon is read once per collection. |
 | `statistics` | A subset of `min`, `max`, `mean`, `rms`, `peak_to_peak`. |
 
 Individual metrics can be turned off with the usual `metrics:` block. See
 [config.example.yaml](./config.example.yaml) for a full example.
+
+## Buffered capture
+
+A device whose `devices` entry sets `mode: buffered` for one of its channels
+is captured through its kernel buffer instead of sysfs reads, so it can run
+at rates sysfs polling can't reach. Buffered mode applies to the whole
+device, at the highest rate its buffered rules give. While the buffer is on,
+the kernel refuses sysfs reads of the device's channels (`EBUSY`), so every
+selected channel of the device that has a scan element and a raw value joins
+the capture, whichever rule matched it. Channels that join from other rules
+don't raise the device's rate. Its other channels (cumulative channels such
+as step counters, processed `_input` channels, and channels without a scan
+element) are not read and emit nothing while the device is buffered. Each
+capture start logs them once: at INFO for channels a buffered rule matched,
+at DEBUG for the rest. The receiver:
+
+1. Turns off scan elements another user left on, and turns on the elements
+   of the captured channels and the timestamp (`scan_elements/*_en`).
+2. Sets the device's sampling frequency to the sampling rate, through the
+   first file it has of `sampling_frequency`, `in_sampling_frequency`
+   (shared by all channels), and `in_<type>_sampling_frequency` for each
+   captured type (shared by type). A device with none of these is not set.
+   A device that rejects the rate as an invalid value (`EINVAL` or
+   `ERANGE`) keeps its own rate, and capture goes on. Chips with a few
+   fixed rates do this for any other rate, and so does the stock
+   `iio_dummy` driver. Each capture start logs one WARN per rejecting file,
+   with the device, the file, the rate and the error. The file is not
+   changed, so it is not restored. Any other write error falls back to
+   polling.
+3. Selects a trigger: the current one if it is set and exists, else the
+   device's own trigger, else an `iio-trig-hrtimer` that it creates through
+   configfs at `<root_path>/kernel/config` and runs at the sampling rate.
+4. Sets `buffer/length` to one second of scans (at least 64) and enables
+   `buffer/enable`.
+5. Reads whole scans from `<dev_path>/iio:deviceN`, decodes them, and adds
+   the converted values to the interval statistics.
+
+It records every file before it first writes it. When it stops, on shutdown,
+when the device disappears or is replugged, or when it falls back, it writes
+each file back in reverse order and removes an hrtimer trigger it created.
+It changes nothing on devices that are not in buffered mode.
+
+Gaps in the scan timestamps longer than 1.5 sampling periods count the scans
+lost to buffer overruns, including the scans the kernel drops while its
+buffer is full after a stall. The period comes from the trigger: a kept
+trigger's `sampling_frequency` when it has one, or the sampling rate for the
+receiver's hrtimer. When the device paces its own scans (its own trigger, a
+kept trigger with no rate, or no trigger), the period comes from its
+frequency file, read back after the write, since a driver may round the
+rate, run at its own, or reject the rate and keep its own. A device with no
+frequency file to read counts no overruns and emits no
+`industrial.sensor.samples.dropped`, as without a timestamp. IIO timestamps
+follow the wall clock by default, so a timestamp that goes
+backwards, or moves further since capture started (or since the last step)
+than the monotonic clock did plus the buffer's span, is a clock step (an
+NTP correction): it counts nothing, and counting starts again from it. A
+forward step smaller than the buffer's span plus three periods can't be told
+from lost scans, so it counts as up to that many periods of drops, once per
+step. The count is reported as
+`industrial.sensor.samples.dropped` on each captured channel, with the same
+attributes as `industrial.sensor.samples`. It is the device's count,
+repeated on each of its captured channels, so don't sum it across channels.
+It is cumulative for the life of the receiver and does not go down when
+capture restarts. A device without a timestamp element doesn't report it.
+
+If the collector crashed while capturing, it finds the buffer still enabled.
+When that buffer runs on the receiver's own hrtimer (`current_trigger` is
+`sysfssensors-iio-deviceN`, or that directory exists under
+`<root_path>/kernel/config/iio/triggers/hrtimer`), the receiver resets it
+(buffer off, no trigger, every scan element off) and captures again. The
+settings from before the crash are lost, so on stop it restores the reset
+state. Any other enabled buffer, including one on the device's own trigger,
+is taken to be in use, and the device is polled until it is replugged or the
+collector restarts. If that buffer was left by a crashed collector that used
+the device's own trigger, reset it by hand and restart the collector:
+
+```bash
+dev=/sys/bus/iio/devices/iio:device0
+echo 0 > $dev/buffer/enable
+echo > $dev/trigger/current_trigger   # if the device has a trigger
+for f in $dev/scan_elements/*_en; do echo 0 > "$f"; done
+```
+
+When buffered capture can't start, the device is polled at the same rate
+instead, with one WARN that names the reason. Reasons include no buffer
+support, a node the collector may not open (`EACCES`), a buffer already in
+use, a sysfs file the collector may not write, and a channel with no raw
+value (`_input`). A rate the device rejects is not a reason (see step 2).
+A read error after capture started also falls back, after the device is
+restored. A device that fell back is tried again only when it comes back with
+a new device node (a replug), when it reappears after going away, or after a
+restart.
 
 ## Permissions
 
@@ -95,6 +188,11 @@ an unprivileged user. Some are not. For example, the `dell_smm` fan labels are
 readable only by root, so as a normal user those channels are reported without
 `hw.sensor_location`. A channel whose value file the receiver cannot read is
 left out at discovery.
+
+Buffered capture writes sysfs attributes and opens `/dev/iio:deviceN`, which
+usually needs root or matching udev rules. Creating an hrtimer trigger also
+needs configfs mounted and the `iio-trig-hrtimer` module loaded. Without
+these the device falls back to polling.
 
 ## Running in a container
 
@@ -116,6 +214,10 @@ receivers:
     root_path: /host/sys
 ```
 
+For buffered capture, also mount the host's `/dev` (or the device nodes) and
+set `dev_path` to it, and mount sysfs read-write, since buffered capture
+writes to it.
+
 ## Limitations
 
 - **Polling rate.** IIO devices are read through sysfs, one file read per
@@ -135,8 +237,13 @@ receivers:
 - **IIO scale and offset** are read when a channel is discovered and again on
   every collection, so a change is picked up within one interval. Samples
   taken in the interval before the change are converted with the old values.
-- **Buffered capture is not supported.** IIO channels are read through sysfs
-  polling only. Setting `mode: buffered` is not supported yet.
+- **Buffered capture limits.** When the device rejects the rate, it
+  captures at its own rate, which may differ from `sample_rate`. On the
+  receiver's hrtimer, scans still come at `sample_rate`, but the device may
+  convert at its own rate, so values can repeat. Pick a rate the device
+  supports (see its `sampling_frequency_available`). A buffered device's
+  channels that can't be captured (cumulative, processed or without a scan
+  element) emit nothing while it is buffered.
 - **`hw.status` has three states.** It reports `ok`, `degraded` and `failed`.
   The other `hw.state` values (`needs_cleaning`, `predicted_failure`) are not
   derived from sysfs.

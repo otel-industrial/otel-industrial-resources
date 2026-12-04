@@ -6,6 +6,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"io"
 	"slices"
 	"sort"
 	"strconv"
@@ -24,8 +25,9 @@ import (
 	"github.com/otel-industrial/otel-industrial-resources/otel-industrial-collector/receiver/sysfssensorsreceiver/internal/sysfs"
 )
 
-// sysfsScraper discovers channels on every scrape, polls IIO devices between
-// scrapes, and reports per-interval statistics.
+// sysfsScraper discovers channels on every scrape, samples IIO devices
+// between scrapes (by polling sysfs, or through the device's buffer for
+// devices in buffered mode), and reports per-interval statistics.
 type sysfsScraper struct {
 	cfg    *Config
 	logger *zap.Logger
@@ -39,6 +41,21 @@ type sysfsScraper struct {
 	// back into the Manager.
 	errMu    sync.Mutex
 	pollErrs map[string]pollErr
+
+	// openDev opens an IIO device node; nil uses the default.
+	openDev func(path string) (io.ReadCloser, error)
+	// writeDev writes a sysfs file of an IIO device; nil uses the default.
+	writeDev func(path string, b []byte) error
+
+	// bufMu guards the buffered samplers. Their read loops never take it,
+	// so it may be held while Stop waits for one.
+	bufMu     sync.Mutex
+	bufClosed bool
+	running   map[string]*bufRunning // by device key
+	failed    map[string]devPrint    // devices polled after buffered failed, by device key
+	// droppedBase is, per device key, the overruns counted by samplers that
+	// stopped, so samples.dropped never goes down. Never cleared.
+	droppedBase map[string]int64
 }
 
 // pollErr is the read errors of one channel since the last scrape.
@@ -49,12 +66,15 @@ type pollErr struct {
 
 func newSysfsScraper(cfg *Config, settings receiver.Settings, clock sampler.Clock) *sysfsScraper {
 	s := &sysfsScraper{
-		cfg:      cfg,
-		logger:   settings.Logger,
-		clock:    clock,
-		agg:      aggregate.New(),
-		mb:       metadata.NewMetricsBuilder(cfg.MetricsBuilderConfig, settings),
-		pollErrs: map[string]pollErr{},
+		cfg:         cfg,
+		logger:      settings.Logger,
+		clock:       clock,
+		agg:         aggregate.New(),
+		mb:          metadata.NewMetricsBuilder(cfg.MetricsBuilderConfig, settings),
+		pollErrs:    map[string]pollErr{},
+		running:     map[string]*bufRunning{},
+		failed:      map[string]devPrint{},
+		droppedBase: map[string]int64{},
 	}
 	s.mgr = sampler.NewManager(clock, s.agg, s.recordPollErr)
 	return s
@@ -62,10 +82,12 @@ func newSysfsScraper(cfg *Config, settings receiver.Settings, clock sampler.Cloc
 
 func (*sysfsScraper) start(context.Context, component.Host) error { return nil }
 
-// shutdown stops every poller and waits for them.
+// shutdown stops every buffered sampler, restoring its device, and every
+// poller, and waits for them. It reports devices it could not restore.
 func (s *sysfsScraper) shutdown(context.Context) error {
+	err := s.closeBuffered()
 	s.mgr.Close()
-	return nil
+	return err
 }
 
 func (s *sysfsScraper) recordPollErr(key string, err error) {
@@ -110,6 +132,13 @@ type selection struct {
 	// when hasState.
 	state    metadata.AttributeHwState
 	hasState bool
+
+	inst    instrument
+	rate    float64 // sampling rate of a stats channel, 0 to read once per scrape
+	faulted bool
+	// dev is the device key of a channel whose device is in buffered mode,
+	// "" otherwise.
+	dev string
 }
 
 func (s *sysfsScraper) scrape(context.Context) (pmetric.Metrics, error) {
@@ -122,45 +151,75 @@ func (s *sysfsScraper) scrape(context.Context) (pmetric.Metrics, error) {
 	}
 
 	e := emitter{mb: s.mb, ts: pcommon.NewTimestampFromTime(s.clock.Now())}
-	files := fileCache{}
-	specs := map[string]sampler.DeviceSpec{}
 	var selected []selection
+	// candidates are the devices in buffered mode, with their rate: a stats
+	// channel at a rate above 0 matched a rule in buffered mode.
+	candidates := map[string]float64{}
 	for _, c := range chs {
 		inst, ok := instrumentOf(c)
 		if !ok || !s.cfg.selected(c) {
 			continue
 		}
 		rule := s.cfg.ruleFor(c)
-		sel := selection{c: c, stats: statistics(c, rule)}
+		sel := selection{c: c, stats: statistics(c, rule), inst: inst}
 		// Flags are read before the value: a channel whose _fault is set has
 		// no valid reading, and hw.status failed already reports it, so its
 		// value is not read (a dead sensor would otherwise fail every scrape).
-		var faulted bool
 		if len(c.Alarms) > 0 {
 			var active []string
 			var aerrs []error
 			active, sel.hasState, aerrs = readFlags(c)
 			sel.state = stateOf(active)
-			faulted = slices.Contains(active, "fault")
+			sel.faulted = slices.Contains(active, "fault")
 			errs = append(errs, aerrs...)
 		}
+		if inst == instStats {
+			sel.rate = s.sampleRate(c, rule)
+			if sel.rate > 0 && rule != nil && rule.Mode == modeBuffered && !sel.faulted {
+				key := bufKey(c)
+				candidates[key] = max(candidates[key], sel.rate)
+				sel.dev = key // marks the channel the rule put in buffered mode
+			}
+		}
 		selected = append(selected, sel)
-		if faulted {
+	}
+
+	// Membership is per device, decided before any read: while a device's
+	// buffer is on, the kernel refuses sysfs reads of its channels (EBUSY).
+	specs := map[string]sampler.DeviceSpec{}
+	bufDevs := map[string]*bufDevice{}
+	for i := range selected {
+		sel := &selected[i]
+		if sel.faulted {
 			continue
 		}
+		key := bufKey(sel.c)
+		rate, ok := candidates[key]
+		if !ok {
+			if sel.inst == instStats && sel.rate > 0 {
+				addPolled(specs, sel.c, sel.rate)
+			}
+			continue
+		}
+		explicit := sel.dev != ""
+		sel.dev = key
+		addBuffered(bufDevs, key, rate, *sel, explicit)
+	}
 
-		switch inst {
+	running := s.syncBuffered(bufDevs, specs)
+
+	files := fileCache{}
+	for _, sel := range selected {
+		c := sel.c
+		// A running sampler captures the device's channels, and its other
+		// channels can't be read while it runs.
+		if sel.faulted || running[sel.dev] {
+			continue
+		}
+		switch sel.inst {
 		case instStats:
-			if rate := s.sampleRate(c, rule); rate > 0 {
-				// One poller per device and rate. Sync swaps the fresh
-				// channels into a running poller.
-				dev := string(c.Subsystem) + ":" + deviceID(c) + "@" + strconv.FormatFloat(rate, 'g', -1, 64)
-				spec, ok := specs[dev]
-				if !ok {
-					spec = sampler.DeviceSpec{Rate: rate, Chans: map[string]sampler.Reader{}}
-					specs[dev] = spec
-				}
-				spec.Chans[aggKey(c)] = c
+			if sel.rate > 0 {
+				addPolled(specs, c, sel.rate)
 				continue
 			}
 			// hwmon chips cache readings on their own update interval, and
@@ -184,6 +243,7 @@ func (s *sysfsScraper) scrape(context.Context) (pmetric.Metrics, error) {
 	s.mgr.Sync(specs)
 	snap := s.agg.Snapshot()
 	errs = append(errs, s.drainPollErrs()...)
+	s.emitDropped(e)
 
 	for _, sel := range selected {
 		c := sel.c
@@ -239,9 +299,22 @@ func (fc fileCache) read(c sysfs.Channel) (float64, error) {
 	return c.Pick(r.vals)
 }
 
-// sampleRate is the polling rate of an IIO channel: the matching device
-// rule's, else iio.sample_rate. hwmon is never polled. Buffered capture is
-// not implemented yet, so a device in buffered mode is polled.
+// addPolled adds a channel to the poller of its device and rate. Sync swaps
+// the fresh channels into a running poller.
+func addPolled(specs map[string]sampler.DeviceSpec, c sysfs.Channel, rate float64) {
+	dev := string(c.Subsystem) + ":" + deviceID(c) + "@" + strconv.FormatFloat(rate, 'g', -1, 64)
+	spec, ok := specs[dev]
+	if !ok {
+		spec = sampler.DeviceSpec{Rate: rate, Chans: map[string]sampler.Reader{}}
+		specs[dev] = spec
+	}
+	spec.Chans[aggKey(c)] = c
+}
+
+// sampleRate is the sampling rate of an IIO channel: the matching device
+// rule's, else iio.sample_rate. hwmon is never sampled between scrapes. A
+// device in buffered mode captures at this rate through its buffer, and
+// falls back to polling at it.
 func (s *sysfsScraper) sampleRate(c sysfs.Channel, rule *DeviceRule) float64 {
 	if c.Subsystem != sysfs.IIO {
 		return 0
