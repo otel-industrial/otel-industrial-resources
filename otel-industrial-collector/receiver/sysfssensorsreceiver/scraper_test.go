@@ -110,6 +110,7 @@ var noStatistic = map[string]bool{
 	"hw.status": true, "hw.energy": true, "hw.voltage.nominal": true,
 	"industrial.sensor.fan.target": true, "industrial.sensor.samples": true,
 	"industrial.sensor.steps": true, "industrial.sensor.count": true,
+	"industrial.sensor.samples.dropped": true,
 }
 
 func assertStatisticOnlyOnGauges(t *testing.T, md pmetric.Metrics) {
