@@ -286,6 +286,28 @@ func TestStatsEmission(t *testing.T) {
 	}, samples.At(0).Attributes().AsRaw())
 }
 
+// samples.dropped is reported per buffered channel, with the attributes of
+// the channel's industrial.sensor.samples, hw.type included.
+func TestDroppedEmission(t *testing.T) {
+	c := sysfs.Channel{
+		Subsystem: sysfs.IIO, DeviceName: "lsm9ds1_accel", ID: "i2c-1/1-006b/accel_x", Key: "accel_x",
+		Type: "accel", Axis: "x", Label: "chassis",
+	}
+	e := newTestEmitter()
+	e.stats(c, oneSample, []string{"mean"})
+	e.dropped(c, 7)
+	got := emitted(e)
+
+	m := get(t, got, "industrial.sensor.samples.dropped")
+	require.Equal(t, pmetric.MetricTypeSum, m.Type())
+	assert.True(t, m.Sum().IsMonotonic())
+	require.Equal(t, 1, points(m).Len())
+	dp := points(m).At(0)
+	assert.Equal(t, 7.0, value(dp))
+	assert.Equal(t, points(get(t, got, "industrial.sensor.samples")).At(0).Attributes().AsRaw(), dp.Attributes().AsRaw())
+	assert.Equal(t, "acceleration", dp.Attributes().AsRaw()[attrType])
+}
+
 func TestStatsZeroSamplesEmitsNothing(t *testing.T) {
 	e := newTestEmitter()
 	e.stats(sysfs.Channel{Subsystem: sysfs.IIO, Type: "temp", ID: "a/temp"}, aggregate.Stats{}, []string{"min"})
