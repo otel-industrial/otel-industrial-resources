@@ -15,7 +15,8 @@ OpenTelemetry Collector distributions for industrial, OT, IIoT, and legacy envir
 | [`rockwell-ethernetip.yaml`](manifests/rockwell-ethernetip.yaml) | `otelcol-ethernetip` | Rockwell/Allen-Bradley EtherNet/IP cells |
 | [`opcua-plant-floor.yaml`](manifests/opcua-plant-floor.yaml) | `otelcol-opcua` | OPC UA plant-floor servers |
 | [`iiot-sparkplug.yaml`](manifests/iiot-sparkplug.yaml) | `otelcol-sparkplug` | MQTT Sparkplug B / IIoT |
-| [`industrial-gateway-full.yaml`](manifests/industrial-gateway-full.yaml) | `otelcol-industrial-gateway` | All four protocols in one multi-protocol gateway |
+| [`bacnet-building-gateway.yaml`](manifests/bacnet-building-gateway.yaml) | `otelcol-bacnet-building` | BACnet/IP building automation |
+| [`industrial-gateway-full.yaml`](manifests/industrial-gateway-full.yaml) | `otelcol-industrial-gateway` | Every receiver in one multi-protocol gateway |
 
 Prebuilt linux/amd64 and linux/arm64 binaries are attached to each [release](https://github.com/otel-industrial/otel-industrial-resources/releases). To build one yourself:
 
@@ -30,6 +31,7 @@ make -C otel-industrial-collector/manifests LOCAL=1 industrial-gateway-full  # f
 |---|---|
 | [`receiver/modbusreceiver`](receiver/modbusreceiver) | Modbus TCP receiver, with a built-in simulator |
 | [`receiver/ethernetipreceiver`](receiver/ethernetipreceiver) | EtherNet/IP (CIP) receiver, with a built-in simulator |
+| [`receiver/bacnetreceiver`](receiver/bacnetreceiver) | BACnet/IP receiver, with a built-in simulator |
 | [`industrialscraper`](industrialscraper) | Shared helper module: reconnect backoff, per-device poll limiter, busy-device backoff |
 | [`internal/tools`](internal/tools) | Pinned `mdatagen` for generated code (`make generate`) |
 
