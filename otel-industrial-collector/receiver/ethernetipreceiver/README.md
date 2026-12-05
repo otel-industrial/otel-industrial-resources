@@ -43,9 +43,12 @@ be read:
 | `REAL`, `LREAL` | the value |
 | `SINT`, `INT`, `DINT`, `LINT` | the value |
 | `USINT`, `UINT`, `UDINT` | the value |
+| `BYTE`, `WORD`, `DWORD`, `LWORD` | the value |
 | `BOOL` | `1` (true) or `0` (false) |
 
-`LINT` values beyond 2^53 lose precision because they are reported as doubles.
+`LINT` and `LWORD` values are converted to `float64`, which is exact up to 2^53
+(about 9×10^15). Larger values, such as long-running 64-bit counters, lose
+precision in the lowest digits.
 
 `ULINT`, `STRING`, arrays and UDTs are **not read** at this stage: the tag is
 reported as a failed tag (see [Behavior](#behavior)) and skipped on each scrape.
