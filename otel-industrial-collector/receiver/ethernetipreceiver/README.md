@@ -50,6 +50,15 @@ be read:
 (about 9×10^15). Larger values, such as long-running 64-bit counters, lose
 precision in the lowest digits.
 
+A bit of an integer tag is read as `Tag.N`, for example `Status.3`, and
+reported as `1` or `0`. `N` must be 0 to 31, the last part of the name, and
+within the tag's width (0–7 for a `SINT`, 0–15 for an `INT`); otherwise the tag
+is reported as a failed tag.
+
+Elements of a `BOOL` array, such as `Flags[5]`, are not supported yet: the
+controller may answer with the 32-bit word that holds the bit, which would be
+reported as that word's value.
+
 `ULINT`, `STRING`, arrays and UDTs are **not read** at this stage: the tag is
 reported as a failed tag (see [Behavior](#behavior)) and skipped on each scrape.
 `ULINT` is not decoded by the `gologix` client library yet.

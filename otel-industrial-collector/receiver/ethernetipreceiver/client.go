@@ -81,16 +81,24 @@ func (c *gologixClient) Ping() error {
 // so any atomic type can be read without knowing it in advance.
 //
 // A bit tag such as Status.3 is the exception. gologix drops the bit number
-// from the request and only extracts that bit from the returned word when
-// asked for a BOOL; otherwise it returns the whole word.
+// from the request and returns the whole word, so ReadTag extracts the bit
+// itself. gologix's own extraction (asking for a BOOL) reports 0 for a bit
+// past the word's width and fails on every SINT.
 func (c *gologixClient) ReadTag(tagName string) (float64, error) {
-	typ := gologix.CIPTypeUnknown
-	if isBitTag(tagName) {
-		typ = gologix.CIPTypeBOOL
-	}
-	v, err := c.client.Read_single(tagName, typ, 1)
+	bit, isBit, err := parseBitTag(tagName)
 	if err != nil {
 		return 0, fmt.Errorf("reading tag %q: %w", tagName, err)
+	}
+	v, err := c.client.Read_single(tagName, gologix.CIPTypeUnknown, 1)
+	if err != nil {
+		return 0, fmt.Errorf("reading tag %q: %w", tagName, err)
+	}
+	if isBit {
+		f, err := bitOf(v, bit)
+		if err != nil {
+			return 0, fmt.Errorf("reading tag %q: %w", tagName, err)
+		}
+		return f, nil
 	}
 	f, ok := toFloat64(v)
 	if !ok {
@@ -99,15 +107,57 @@ func (c *gologixClient) ReadTag(tagName string) (float64, error) {
 	return f, nil
 }
 
-// isBitTag reports whether gologix will treat tagName as a bit access: a
-// final dotted part that is a bit number from 0 to 31.
-func isBitTag(tagName string) bool {
-	i := strings.LastIndexByte(tagName, '.')
-	if i < 0 {
-		return false
+// parseBitTag applies gologix's bit-access rule: any dotted part that parses
+// as an integer up to 31 is a bit number, and gologix drops it from the
+// request. Only a final part from 0 to 31 is a real bit access; anywhere else,
+// or negative, gologix would silently read a different tag, so it is an error.
+func parseBitTag(tagName string) (bit int, isBit bool, err error) {
+	parts := strings.Split(tagName, ".")
+	for i, part := range parts {
+		if strings.HasSuffix(part, "]") {
+			continue
+		}
+		n, convErr := strconv.Atoi(part)
+		if convErr != nil || n > 31 {
+			continue
+		}
+		if i == 0 || i != len(parts)-1 || n < 0 {
+			return 0, false, fmt.Errorf("bit number %q must be 0 to 31 and the last part of the tag name", part)
+		}
+		return n, true, nil
 	}
-	n, err := strconv.Atoi(tagName[i+1:])
-	return err == nil && n >= 0 && n <= 31
+	return 0, false, nil
+}
+
+// bitOf returns one bit of an integer word as 1 or 0, refusing a bit past the
+// word's width.
+func bitOf(v any, bit int) (float64, error) {
+	var word uint64
+	var width int
+	switch x := v.(type) {
+	case int8:
+		word, width = uint64(uint8(x)), 8
+	case uint8:
+		word, width = uint64(x), 8
+	case int16:
+		word, width = uint64(uint16(x)), 16
+	case uint16:
+		word, width = uint64(x), 16
+	case int32:
+		word, width = uint64(uint32(x)), 32
+	case uint32:
+		word, width = uint64(x), 32
+	case int64:
+		word, width = uint64(x), 64
+	case uint64:
+		word, width = x, 64
+	default:
+		return 0, fmt.Errorf("bit access needs an integer tag, got %T", v)
+	}
+	if bit >= width {
+		return 0, fmt.Errorf("bit %d is past the %d-bit width of the tag", bit, width)
+	}
+	return float64(word >> bit & 1), nil
 }
 
 // toFloat64 converts a decoded atomic CIP value. Structs, strings and arrays

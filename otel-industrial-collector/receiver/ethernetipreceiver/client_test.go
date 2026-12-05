@@ -82,6 +82,7 @@ func TestClientAgainstRealServer(t *testing.T) {
 		"strtag":   "hello",
 		"intbits":  int16(0b1000),
 		"dintbits": int32(1 << 20),
+		"sintbits": int8(0b0100),
 	})
 
 	t.Run("ReadTag atomic types", func(t *testing.T) {
@@ -109,6 +110,8 @@ func TestClientAgainstRealServer(t *testing.T) {
 			{"intbits.2", 0},
 			{"dintbits.20", 1},
 			{"dintbits.3", 0},
+			{"sintbits.2", 1},
+			{"sintbits.3", 0},
 		}
 
 		for _, tt := range tests {
@@ -128,6 +131,18 @@ func TestClientAgainstRealServer(t *testing.T) {
 		assert.ErrorContains(t, err, `reading tag "strtag"`)
 		_, err = client.ReadTag("nosuchtag")
 		assert.ErrorContains(t, err, `reading tag "nosuchtag"`)
+	})
+
+	t.Run("ReadTag rejects bits past the word or misplaced", func(t *testing.T) {
+		client := newGologixClient("127.0.0.1", 44818, 2*time.Second)
+		require.NoError(t, client.Connect())
+
+		_, err := client.ReadTag("intbits.20")
+		assert.ErrorContains(t, err, "past the 16-bit width")
+		_, err = client.ReadTag("intbits.-1")
+		assert.ErrorContains(t, err, "must be 0 to 31")
+		_, err = client.ReadTag("realtag.3")
+		assert.ErrorContains(t, err, "needs an integer tag")
 	})
 
 	t.Run("host formats", func(t *testing.T) {
@@ -182,21 +197,43 @@ func closedPort(t *testing.T) uint {
 	return uint(port)
 }
 
-func TestIsBitTag(t *testing.T) {
-	for tag, want := range map[string]bool{
-		"Status.0":         true,
-		"Status.3":         true,
-		"Status.31":        true,
-		"Status.32":        false, // past gologix's 0–31 bit range
-		"Status.-1":        false,
-		"Motor.Speed":      false, // UDT member, not a bit
-		"Motor.Status.3":   true,
-		"Status":           false,
-		"Status.":          false,
-		"Program:Main.X.7": true,
-	} {
-		assert.Equal(t, want, isBitTag(tag), tag)
+func TestParseBitTag(t *testing.T) {
+	type result struct {
+		bit    int
+		isBit  bool
+		hasErr bool
 	}
+	for tag, want := range map[string]result{
+		"Status.0":         {0, true, false},
+		"Status.3":         {3, true, false},
+		"Status.31":        {31, true, false},
+		"Status.32":        {}, // past gologix's 0–31 range: sent as a member name
+		"Motor.Speed":      {}, // UDT member, not a bit
+		"Motor.Status.3":   {3, true, false},
+		"Status":           {},
+		"Status.":          {},
+		"Program:Main.X.7": {7, true, false},
+		"Arr[2].5":         {5, true, false},
+		"Status.-1":        {hasErr: true}, // gologix would read Status
+		"Motor.3.Speed":    {hasErr: true}, // gologix would read Motor.Speed
+		"3":                {hasErr: true},
+	} {
+		bit, isBit, err := parseBitTag(tag)
+		assert.Equal(t, want, result{bit, isBit, err != nil}, tag)
+	}
+}
+
+func TestBitOf(t *testing.T) {
+	got, err := bitOf(int8(-128), 7) // sign bit of a SINT
+	require.NoError(t, err)
+	assert.Equal(t, 1.0, got)
+	got, err = bitOf(uint64(1)<<63, 63)
+	require.NoError(t, err)
+	assert.Equal(t, 1.0, got)
+	_, err = bitOf(int16(1), 16)
+	assert.ErrorContains(t, err, "past the 16-bit width")
+	_, err = bitOf(true, 0)
+	assert.ErrorContains(t, err, "needs an integer tag")
 }
 
 // Regression for #54: after a failed Connect, gologix has no socket, and
