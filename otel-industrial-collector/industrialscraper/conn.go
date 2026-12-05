@@ -53,8 +53,23 @@ type Session struct {
 	probing bool
 }
 
-func NewSession(conn Conn, backoff configretry.BackOffConfig) *Session {
-	return &Session{conn: conn, backoff: backoff, now: time.Now}
+// SessionOption configures a Session.
+type SessionOption func(*Session)
+
+// WithClock makes the Session read the time from now instead of time.Now, so
+// a test can move a fake clock through the backoff windows.
+func WithClock(now func() time.Time) SessionOption {
+	return func(s *Session) { s.now = now }
+}
+
+// NewSession returns a Session for conn that waits out backoff after a
+// failure.
+func NewSession(conn Conn, backoff configretry.BackOffConfig, opts ...SessionOption) *Session {
+	s := &Session{conn: conn, backoff: backoff, now: time.Now}
+	for _, o := range opts {
+		o(s)
+	}
+	return s
 }
 
 // EnsureLive connects if there is no open connection. If the Conn is a Pinger,
@@ -104,7 +119,8 @@ func (s *Session) EnsureLive(ctx context.Context) error {
 }
 
 // Backoff holds off polls to a device that reported it is overloaded (for
-// example Modbus exception 06, Server Device Busy). The connection stays open.
+// example Modbus exception 06, Server Device Busy), or that stopped answering
+// over a connectionless transport such as BACnet/IP. The connection stays open.
 // Backoff starts or, if the device is still busy on the first poll after the
 // window, grows the backoff.
 func (s *Session) Backoff(err error) {

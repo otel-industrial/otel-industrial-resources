@@ -32,11 +32,14 @@ scraperhelper leaves to each receiver:
   down for `MaxElapsedTime`, every wait is `MaxInterval`. Reconnects never
   stop, and a successful connect resets the backoff.
 - `Backoff(err)` holds off polls to a connected device that reports it is
-  overloaded (for example Modbus exception 06, Server Device Busy). The
+  overloaded (for example Modbus exception 06, Server Device Busy), or that
+  stopped answering over a connectionless transport such as BACnet/IP. The
   connection stays open, the window grows while the device stays busy on the
   first poll after each window, and one clean poll resets it.
 - `Close` drops the connection. Call it after a transport error, and the next
   `EnsureLive` reconnects. It also matches `scraper.WithShutdown`.
+- `NewSession` takes options. `WithClock` replaces `time.Now`, so a test can
+  move a fake clock through the backoff windows.
 
 A dead connection is detected by the transport error on the next read. A
 protocol with a cheap liveness round-trip (EtherNet/IP `ListIdentity`) also
