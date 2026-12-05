@@ -1,0 +1,39 @@
+# builder-config.yaml
+# Builds a custom OpenTelemetry Collector binary with the BACnet receiver.
+#
+# Prerequisites:
+#   go install go.opentelemetry.io/collector/cmd/builder@v0.163.0
+#
+# Build:
+#   builder --config builder-config.yaml
+#   # or: make build
+#
+
+dist:
+  name: otelcol-bacnet
+  description: OpenTelemetry Collector with BACnet/IP receiver
+  output_path: ./bin
+  otelcol_version: 0.163.0
+
+receivers:
+  - gomod: github.com/otel-industrial/otel-industrial-resources/otel-industrial-collector/receiver/bacnetreceiver v0.0.0
+    path: ./   # local dev only, remove after tagging a release
+
+exporters:
+  - gomod: go.opentelemetry.io/collector/exporter/debugexporter v0.163.0
+
+processors:
+  - gomod: go.opentelemetry.io/collector/processor/batchprocessor v0.163.0
+
+extensions:
+  - gomod: go.opentelemetry.io/collector/extension/zpagesextension v0.163.0
+
+providers:
+  - gomod: go.opentelemetry.io/collector/confmap/provider/envprovider v1.69.0
+  - gomod: go.opentelemetry.io/collector/confmap/provider/fileprovider v1.69.0
+  - gomod: go.opentelemetry.io/collector/confmap/provider/yamlprovider v1.69.0
+# The receiver uses the in-repo industrialscraper module. OCB ignores replace
+# directives in a component's go.mod, so point the build at it here. The path
+# is relative to output_path. Remove after tagging an industrialscraper release.
+replaces:
+  - github.com/otel-industrial/otel-industrial-resources/otel-industrial-collector/industrialscraper => ../../../industrialscraper
