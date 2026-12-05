@@ -1,0 +1,80 @@
+default:
+all_set:
+  metrics:
+    bacnet.device.up:
+      enabled: true
+    bacnet.object.status:
+      enabled: true
+      attributes: ["bacnet.object.type","bacnet.object.instance","bacnet.object.name","bacnet.status_flag"]
+    bacnet.object.value:
+      enabled: true
+      attributes: ["bacnet.object.type","bacnet.object.instance","bacnet.object.name","bacnet.units"]
+  resource_attributes:
+    bacnet.device.address:
+      enabled: true
+    bacnet.device.instance:
+      enabled: true
+    bacnet.device.name:
+      enabled: true
+reaggregate_set:
+  metrics:
+    bacnet.device.up:
+      enabled: true
+    bacnet.object.status:
+      enabled: true
+      attributes: []
+    bacnet.object.value:
+      enabled: true
+      attributes: []
+  resource_attributes:
+    bacnet.device.address:
+      enabled: true
+    bacnet.device.instance:
+      enabled: true
+    bacnet.device.name:
+      enabled: true
+none_set:
+  metrics:
+    bacnet.device.up:
+      enabled: false
+    bacnet.object.status:
+      enabled: false
+      attributes: ["bacnet.object.type","bacnet.object.instance","bacnet.object.name","bacnet.status_flag"]
+    bacnet.object.value:
+      enabled: false
+      attributes: ["bacnet.object.type","bacnet.object.instance","bacnet.object.name","bacnet.units"]
+  resource_attributes:
+    bacnet.device.address:
+      enabled: false
+    bacnet.device.instance:
+      enabled: false
+    bacnet.device.name:
+      enabled: false
+filter_set_include:
+  resource_attributes:
+    bacnet.device.address:
+      enabled: true
+      metrics_include:
+        - regexp: ".*"
+    bacnet.device.instance:
+      enabled: true
+      metrics_include:
+        - regexp: ".*"
+    bacnet.device.name:
+      enabled: true
+      metrics_include:
+        - regexp: ".*"
+filter_set_exclude:
+  resource_attributes:
+    bacnet.device.address:
+      enabled: true
+      metrics_exclude:
+        - strict: "bacnet.device.address-val"
+    bacnet.device.instance:
+      enabled: true
+      metrics_exclude:
+        - regexp: ".*"
+    bacnet.device.name:
+      enabled: true
+      metrics_exclude:
+        - strict: "bacnet.device.name-val"
