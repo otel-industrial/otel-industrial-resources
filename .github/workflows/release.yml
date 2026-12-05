@@ -53,18 +53,44 @@ jobs:
           GOOS: ${{ matrix.goos }}
           GOARCH: ${{ matrix.goarch }}
         run: bash "$GITHUB_WORKSPACE/.github/scripts/retry.sh" make OCB=builder
+      # Fails if any module linked into a distribution has no license file, an
+      # unidentified license, or a license outside the allow-list. See
+      # docs/release.md.
+      - name: Check licenses
+        env:
+          CGO_ENABLED: '0'
+          PLATFORMS: ${{ matrix.goos }}/${{ matrix.goarch }}
+        run: bash "$GITHUB_WORKSPACE/.github/scripts/retry.sh" sh "$GITHUB_WORKSPACE/.github/scripts/license-check.sh"
+      # Each tarball carries the binary, LICENSE and THIRD_PARTY_NOTICES/, and
+      # is checked after it is written.
       - name: Package binaries
-        working-directory: otel-industrial-collector/manifests
+        env:
+          CGO_ENABLED: '0'
+          GOOS: ${{ matrix.goos }}
+          GOARCH: ${{ matrix.goarch }}
+        run: bash "$GITHUB_WORKSPACE/.github/scripts/retry.sh" sh "$GITHUB_WORKSPACE/.github/scripts/package-dists.sh" "$GITHUB_REF_NAME"
+      # syft from its release tarball, pinned by checksum (from the release's
+      # syft_<version>_checksums.txt).
+      - name: Install syft
+        env:
+          SYFT_VERSION: 1.57.2
+          SYFT_SHA256: ad92bd3ec1b94a3df01d4d0aec199afa9c42b72e86da436ff5f837914d32706b
         run: |
-          mkdir -p dist
-          for d in otelcol-*/; do
-            name="${d%/}"
-            tar -czf "dist/${name}_${GITHUB_REF_NAME}_${{ matrix.goos }}_${{ matrix.goarch }}.tar.gz" -C "$name" "$name"
-          done
+          curl -sSfL --retry 3 -o "$RUNNER_TEMP/syft.tar.gz" \
+            "https://github.com/anchore/syft/releases/download/v${SYFT_VERSION}/syft_${SYFT_VERSION}_linux_amd64.tar.gz"
+          echo "${SYFT_SHA256}  $RUNNER_TEMP/syft.tar.gz" | sha256sum -c -
+          mkdir -p "$RUNNER_TEMP/syft"
+          tar -xzf "$RUNNER_TEMP/syft.tar.gz" -C "$RUNNER_TEMP/syft" syft
+          echo "$RUNNER_TEMP/syft" >> "$GITHUB_PATH"
+      - name: Generate SBOMs
+        working-directory: otel-industrial-collector/manifests
+        run: sh "$GITHUB_WORKSPACE/.github/scripts/sbom.sh" dist/*.tar.gz
       - uses: actions/upload-artifact@v7
         with:
           name: dist-${{ matrix.goos }}-${{ matrix.goarch }}
-          path: otel-industrial-collector/manifests/dist/*.tar.gz
+          path: |
+            otel-industrial-collector/manifests/dist/*.tar.gz
+            otel-industrial-collector/manifests/dist/*.sbom.spdx.json
 
   release:
     needs: build
@@ -79,7 +105,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          mapfile -t assets < <(find dist -name '*.tar.gz')
+          mapfile -t assets < <(find dist -name '*.tar.gz' -o -name '*.sbom.spdx.json')
           flags=(--draft --generate-notes --title "$GITHUB_REF_NAME")
           case "$GITHUB_REF_NAME" in *-*) flags+=(--prerelease) ;; esac
           gh release create "$GITHUB_REF_NAME" "${assets[@]}" \
