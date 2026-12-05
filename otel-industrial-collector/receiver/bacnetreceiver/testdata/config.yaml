@@ -1,0 +1,11 @@
+bacnet:
+  endpoint: 192.168.1.20:47808
+  device_instance: 1234
+  device_name: ahu-1
+  collection_interval: 30s
+  objects:
+    - type: analog-input
+      instance: 1
+      name: supply_temp
+    - type: binary-value
+      instance: 3
