@@ -56,7 +56,7 @@ services:
       opcua-sim: {condition: service_healthy}
     command: ["otelcol-industrial-gateway", "--config", "/etc/otelcol/collector.yaml"]
     volumes:
-      - ./collector.yaml:/etc/otelcol/collector.yaml:ro
+      - ./collector.yaml:/etc/otelcol/collector.yaml:ro,z
 
   prometheus:
     image: docker.io/prom/prometheus:v3.5.0
@@ -65,7 +65,7 @@ services:
       - --storage.tsdb.path=/prometheus
       - --web.enable-otlp-receiver
     volumes:
-      - ./prometheus.yaml:/etc/prometheus/prometheus.yaml:ro
+      - ./prometheus.yaml:/etc/prometheus/prometheus.yaml:ro,z
     ports:
       - "127.0.0.1:9090:9090"
 
@@ -87,8 +87,8 @@ services:
       GF_NEWS_NEWS_FEED_ENABLED: "false"
       GF_SNAPSHOTS_EXTERNAL_ENABLED: "false"
     volumes:
-      - ./grafana/datasource.yaml:/etc/grafana/provisioning/datasources/datasource.yaml:ro
-      - ./grafana/dashboards.yaml:/etc/grafana/provisioning/dashboards/dashboards.yaml:ro
-      - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - ./grafana/datasource.yaml:/etc/grafana/provisioning/datasources/datasource.yaml:ro,z
+      - ./grafana/dashboards.yaml:/etc/grafana/provisioning/dashboards/dashboards.yaml:ro,z
+      - ./grafana/dashboards:/var/lib/grafana/dashboards:ro,z
     ports:
       - "127.0.0.1:3000:3000"

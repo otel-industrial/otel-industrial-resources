@@ -51,7 +51,7 @@ echo "==> Starting containers"
 run modbus-sim "$IMAGE" modbus-simulator -addr 0.0.0.0:5020
 run enip-sim "$IMAGE" enip-simulator
 run prometheus -p 127.0.0.1:9090:9090 \
-  -v "$PWD/prometheus.yaml:/etc/prometheus/prometheus.yaml:ro" \
+  -v "$PWD/prometheus.yaml:/etc/prometheus/prometheus.yaml:ro,z" \
   docker.io/prom/prometheus:v3.5.0 \
   --config.file=/etc/prometheus/prometheus.yaml --storage.tsdb.path=/prometheus --web.enable-otlp-receiver
 run loki docker.io/grafana/loki:3.5.0
@@ -68,7 +68,7 @@ for _ in $(seq 1 60); do
 done
 [ -n "$ready" ] || { echo "OPC UA test server did not start; see: podman logs $NET-opcua-sim"; exit 1; }
 
-run gateway -v "$PWD/collector.yaml:/etc/otelcol/collector.yaml:ro" \
+run gateway -v "$PWD/collector.yaml:/etc/otelcol/collector.yaml:ro,z" \
   "$IMAGE" otelcol-industrial-gateway --config /etc/otelcol/collector.yaml
 run sparkplug-sim "$IMAGE" sparkplug-simulator -broker tcp://gateway:1883
 run grafana -p 127.0.0.1:3000:3000 \
@@ -78,9 +78,9 @@ run grafana -p 127.0.0.1:3000:3000 \
   -e GF_ANALYTICS_CHECK_FOR_PLUGIN_UPDATES=false \
   -e GF_SECURITY_DISABLE_GRAVATAR=true -e GF_NEWS_NEWS_FEED_ENABLED=false \
   -e GF_SNAPSHOTS_EXTERNAL_ENABLED=false \
-  -v "$PWD/grafana/datasource.yaml:/etc/grafana/provisioning/datasources/datasource.yaml:ro" \
-  -v "$PWD/grafana/dashboards.yaml:/etc/grafana/provisioning/dashboards/dashboards.yaml:ro" \
-  -v "$PWD/grafana/dashboards:/var/lib/grafana/dashboards:ro" \
+  -v "$PWD/grafana/datasource.yaml:/etc/grafana/provisioning/datasources/datasource.yaml:ro,z" \
+  -v "$PWD/grafana/dashboards.yaml:/etc/grafana/provisioning/dashboards/dashboards.yaml:ro,z" \
+  -v "$PWD/grafana/dashboards:/var/lib/grafana/dashboards:ro,z" \
   docker.io/grafana/grafana:11.6.0
 
 echo "==> Running. Grafana: http://localhost:3000  Prometheus: http://localhost:9090"
