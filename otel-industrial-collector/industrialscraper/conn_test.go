@@ -400,3 +400,30 @@ func TestSessionConcurrent(t *testing.T) {
 	}
 	wg.Wait()
 }
+
+// WithClock lets a caller outside the package drive the backoff windows.
+func TestSessionWithClock(t *testing.T) {
+	var mu sync.Mutex
+	clock := time.Unix(1_000_000, 0)
+	now := func() time.Time { mu.Lock(); defer mu.Unlock(); return clock }
+	fc := &fakeConn{connectErr: errors.New("dial boom")}
+	s := NewSession(fc, testBackOff(), WithClock(now))
+	ctx := context.Background()
+
+	if err := s.EnsureLive(ctx); err == nil {
+		t.Fatal("EnsureLive succeeded, want the dial error")
+	}
+	fc.connectErr = nil
+	if err := s.EnsureLive(ctx); !errors.Is(err, ErrBackingOff) {
+		t.Fatalf("EnsureLive inside the window returned %v, want ErrBackingOff", err)
+	}
+	mu.Lock()
+	clock = clock.Add(10 * time.Second)
+	mu.Unlock()
+	if err := s.EnsureLive(ctx); err != nil {
+		t.Fatalf("EnsureLive after the window returned %v, want nil", err)
+	}
+	if fc.connects != 2 {
+		t.Errorf("connects = %d, want 2", fc.connects)
+	}
+}
