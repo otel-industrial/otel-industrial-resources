@@ -1,0 +1,86 @@
+type: bacnet
+display_name: BACnet Receiver
+description: This receiver polls analog, binary and multi-state objects from BACnet/IP devices, such as building management controllers, sensors and meters, and reports their values and status flags as metrics.
+github_project: otel-industrial/otel-industrial-resources
+scope_name: otelcol/bacnetreceiver
+
+status:
+  class: receiver
+  stability:
+    development: [metrics]
+  distributions: []
+  disable_codecov_badge: true
+  codeowners:
+    active: [Dylan-M]
+
+resource_attributes:
+  bacnet.device.address:
+    description: The BACnet/IP address (host:port) of the device.
+    type: string
+    enabled: true
+  bacnet.device.instance:
+    description: The BACnet device object instance number.
+    type: int
+    enabled: true
+  bacnet.device.name:
+    description: A user-configured name for the device, if provided.
+    type: string
+    enabled: true
+
+attributes:
+  bacnet.object.instance:
+    description: The BACnet object instance number.
+    type: int
+  bacnet.object.name:
+    description: Optional human-readable name for the object as set in config.
+    type: string
+  bacnet.object.type:
+    description: The BACnet object type, as its standard name (for example analog-input).
+    type: string
+  bacnet.status_flag:
+    description: The BACnet status flag.
+    type: string
+    enum:
+      - in_alarm
+      - fault
+      - overridden
+      - out_of_service
+  bacnet.units:
+    description: The object's engineering units, as the standard name (for example degrees-celsius). Empty for binary and multi-state objects, and when the device doesn't report units.
+    type: string
+
+metrics:
+  bacnet.device.up:
+    enabled: true
+    description: Whether the device responded to the last poll (1) or not (0).
+    unit: "1"
+    stability: development
+    gauge:
+      value_type: int
+    attributes: []
+
+  bacnet.object.status:
+    enabled: true
+    description: Whether each of the object's status flags is set (1) or not (0).
+    unit: "1"
+    stability: development
+    gauge:
+      value_type: int
+    attributes:
+      - bacnet.object.type
+      - bacnet.object.instance
+      - bacnet.object.name
+      - bacnet.status_flag
+
+  bacnet.object.value:
+    enabled: true
+    description: The object's Present_Value. Binary objects report 0 or 1, and multi-state objects the state number.
+    unit: "1"
+    stability: development
+    gauge:
+      value_type: double
+    attributes:
+      - bacnet.object.type
+      - bacnet.object.instance
+      - bacnet.object.name
+      - bacnet.units
