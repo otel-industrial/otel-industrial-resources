@@ -41,7 +41,7 @@ jobs:
               { test -z "$(gofmt -l .)" || { echo "gofmt needed:"; gofmt -l .; false; }; } &&
               go test ./...
             ) || fail=1
-          done < <(find . -name go.mod -not -path '*/vendor/*' -not -path './internal/tools/*')
+          done < <(find . -name go.mod -not -path '*/vendor/*')
           exit $fail
       # mdatagen output is committed. Regenerate every component that has a
       # metadata.yaml with the mdatagen pinned in
