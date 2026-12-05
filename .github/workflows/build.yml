@@ -8,12 +8,22 @@ on:
       - '.github/workflows/build.yml'
       - '.github/scripts/retry.sh'
       - '.github/scripts/select-dists.sh'
+      - '.github/scripts/license-check.sh'
+      - '.github/scripts/notices-common.sh'
+      - 'internal/tools/go.mod'
+      - 'internal/tools/go.sum'
+      - 'internal/tools/thirdpartynotices/**'
   pull_request:
     paths:
       - 'otel-industrial-collector/**'
       - '.github/workflows/build.yml'
       - '.github/scripts/retry.sh'
       - '.github/scripts/select-dists.sh'
+      - '.github/scripts/license-check.sh'
+      - '.github/scripts/notices-common.sh'
+      - 'internal/tools/go.mod'
+      - 'internal/tools/go.sum'
+      - 'internal/tools/thirdpartynotices/**'
 
 permissions:
   contents: read
@@ -21,9 +31,9 @@ permissions:
 jobs:
   # Select which manifests to build. On a PR, build the manifests whose yaml
   # changed and every manifest that uses a changed in-repo module; a shared
-  # input (Makefile, this workflow, the build scripts) rebuilds all. On push to
-  # main, build all. Builds use `make LOCAL=1`, so they compile the in-repo
-  # modules from the checkout.
+  # input (Makefile, this workflow, the build and license-check scripts, the
+  # license tool) rebuilds all. On push to main, build all. Builds use
+  # `make LOCAL=1`, so they compile the in-repo modules from the checkout.
   detect:
     runs-on: ubuntu-latest
     outputs:
@@ -82,3 +92,9 @@ jobs:
       - name: Build ${{ matrix.dist }}
         working-directory: otel-industrial-collector/manifests
         run: bash "$GITHUB_WORKSPACE/.github/scripts/retry.sh" make LOCAL=1 ${{ matrix.dist }}
+      # The release's license gate, for the platforms release.yml builds.
+      - name: Check licenses of ${{ matrix.dist }}
+        env:
+          CGO_ENABLED: '0'
+          PLATFORMS: linux/amd64 linux/arm64
+        run: bash "$GITHUB_WORKSPACE/.github/scripts/retry.sh" sh "$GITHUB_WORKSPACE/.github/scripts/license-check.sh" ${{ matrix.dist }}
