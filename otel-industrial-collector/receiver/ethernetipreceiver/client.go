@@ -2,6 +2,8 @@ package ethernetipreceiver
 
 import (
 	"fmt"
+	"strconv"
+	"strings"
 	"time"
 
 	"github.com/danomagnum/gologix"
@@ -74,31 +76,119 @@ func (c *gologixClient) Ping() error {
 	return nil
 }
 
-// ReadTag reads a single tag and returns its value as a float64.
+// ReadTag reads a single tag with one request and returns its value as a
+// float64. gologix decodes the value by the CIP type the controller reports,
+// so any atomic type can be read without knowing it in advance.
 //
-// This is a simplification for the initial implementation: gologix.Read
-// requires a destination matching the tag's underlying CIP type, so we
-// try the common numeric types in order until one succeeds. A later
-// milestone should read the tag's actual type via ListAllTags/discovery
-// instead of guessing.
+// A bit tag such as Status.3 is the exception. gologix drops the bit number
+// from the request and returns the whole word, so ReadTag extracts the bit
+// itself. gologix's own extraction (asking for a BOOL) reports 0 for a bit
+// past the word's width and fails on every SINT.
 func (c *gologixClient) ReadTag(tagName string) (float64, error) {
-	var f64 float64
-	if err := c.client.Read(tagName, &f64); err == nil {
-		return f64, nil
+	bit, isBit, err := parseBitTag(tagName)
+	if err != nil {
+		return 0, fmt.Errorf("reading tag %q: %w", tagName, err)
 	}
-
-	var i32 int32
-	if err := c.client.Read(tagName, &i32); err == nil {
-		return float64(i32), nil
+	v, err := c.client.Read_single(tagName, gologix.CIPTypeUnknown, 1)
+	if err != nil {
+		return 0, fmt.Errorf("reading tag %q: %w", tagName, err)
 	}
-
-	var b bool
-	if err := c.client.Read(tagName, &b); err == nil {
-		if b {
-			return 1, nil
+	if isBit {
+		f, err := bitOf(v, bit)
+		if err != nil {
+			return 0, fmt.Errorf("reading tag %q: %w", tagName, err)
 		}
-		return 0, nil
+		return f, nil
 	}
+	f, ok := toFloat64(v)
+	if !ok {
+		return 0, fmt.Errorf("reading tag %q: unsupported type %T, only atomic types can be read", tagName, v)
+	}
+	return f, nil
+}
 
-	return 0, fmt.Errorf("reading tag %q: unsupported or unreadable type", tagName)
+// parseBitTag applies gologix's bit-access rule: any dotted part that parses
+// as an integer up to 31 is a bit number, and gologix drops it from the
+// request. Only a final part from 0 to 31 is a real bit access; anywhere else,
+// or negative, gologix would silently read a different tag, so it is an error.
+func parseBitTag(tagName string) (bit int, isBit bool, err error) {
+	parts := strings.Split(tagName, ".")
+	for i, part := range parts {
+		if strings.HasSuffix(part, "]") {
+			continue
+		}
+		n, convErr := strconv.Atoi(part)
+		if convErr != nil || n > 31 {
+			continue
+		}
+		if i == 0 || i != len(parts)-1 || n < 0 {
+			return 0, false, fmt.Errorf("bit number %q must be 0 to 31 and the last part of the tag name", part)
+		}
+		return n, true, nil
+	}
+	return 0, false, nil
+}
+
+// bitOf returns one bit of an integer word as 1 or 0, refusing a bit past the
+// word's width.
+func bitOf(v any, bit int) (float64, error) {
+	var word uint64
+	var width int
+	switch x := v.(type) {
+	case int8:
+		word, width = uint64(uint8(x)), 8
+	case uint8:
+		word, width = uint64(x), 8
+	case int16:
+		word, width = uint64(uint16(x)), 16
+	case uint16:
+		word, width = uint64(x), 16
+	case int32:
+		word, width = uint64(uint32(x)), 32
+	case uint32:
+		word, width = uint64(x), 32
+	case int64:
+		word, width = uint64(x), 64
+	case uint64:
+		word, width = x, 64
+	default:
+		return 0, fmt.Errorf("bit access needs an integer tag, got %T", v)
+	}
+	if bit >= width {
+		return 0, fmt.Errorf("bit %d is past the %d-bit width of the tag", bit, width)
+	}
+	return float64(word >> bit & 1), nil
+}
+
+// toFloat64 converts a decoded atomic CIP value. Structs, strings and arrays
+// arrive as other Go types and are rejected.
+func toFloat64(v any) (float64, bool) {
+	switch x := v.(type) {
+	case bool:
+		if x {
+			return 1, true
+		}
+		return 0, true
+	case int8:
+		return float64(x), true
+	case uint8:
+		return float64(x), true
+	case int16:
+		return float64(x), true
+	case uint16:
+		return float64(x), true
+	case int32:
+		return float64(x), true
+	case uint32:
+		return float64(x), true
+	case int64:
+		return float64(x), true
+	case uint64:
+		return float64(x), true
+	case float32:
+		return float64(x), true
+	case float64:
+		return x, true
+	}
+	return 0, false
 }
