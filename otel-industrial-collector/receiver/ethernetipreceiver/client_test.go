@@ -250,6 +250,13 @@ func TestVendorName(t *testing.T) {
 	assert.Equal(t, "vendor 65000", vendorName(65000))
 }
 
+func TestReplyStatus(t *testing.T) {
+	// Sequence count, service, reserved, general status, additional status size.
+	assert.NoError(t, replyStatus(&gologix.CIPItem{Data: []byte{1, 0, 0x8E, 0, 0x00, 0, 0x2A}}))
+	assert.ErrorContains(t, replyStatus(&gologix.CIPItem{Data: []byte{1, 0, 0x8E, 0, 0x14, 0}}), "CIP status")
+	assert.ErrorContains(t, replyStatus(&gologix.CIPItem{Data: []byte{1, 0, 0x8E}}), "too short")
+}
+
 func TestShortString(t *testing.T) {
 	got, err := shortString(&gologix.CIPItem{Data: []byte{10, '1', '7', '6', '9', '-', 'L', '3', '3', 'E', 'R'}})
 	require.NoError(t, err)

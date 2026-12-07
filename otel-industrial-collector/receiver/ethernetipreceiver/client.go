@@ -100,9 +100,9 @@ func (c *gologixClient) Identity() (deviceIdentity, error) {
 		attr gologix.CIPAttribute
 		dst  any
 	}{{1, &vendor}, {3, &productCode}, {4, &rev}, {6, &serial}} {
-		item, err := c.client.GetAttrSingle(gologix.CipObject_Identity, 1, a.attr)
+		item, err := c.identityAttr(a.attr)
 		if err != nil {
-			return deviceIdentity{}, fmt.Errorf("reading identity attribute %d: %w", a.attr, err)
+			return deviceIdentity{}, err
 		}
 		if err := item.DeSerialize(a.dst); err != nil {
 			return deviceIdentity{}, fmt.Errorf("decoding identity attribute %d: %w", a.attr, err)
@@ -130,11 +130,38 @@ func vendorName(id uint16) string {
 	return "vendor " + strconv.Itoa(int(id))
 }
 
+// identityAttr reads one Identity Object attribute. gologix's GetAttrSingle
+// does not check the reply status, so a device that rejects the request
+// (attribute or service not supported) would come back as empty data.
+func (c *gologixClient) identityAttr(attr gologix.CIPAttribute) (*gologix.CIPItem, error) {
+	item, err := c.client.GetAttrSingle(gologix.CipObject_Identity, 1, attr)
+	if err != nil {
+		return nil, fmt.Errorf("reading identity attribute %d: %w", attr, err)
+	}
+	if err := replyStatus(item); err != nil {
+		return nil, fmt.Errorf("reading identity attribute %d: %w", attr, err)
+	}
+	return item, nil
+}
+
+// replyStatus checks the CIP general status in a reply whose header gologix
+// has already consumed: sequence count (2), service (1), reserved (1), then
+// the general status byte at offset 4.
+func replyStatus(item *gologix.CIPItem) error {
+	if len(item.Data) < 6 {
+		return fmt.Errorf("reply too short: %d bytes", len(item.Data))
+	}
+	if st := item.Data[4]; st != 0 {
+		return fmt.Errorf("device returned CIP status %v", gologix.CIPStatus(st))
+	}
+	return nil
+}
+
 // productName reads attribute 7, the product name.
 func (c *gologixClient) productName() (string, error) {
-	item, err := c.client.GetAttrSingle(gologix.CipObject_Identity, 1, 7)
+	item, err := c.identityAttr(7)
 	if err != nil {
-		return "", fmt.Errorf("reading identity attribute 7: %w", err)
+		return "", err
 	}
 	name, err := shortString(item)
 	if err != nil {

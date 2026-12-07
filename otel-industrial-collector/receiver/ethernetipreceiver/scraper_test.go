@@ -350,19 +350,74 @@ func TestIdentityFailureLoggedOnceAndTagsStillRead(t *testing.T) {
 		connected:   true,
 		readValues:  map[string]float64{"TagA": 7},
 		identityErr: errors.New("attribute not supported"),
+		identity:    testIdentity,
 	}
 	s, logs, clock := newIdentityScraper(t, client)
 
-	for range 3 {
+	for i := range 3 {
 		md, err := s.scrape(context.Background())
 		require.NoError(t, err, "an identity failure is not a scrape failure")
 		assert.Equal(t, []float64{7}, gaugePoints(md, "ethernetip.tag.value"))
 		_, ok := resourceAttr(t, md, "device.manufacturer")
 		assert.False(t, ok)
+
+		// A scrape inside the interval does not ask again.
+		*clock = clock.Add(time.Minute)
+		_, err = s.scrape(context.Background())
+		require.NoError(t, err)
+		assert.Equal(t, i+1, client.identityReads, "a failing device is asked once per interval, not per scrape")
+
 		*clock = clock.Add(time.Hour)
 	}
-	assert.Equal(t, 3, client.identityReads, "retried once per interval")
 	assert.Equal(t, 1, logs.Len(), "logged once until a read succeeds")
+
+	// A success clears the failure, so the next failure is logged again.
+	client.identityErr = nil
+	md, err := s.scrape(context.Background())
+	require.NoError(t, err)
+	got, _ := resourceAttr(t, md, "device.manufacturer")
+	assert.Equal(t, testIdentity.Manufacturer, got)
+	client.identityErr = errors.New("timeout")
+	*clock = clock.Add(time.Hour)
+	_, err = s.scrape(context.Background())
+	require.NoError(t, err)
+	assert.Equal(t, 2, logs.Len())
+}
+
+func TestIdentityReadAgainAfterReconnect(t *testing.T) {
+	client := &fakeCIPClient{identity: testIdentity}
+	s, logs, clock := newIdentityScraper(t, client)
+
+	_, err := s.scrape(context.Background())
+	require.NoError(t, err)
+	require.Equal(t, 1, client.identityReads)
+
+	// The device is swapped well inside the interval: the connection drops,
+	// the session redials, and the new identity is read straight away.
+	*clock = clock.Add(5 * time.Minute)
+	client.connected = false
+	client.identity.SerialNumber = "0BADCAFE"
+	md, err := s.scrape(context.Background())
+	require.NoError(t, err)
+	assert.Equal(t, 2, client.identityReads)
+	got, _ := resourceAttr(t, md, "industrial.device.serial_number")
+	assert.Equal(t, "0BADCAFE", got)
+	assert.Equal(t, 1, logs.FilterMessage("EtherNet/IP device identity changed").Len())
+}
+
+func TestIdentityNotReadAfterScrapeDeadline(t *testing.T) {
+	client := &fakeCIPClient{connected: true, identity: testIdentity}
+	s, _, _ := newIdentityScraper(t, client)
+
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+	_, _ = s.scrape(ctx)
+	assert.Zero(t, client.identityReads)
+
+	// Still due on the next scrape that has time for it.
+	_, err := s.scrape(context.Background())
+	require.NoError(t, err)
+	assert.Equal(t, 1, client.identityReads)
 }
 
 func TestIdentityNotReadWhenDeviceDown(t *testing.T) {

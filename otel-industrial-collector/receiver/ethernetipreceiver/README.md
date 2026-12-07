@@ -180,7 +180,7 @@ know the engineering unit of a tag.
 ## Device identity
 
 When `identity.enabled` is `true`, the receiver reads the device's CIP Identity
-Object on the first scrape that reaches the device and again every
+Object after each connect (the first one and every reconnect) and again every
 `identity.interval`, and adds it to every metric as resource attributes:
 
 | Attribute | Identity Object attribute | Example |
@@ -196,10 +196,14 @@ conventions settle them, so they may change in a later release.
 
 The identity is read over the receiver's connection, so in a ControlLogix
 chassis it is the controller's identity, not the Ethernet module's. Each read
-is five `Get_Attribute_Single` requests, and nothing is written to the device.
+is five `Get_Attribute_Single` requests, made after the tags so it never costs
+tag values, and skipped for that scrape if the scrape `timeout` has expired.
+Nothing is written to the device. The Device Type attribute (2) is not
+reported yet.
 
-When a read differs from the one before it, for example after a firmware update
-or a device swap, the collector logs an `EtherNet/IP device identity changed`
+A firmware update or a device swap drops the connection, so the new identity
+is read as soon as the receiver reconnects. When a read differs from the one
+before it, the collector logs an `EtherNet/IP device identity changed`
 warning with the previous and current identity. The first read after the
 collector starts sets the baseline. If the identity cannot be read, the
 collector logs a warning once, keeps the last identity it read, tries again
