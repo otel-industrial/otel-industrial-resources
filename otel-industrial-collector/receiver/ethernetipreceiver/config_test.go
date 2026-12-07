@@ -58,6 +58,36 @@ func TestConfigValidate(t *testing.T) {
 			name: "valid config with non-default port",
 			cfg:  Config{RequestTimeout: 5 * time.Second, Host: "127.0.0.1", Port: 44819, Tags: []string{"TagA"}},
 		},
+		// gologix splits a port out of the host, and Port then silently
+		// replaces it, so a port in host is rejected.
+		{
+			name:    "host with a port",
+			cfg:     Config{RequestTimeout: 5 * time.Second, Host: "192.168.1.10:44818", Tags: []string{"TagA"}},
+			wantErr: `host "192.168.1.10:44818" must not include a port`,
+		},
+		{
+			name:    "hostname with a port",
+			cfg:     Config{RequestTimeout: 5 * time.Second, Host: "plc-line1:2222", Tags: []string{"TagA"}},
+			wantErr: "must not include a port",
+		},
+		{
+			name:    "bracketed IPv6 host with a port",
+			cfg:     Config{RequestTimeout: 5 * time.Second, Host: "[fe80::1]:44818", Tags: []string{"TagA"}},
+			wantErr: "must not include a port",
+		},
+		{
+			name:    "host with an empty port",
+			cfg:     Config{RequestTimeout: 5 * time.Second, Host: "192.168.1.10:", Tags: []string{"TagA"}},
+			wantErr: "must not include a port",
+		},
+		{
+			name: "valid config with an IPv6 host",
+			cfg:  Config{RequestTimeout: 5 * time.Second, Host: "fe80::1", Tags: []string{"TagA"}},
+		},
+		{
+			name: "valid config with a hostname",
+			cfg:  Config{RequestTimeout: 5 * time.Second, Host: "plc-line1.example.internal", Tags: []string{"TagA"}},
+		},
 	}
 
 	for _, tt := range tests {

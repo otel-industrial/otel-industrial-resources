@@ -48,7 +48,7 @@ func (f *fakeCIPClient) Disconnect() error {
 
 // Ping mirrors the real client: succeeds only while connected, or if a
 // pingErr override is set (to simulate a drop between scrapes).
-func (f *fakeCIPClient) Ping() error {
+func (f *fakeCIPClient) Ping(context.Context) error {
 	if f.pingErr != nil {
 		f.connected = false
 		return f.pingErr
@@ -59,7 +59,7 @@ func (f *fakeCIPClient) Ping() error {
 	return nil
 }
 
-func (f *fakeCIPClient) ReadTag(tagName string) (float64, error) {
+func (f *fakeCIPClient) ReadTag(_ context.Context, tagName string) (float64, error) {
 	if f.onRead != nil {
 		defer f.onRead(tagName)
 	}
