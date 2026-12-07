@@ -32,13 +32,13 @@ The builder strips symbols (`-s -w`) by default; `make LDFLAGS=` keeps them for 
 
 Four minimal, single-protocol manifests plus one full multi-protocol gateway:
 
-| Manifest                        | Target environment                              | Industrial receiver(s)        | Components |
-| ------------------------------- | ----------------------------------------------- | ----------------------------- | ---------- |
-| `modbus-edge-gateway.yaml`      | Modbus TCP edge (water, HVAC, energy)           | Modbus                        | 8          |
-| `rockwell-ethernetip.yaml`      | Rockwell / Allen-Bradley EtherNet/IP cells      | EtherNet/IP                   | 8          |
-| `opcua-plant-floor.yaml`        | OPC UA plant floor (SCADA, discrete mfg)        | OPC UA (logs-only, alpha)     | 8          |
-| `iiot-sparkplug.yaml`           | MQTT Sparkplug B broker / IIoT                  | Sparkplug                     | 8          |
-| `industrial-gateway-full.yaml`  | Single mixed-protocol gateway box               | all four + host self-monitor  | 16         |
+| Manifest                       | Target environment                         | Industrial receiver(s)             | Components |
+| ------------------------------ | ------------------------------------------ | ---------------------------------- | ---------- |
+| `modbus-edge-gateway.yaml`     | Modbus TCP edge (water, HVAC, energy)      | Modbus                             | 8          |
+| `rockwell-ethernetip.yaml`     | Rockwell / Allen-Bradley EtherNet/IP cells | EtherNet/IP                        | 8          |
+| `opcua-plant-floor.yaml`       | OPC UA plant floor (SCADA, discrete mfg)   | OPC UA (logs-only, alpha)          | 8          |
+| `iiot-sparkplug.yaml`          | MQTT Sparkplug B broker / IIoT             | Sparkplug                          | 8          |
+| `industrial-gateway-full.yaml` | Single mixed-protocol gateway box          | every receiver + host self-monitor | 17         |
 
 "Components" counts receivers + processors + exporters + extensions (config providers excluded). Fewer components means a smaller, leaner binary.
 
@@ -55,7 +55,7 @@ The `file` exporter is a store-and-forward path for air-gapped sites with no out
 
 ### Full gateway
 
-`industrial-gateway-full.yaml` is for a single box that talks to more than one kind of equipment at once. It bundles all four industrial receivers plus the components left out of the minimal manifests: `hostmetrics` + `filelog` (gateway self-monitoring), `resource` + `filter` (source tagging and noise control), and the `health_check` extension. Use a minimal manifest instead whenever you only need one protocol.
+`industrial-gateway-full.yaml` is for a single box that talks to more than one kind of equipment at once. It bundles every industrial receiver, the Linux sysfs sensors receiver (the gateway's own IIO and hwmon sensors), and the components left out of the minimal manifests: `hostmetrics` + `filelog` (gateway self-monitoring), `resource` + `filter` (source tagging and noise control), and the `health_check` extension. Use a minimal manifest instead whenever you only need one protocol.
 
 `resourcedetection` is deliberately excluded, even here. A gateway polls remote devices, so it only describes the collector host, not the equipment the telemetry came from. That adds no source identity, and pulls in large cloud-vendor SDKs. Identify the source with the `resource` processor and operator-set attributes (site, line, asset) instead.
 
