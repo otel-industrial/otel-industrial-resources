@@ -40,6 +40,18 @@ type Config struct {
 	// ReconnectOnFailure is the backoff between reconnects to a device that
 	// is down.
 	ReconnectOnFailure configretry.BackOffConfig `mapstructure:"reconnect_on_failure"`
+
+	// Identity reads the device's CIP Identity Object and reports it as
+	// resource attributes. Off by default.
+	Identity IdentityConfig `mapstructure:"identity"`
+}
+
+// IdentityConfig controls reading the device identity.
+type IdentityConfig struct {
+	Enabled bool `mapstructure:"enabled"`
+	// Interval is how often the identity is read again. Identity rarely
+	// changes, so this is much longer than collection_interval.
+	Interval time.Duration `mapstructure:"interval"`
 }
 
 func (cfg *Config) Validate() error {
@@ -54,6 +66,9 @@ func (cfg *Config) Validate() error {
 	}
 	if len(cfg.Tags) == 0 {
 		return errors.New("at least one tag must be specified")
+	}
+	if cfg.Identity.Enabled && cfg.Identity.Interval <= 0 {
+		return errors.New("identity.interval must be a positive duration")
 	}
 	return nil
 }

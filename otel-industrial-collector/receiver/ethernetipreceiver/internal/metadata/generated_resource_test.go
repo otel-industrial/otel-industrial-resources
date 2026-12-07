@@ -13,22 +13,42 @@ func TestResourceBuilder(t *testing.T) {
 		t.Run(tt, func(t *testing.T) {
 			cfg := loadResourceAttributesConfig(t, tt)
 			rb := NewResourceBuilder(cfg)
+			rb.SetDeviceManufacturer("device.manufacturer-val")
+			rb.SetDeviceModelIdentifier("device.model.identifier-val")
+			rb.SetDeviceModelName("device.model.name-val")
 			rb.SetEthernetipDeviceAddress("ethernetip.device.address-val")
 			rb.SetEthernetipDeviceName("ethernetip.device.name-val")
+			rb.SetIndustrialDeviceFirmwareVersion("industrial.device.firmware.version-val")
+			rb.SetIndustrialDeviceSerialNumber("industrial.device.serial_number-val")
 
 			res := rb.Emit()
 			assert.Equal(t, 0, rb.Emit().Attributes().Len()) // Second call should return empty Resource
 
 			switch tt {
 			case "default":
-				assert.Equal(t, 2, res.Attributes().Len())
+				assert.Equal(t, 7, res.Attributes().Len())
 			case "all_set":
-				assert.Equal(t, 2, res.Attributes().Len())
+				assert.Equal(t, 7, res.Attributes().Len())
 			case "none_set":
 				assert.Equal(t, 0, res.Attributes().Len())
 				return
 			default:
 				assert.Failf(t, "unexpected test case: %s", tt)
+			}
+			deviceManufacturerAttrVal, ok := res.Attributes().Get("device.manufacturer")
+			assert.True(t, ok)
+			if ok {
+				assert.Equal(t, "device.manufacturer-val", deviceManufacturerAttrVal.Str())
+			}
+			deviceModelIdentifierAttrVal, ok := res.Attributes().Get("device.model.identifier")
+			assert.True(t, ok)
+			if ok {
+				assert.Equal(t, "device.model.identifier-val", deviceModelIdentifierAttrVal.Str())
+			}
+			deviceModelNameAttrVal, ok := res.Attributes().Get("device.model.name")
+			assert.True(t, ok)
+			if ok {
+				assert.Equal(t, "device.model.name-val", deviceModelNameAttrVal.Str())
 			}
 			ethernetipDeviceAddressAttrVal, ok := res.Attributes().Get("ethernetip.device.address")
 			assert.True(t, ok)
@@ -39,6 +59,16 @@ func TestResourceBuilder(t *testing.T) {
 			assert.True(t, ok)
 			if ok {
 				assert.Equal(t, "ethernetip.device.name-val", ethernetipDeviceNameAttrVal.Str())
+			}
+			industrialDeviceFirmwareVersionAttrVal, ok := res.Attributes().Get("industrial.device.firmware.version")
+			assert.True(t, ok)
+			if ok {
+				assert.Equal(t, "industrial.device.firmware.version-val", industrialDeviceFirmwareVersionAttrVal.Str())
+			}
+			industrialDeviceSerialNumberAttrVal, ok := res.Attributes().Get("industrial.device.serial_number")
+			assert.True(t, ok)
+			if ok {
+				assert.Equal(t, "industrial.device.serial_number-val", industrialDeviceSerialNumberAttrVal.Str())
 			}
 		})
 	}

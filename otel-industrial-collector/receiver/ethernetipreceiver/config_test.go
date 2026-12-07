@@ -55,6 +55,15 @@ func TestConfigValidate(t *testing.T) {
 			wantErr: "request_timeout must be a positive duration",
 		},
 		{
+			name:    "identity enabled without interval",
+			cfg:     Config{RequestTimeout: 5 * time.Second, Host: "127.0.0.1", Tags: []string{"TagA"}, Identity: IdentityConfig{Enabled: true}},
+			wantErr: "identity.interval must be a positive duration",
+		},
+		{
+			name: "identity disabled ignores interval",
+			cfg:  Config{RequestTimeout: 5 * time.Second, Host: "127.0.0.1", Tags: []string{"TagA"}, Identity: IdentityConfig{}},
+		},
+		{
 			name: "valid config with non-default port",
 			cfg:  Config{RequestTimeout: 5 * time.Second, Host: "127.0.0.1", Port: 44819, Tags: []string{"TagA"}},
 		},
@@ -92,6 +101,7 @@ func TestLoadConfig(t *testing.T) {
 		assert.True(t, cfg.Metrics.EthernetipDeviceUp.Enabled)
 		assert.True(t, cfg.Metrics.EthernetipTagValue.Enabled)
 		assert.True(t, cfg.ResourceAttributes.EthernetipDeviceName.Enabled)
+		assert.Equal(t, IdentityConfig{Interval: time.Hour}, cfg.Identity)
 	})
 
 	t.Run("all_settings", func(t *testing.T) {
@@ -110,6 +120,8 @@ func TestLoadConfig(t *testing.T) {
 		assert.Equal(t, 5*time.Second, cfg.InitialDelay)
 		assert.True(t, cfg.Metrics.EthernetipTagValue.Enabled)
 		assert.False(t, cfg.ResourceAttributes.EthernetipDeviceName.Enabled)
+		assert.Equal(t, IdentityConfig{Enabled: true, Interval: 6 * time.Hour}, cfg.Identity)
+		assert.False(t, cfg.ResourceAttributes.IndustrialDeviceSerialNumber.Enabled)
 	})
 }
 

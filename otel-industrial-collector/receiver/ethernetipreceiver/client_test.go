@@ -38,6 +38,13 @@ func startTestServer(t *testing.T, tagData map[string]any) {
 	router.Handle(path.Bytes(), tags)
 
 	server := gologix.NewServer(router)
+	// A fixed identity instead of gologix's random serial number. The types
+	// are the ones gologix's ListIdentity reply expects.
+	server.Attributes[1] = int16(1)           // Vendor ID: Rockwell Automation/Allen-Bradley
+	server.Attributes[3] = int16(166)         // Product Code
+	server.Attributes[4] = int16(0x0B21)      // Revision: major 33 (0x21), minor 11 (0x0B)
+	server.Attributes[6] = uint32(0x00C0FFEE) // Serial Number
+	server.Attributes[7] = "1769-L33ER"       // Product Name
 
 	go func() {
 		_ = server.Serve()
@@ -145,6 +152,21 @@ func TestClientAgainstRealServer(t *testing.T) {
 		assert.ErrorContains(t, err, "needs an integer tag")
 	})
 
+	t.Run("Identity reads the Identity Object", func(t *testing.T) {
+		client := newGologixClient("127.0.0.1", 44818, 2*time.Second)
+		require.NoError(t, client.Connect())
+
+		// gologix's server answers attribute 7 with a 4-byte length instead of
+		// a CIP SHORT_STRING, so its product name decodes wrong here; real
+		// controllers send a SHORT_STRING, covered by TestShortString.
+		id, err := client.Identity()
+		require.NoError(t, err)
+		assert.Equal(t, "Rockwell Automation/Allen-Bradley", id.Manufacturer)
+		assert.Equal(t, "166", id.ProductCode)
+		assert.Equal(t, "33.11", id.Revision)
+		assert.Equal(t, "00C0FFEE", id.SerialNumber)
+	})
+
 	t.Run("host formats", func(t *testing.T) {
 		tests := []struct {
 			name    string
@@ -221,6 +243,22 @@ func TestParseBitTag(t *testing.T) {
 		bit, isBit, err := parseBitTag(tag)
 		assert.Equal(t, want, result{bit, isBit, err != nil}, tag)
 	}
+}
+
+func TestVendorName(t *testing.T) {
+	assert.Equal(t, "Rockwell Automation/Allen-Bradley", vendorName(1))
+	assert.Equal(t, "vendor 65000", vendorName(65000))
+}
+
+func TestShortString(t *testing.T) {
+	got, err := shortString(&gologix.CIPItem{Data: []byte{10, '1', '7', '6', '9', '-', 'L', '3', '3', 'E', 'R'}})
+	require.NoError(t, err)
+	assert.Equal(t, "1769-L33ER", got)
+
+	_, err = shortString(&gologix.CIPItem{Data: []byte{5, 'S', 'H'}})
+	assert.Error(t, err, "length past the data")
+	_, err = shortString(&gologix.CIPItem{})
+	assert.Error(t, err, "no length byte")
 }
 
 func TestBitOf(t *testing.T) {

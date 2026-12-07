@@ -20,6 +20,16 @@ type cipClient interface {
 	// rather than trusting a locally cached connected/disconnected flag.
 	Ping() error
 	ReadTag(tagName string) (float64, error)
+	Identity() (deviceIdentity, error)
+}
+
+// deviceIdentity is the part of the CIP Identity Object the receiver reports.
+type deviceIdentity struct {
+	Manufacturer string
+	ProductCode  string
+	ProductName  string
+	Revision     string
+	SerialNumber string
 }
 
 // gologixClient adapts *gologix.Client to the cipClient interface.
@@ -74,6 +84,76 @@ func (c *gologixClient) Ping() error {
 	}
 	c.connected = true
 	return nil
+}
+
+// Identity reads the CIP Identity Object (class 0x01, instance 1) over the
+// open connection. Unlike ListIdentity, which answers for the module the
+// socket reaches (the Ethernet module in a ControlLogix chassis), this goes
+// down the connection path to the controller itself. It uses one
+// Get_Attribute_Single per attribute because gologix has no
+// Get_Attributes_All client call.
+func (c *gologixClient) Identity() (deviceIdentity, error) {
+	var vendor, productCode uint16
+	var rev [2]uint8 // major, minor
+	var serial uint32
+	for _, a := range []struct {
+		attr gologix.CIPAttribute
+		dst  any
+	}{{1, &vendor}, {3, &productCode}, {4, &rev}, {6, &serial}} {
+		item, err := c.client.GetAttrSingle(gologix.CipObject_Identity, 1, a.attr)
+		if err != nil {
+			return deviceIdentity{}, fmt.Errorf("reading identity attribute %d: %w", a.attr, err)
+		}
+		if err := item.DeSerialize(a.dst); err != nil {
+			return deviceIdentity{}, fmt.Errorf("decoding identity attribute %d: %w", a.attr, err)
+		}
+	}
+	name, err := c.productName()
+	if err != nil {
+		return deviceIdentity{}, err
+	}
+	return deviceIdentity{
+		Manufacturer: vendorName(vendor),
+		ProductCode:  strconv.Itoa(int(productCode)),
+		ProductName:  name,
+		Revision:     fmt.Sprintf("%d.%d", rev[0], rev[1]),
+		SerialNumber: fmt.Sprintf("%08X", serial),
+	}, nil
+}
+
+// vendorName names a CIP vendor ID. gologix answers "Reserved" for an ID it
+// does not know, so that case reports the number instead.
+func vendorName(id uint16) string {
+	if name := gologix.VendorId(id).Name(); name != "Reserved" {
+		return name
+	}
+	return "vendor " + strconv.Itoa(int(id))
+}
+
+// productName reads attribute 7, the product name.
+func (c *gologixClient) productName() (string, error) {
+	item, err := c.client.GetAttrSingle(gologix.CipObject_Identity, 1, 7)
+	if err != nil {
+		return "", fmt.Errorf("reading identity attribute 7: %w", err)
+	}
+	name, err := shortString(item)
+	if err != nil {
+		return "", fmt.Errorf("decoding identity attribute 7: %w", err)
+	}
+	return name, nil
+}
+
+// shortString decodes a CIP SHORT_STRING: a length byte, then the text.
+func shortString(item *gologix.CIPItem) (string, error) {
+	n, err := item.Byte()
+	if err != nil {
+		return "", err
+	}
+	name := make([]byte, n)
+	if err := item.DeSerialize(&name); err != nil {
+		return "", err
+	}
+	return string(name), nil
 }
 
 // ReadTag reads a single tag with one request and returns its value as a

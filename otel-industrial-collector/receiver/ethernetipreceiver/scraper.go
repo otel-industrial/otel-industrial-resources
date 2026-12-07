@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"net"
 	"strconv"
+	"time"
 
 	"go.opentelemetry.io/collector/pdata/pcommon"
 	"go.opentelemetry.io/collector/pdata/pmetric"
@@ -30,6 +31,11 @@ type ethernetipScraper struct {
 	client   cipClient
 	sess     *industrialscraper.Session
 	lim      *industrialscraper.Limiter
+
+	// identity is the last identity read, nil until the first good read.
+	identity       *deviceIdentity
+	identityReadAt time.Time
+	identityFailed bool // a failure was logged; log again only after a success
 }
 
 func newScraper(cfg *Config, settings receiver.Settings) *ethernetipScraper {
@@ -82,6 +88,7 @@ func (s *ethernetipScraper) scrape(ctx context.Context) (pmetric.Metrics, error)
 		return s.emit(), failures.Err()
 	}
 	s.mb.RecordEthernetipDeviceUpDataPoint(now, 1)
+	s.refreshIdentity()
 
 	for i, tagName := range s.cfg.Tags {
 		// The controller cancels ctx when the scrape `timeout` expires.
@@ -100,11 +107,51 @@ func (s *ethernetipScraper) scrape(ctx context.Context) (pmetric.Metrics, error)
 	return s.emit(), failures.Err()
 }
 
+// refreshIdentity reads the device identity when it is enabled and due. A
+// failed read keeps the last identity and waits for the next interval, so a
+// device without the Identity Object is asked once per interval, not per scrape.
+func (s *ethernetipScraper) refreshIdentity() {
+	if !s.cfg.Identity.Enabled {
+		return
+	}
+	now := timeNow()
+	if !s.identityReadAt.IsZero() && now.Sub(s.identityReadAt) < s.cfg.Identity.Interval {
+		return
+	}
+	s.identityReadAt = now
+
+	id, err := s.client.Identity()
+	if err != nil {
+		if !s.identityFailed {
+			s.settings.Logger.Warn("cannot read EtherNet/IP device identity; polling continues without it",
+				zap.String("device", s.endpoint()), zap.Error(err))
+			s.identityFailed = true
+		}
+		return
+	}
+	s.identityFailed = false
+	// shortcut: the change is a collector log line, not telemetry; upgrade
+	// once #87 settles how the receiver emits the change event.
+	if s.identity != nil && *s.identity != id {
+		s.settings.Logger.Warn("EtherNet/IP device identity changed",
+			zap.String("device", s.endpoint()),
+			zap.Any("previous", *s.identity), zap.Any("current", id))
+	}
+	s.identity = &id
+}
+
 func (s *ethernetipScraper) emit() pmetric.Metrics {
 	rb := s.mb.NewResourceBuilder()
 	rb.SetEthernetipDeviceAddress(s.cfg.Host)
 	if s.cfg.DeviceName != "" {
 		rb.SetEthernetipDeviceName(s.cfg.DeviceName)
+	}
+	if id := s.identity; id != nil {
+		rb.SetDeviceManufacturer(id.Manufacturer)
+		rb.SetDeviceModelIdentifier(id.ProductCode)
+		rb.SetDeviceModelName(id.ProductName)
+		rb.SetIndustrialDeviceFirmwareVersion(id.Revision)
+		rb.SetIndustrialDeviceSerialNumber(id.SerialNumber)
 	}
 	return s.mb.Emit(metadata.WithResource(rb.Emit()))
 }

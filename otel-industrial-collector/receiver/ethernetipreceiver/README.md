@@ -104,6 +104,11 @@ The following settings are optional:
   - `max_interval` (default = `60s`): Longest wait between reconnects.
   - `max_elapsed_time` (default = `5m`): Once a device has been down this long,
     every wait is `max_interval`. Reconnects never stop.
+- `identity`: Reads the device identity from the CIP Identity Object and
+  reports it as resource attributes (see [Device identity](#device-identity)).
+  - `enabled` (default = `false`): Turn identity reading on.
+  - `interval` (default = `1h`): How often the identity is read again. Must be
+    positive when `enabled` is `true`.
 - `collection_interval` (default = `1m`): How often the receiver polls the
   device. This value must be a string readable by Golang's
   [time.ParseDuration](https://pkg.go.dev/time#ParseDuration). Valid time
@@ -171,6 +176,34 @@ Every metric carries the `ethernetip.device.address` resource attribute, and
 
 `ethernetip.tag.value` is reported with unit `1` because the receiver does not
 know the engineering unit of a tag.
+
+## Device identity
+
+When `identity.enabled` is `true`, the receiver reads the device's CIP Identity
+Object on the first scrape that reaches the device and again every
+`identity.interval`, and adds it to every metric as resource attributes:
+
+| Attribute | Identity Object attribute | Example |
+|---|---|---|
+| `device.manufacturer` | Vendor ID (1), as the vendor name | `Rockwell Automation/Allen-Bradley` |
+| `device.model.identifier` | Product Code (3) | `166` |
+| `device.model.name` | Product Name (7) | `1769-L33ER` |
+| `industrial.device.firmware.version` | Revision (4), as `major.minor` | `33.11` |
+| `industrial.device.serial_number` | Serial Number (6), as 8 hex digits | `00C0FFEE` |
+
+The `industrial.*` names are provisional until the industrial semantic
+conventions settle them, so they may change in a later release.
+
+The identity is read over the receiver's connection, so in a ControlLogix
+chassis it is the controller's identity, not the Ethernet module's. Each read
+is five `Get_Attribute_Single` requests, and nothing is written to the device.
+
+When a read differs from the one before it, for example after a firmware update
+or a device swap, the collector logs an `EtherNet/IP device identity changed`
+warning with the previous and current identity. The first read after the
+collector starts sets the baseline. If the identity cannot be read, the
+collector logs a warning once, keeps the last identity it read, tries again
+after `identity.interval`, and tag polling carries on as usual.
 
 ## Behavior
 

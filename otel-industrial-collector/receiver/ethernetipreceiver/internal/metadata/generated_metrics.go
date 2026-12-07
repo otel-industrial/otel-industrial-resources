@@ -232,6 +232,24 @@ func NewMetricsBuilder(mbc MetricsBuilderConfig, settings receiver.Settings, opt
 		resourceAttributeIncludeFilter: make(map[string]filter.Filter),
 		resourceAttributeExcludeFilter: make(map[string]filter.Filter),
 	}
+	if mbc.ResourceAttributes.DeviceManufacturer.MetricsInclude != nil {
+		mb.resourceAttributeIncludeFilter["device.manufacturer"] = filter.CreateFilter(mbc.ResourceAttributes.DeviceManufacturer.MetricsInclude)
+	}
+	if mbc.ResourceAttributes.DeviceManufacturer.MetricsExclude != nil {
+		mb.resourceAttributeExcludeFilter["device.manufacturer"] = filter.CreateFilter(mbc.ResourceAttributes.DeviceManufacturer.MetricsExclude)
+	}
+	if mbc.ResourceAttributes.DeviceModelIdentifier.MetricsInclude != nil {
+		mb.resourceAttributeIncludeFilter["device.model.identifier"] = filter.CreateFilter(mbc.ResourceAttributes.DeviceModelIdentifier.MetricsInclude)
+	}
+	if mbc.ResourceAttributes.DeviceModelIdentifier.MetricsExclude != nil {
+		mb.resourceAttributeExcludeFilter["device.model.identifier"] = filter.CreateFilter(mbc.ResourceAttributes.DeviceModelIdentifier.MetricsExclude)
+	}
+	if mbc.ResourceAttributes.DeviceModelName.MetricsInclude != nil {
+		mb.resourceAttributeIncludeFilter["device.model.name"] = filter.CreateFilter(mbc.ResourceAttributes.DeviceModelName.MetricsInclude)
+	}
+	if mbc.ResourceAttributes.DeviceModelName.MetricsExclude != nil {
+		mb.resourceAttributeExcludeFilter["device.model.name"] = filter.CreateFilter(mbc.ResourceAttributes.DeviceModelName.MetricsExclude)
+	}
 	if mbc.ResourceAttributes.EthernetipDeviceAddress.MetricsInclude != nil {
 		mb.resourceAttributeIncludeFilter["ethernetip.device.address"] = filter.CreateFilter(mbc.ResourceAttributes.EthernetipDeviceAddress.MetricsInclude)
 	}
@@ -243,6 +261,18 @@ func NewMetricsBuilder(mbc MetricsBuilderConfig, settings receiver.Settings, opt
 	}
 	if mbc.ResourceAttributes.EthernetipDeviceName.MetricsExclude != nil {
 		mb.resourceAttributeExcludeFilter["ethernetip.device.name"] = filter.CreateFilter(mbc.ResourceAttributes.EthernetipDeviceName.MetricsExclude)
+	}
+	if mbc.ResourceAttributes.IndustrialDeviceFirmwareVersion.MetricsInclude != nil {
+		mb.resourceAttributeIncludeFilter["industrial.device.firmware.version"] = filter.CreateFilter(mbc.ResourceAttributes.IndustrialDeviceFirmwareVersion.MetricsInclude)
+	}
+	if mbc.ResourceAttributes.IndustrialDeviceFirmwareVersion.MetricsExclude != nil {
+		mb.resourceAttributeExcludeFilter["industrial.device.firmware.version"] = filter.CreateFilter(mbc.ResourceAttributes.IndustrialDeviceFirmwareVersion.MetricsExclude)
+	}
+	if mbc.ResourceAttributes.IndustrialDeviceSerialNumber.MetricsInclude != nil {
+		mb.resourceAttributeIncludeFilter["industrial.device.serial_number"] = filter.CreateFilter(mbc.ResourceAttributes.IndustrialDeviceSerialNumber.MetricsInclude)
+	}
+	if mbc.ResourceAttributes.IndustrialDeviceSerialNumber.MetricsExclude != nil {
+		mb.resourceAttributeExcludeFilter["industrial.device.serial_number"] = filter.CreateFilter(mbc.ResourceAttributes.IndustrialDeviceSerialNumber.MetricsExclude)
 	}
 
 	for _, op := range options {

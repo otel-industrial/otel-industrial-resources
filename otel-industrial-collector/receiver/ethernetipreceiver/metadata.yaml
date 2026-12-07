@@ -13,12 +13,35 @@ status:
     active: [lukaszciukaj]
 
 resource_attributes:
+  # The device.* and industrial.device.* attributes are set only when
+  # `identity.enabled` is true. The industrial.* names are provisional until
+  # the industrial semantic conventions settle them (#89).
+  device.manufacturer:
+    description: The device vendor, from the CIP Identity Object Vendor ID.
+    type: string
+    enabled: true
+  device.model.identifier:
+    description: The vendor's product code for the device, from the CIP Identity Object.
+    type: string
+    enabled: true
+  device.model.name:
+    description: The product name the device reports, from the CIP Identity Object.
+    type: string
+    enabled: true
   ethernetip.device.address:
     description: The IP address or hostname of the EtherNet/IP device.
     type: string
     enabled: true
   ethernetip.device.name:
     description: A user-configured name for the device, if provided.
+    type: string
+    enabled: true
+  industrial.device.firmware.version:
+    description: The device firmware revision as major.minor, from the CIP Identity Object.
+    type: string
+    enabled: true
+  industrial.device.serial_number:
+    description: The device serial number as 8 hex digits, from the CIP Identity Object.
     type: string
     enabled: true
 
