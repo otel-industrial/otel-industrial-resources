@@ -2,7 +2,8 @@
 # Fails when the in-repo modules, manifests, and builder disagree on the OTel
 # collector release. Core beta (v0.x), core stable (v1.x), and contrib modules
 # must each be at a single version everywhere, so MVS cannot lift a receiver to
-# a collector release it was never built against.
+# a collector release it was never built against. It also fails when the
+# scraperinttest copy differs from contrib's at that contrib release.
 set -u
 cd "$(git rev-parse --show-toplevel)" || exit 1
 
@@ -36,4 +37,21 @@ for cat in core-beta core-stable contrib; do
   printf '%s\n' "$all" | awk -v c="$cat" '$1 == c { print "  " $2 "  " $3 }' | sort -u
   fail=1
 done
+
+# The scraperinttest copy must match contrib's at the pinned contrib version.
+# The files come from the Go module proxy, so the Go checksum database
+# verifies them.
+copy=$col/internal/scraperinttest
+contrib=$(printf '%s\n' "$all" | awk '$1 == "contrib" { print $2 }' | sort -u | head -n 1)
+src=$(cd "$copy" && go mod download -json "github.com/open-telemetry/opentelemetry-collector-contrib/internal/coreinternal@$contrib" | sed -n 's/^[[:space:]]*"Dir": "\(.*\)",$/\1/p')
+if [ -z "$src" ]; then
+  echo "could not download contrib's internal/coreinternal@$contrib"
+  fail=1
+else
+  for f in scraperint.go README.md; do
+    cmp -s "$src/scraperinttest/$f" "$copy/$f" && continue
+    echo "$copy/$f differs from contrib $contrib; run update-otel.sh or restore the copy"
+    fail=1
+  done
+fi
 exit $fail
