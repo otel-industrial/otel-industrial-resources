@@ -356,3 +356,9 @@ func rewriteUnits(md pmetric.Metrics) {
 		}
 	}
 }
+
+// dropped records on a buffered channel the scans its device lost to
+// overruns, with the attributes of the channel's industrial.sensor.samples.
+func (e emitter) dropped(c sysfs.Channel, n int64) {
+	e.mb.RecordIndustrialSensorSamplesDroppedDataPoint(e.ts, float64(n), c.ID, hwName(c), subsystemAttr(c), axisOptions(c)...)
+}
