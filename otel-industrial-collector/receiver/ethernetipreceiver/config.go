@@ -3,6 +3,7 @@ package ethernetipreceiver
 import (
 	"errors"
 	"fmt"
+	"net"
 	"time"
 
 	"go.opentelemetry.io/collector/config/configretry"
@@ -17,7 +18,7 @@ type Config struct {
 	metadata.MetricsBuilderConfig  `mapstructure:",squash"`
 
 	// Host is the address of the EtherNet/IP device, e.g. "192.168.1.10"
-	// or a hostname. Do not include a port here; use Port instead.
+	// or a hostname. A port here is rejected; use Port instead.
 	Host string `mapstructure:"host"`
 
 	// Port is the CIP port on the device. Defaults to 44818, the
@@ -45,6 +46,11 @@ type Config struct {
 func (cfg *Config) Validate() error {
 	if cfg.Host == "" {
 		return errors.New("host must be specified")
+	}
+	// gologix splits a port out of the host, and Port then replaces it, so a
+	// port here would be silently ignored.
+	if _, _, err := net.SplitHostPort(cfg.Host); err == nil {
+		return fmt.Errorf("host %q must not include a port; set port instead", cfg.Host)
 	}
 	if cfg.Port > 65535 {
 		return fmt.Errorf("port %d is not a valid TCP port (must be 0-65535; 0 uses the client default)", cfg.Port)

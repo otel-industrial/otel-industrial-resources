@@ -76,8 +76,8 @@ reported as a failed tag (see [Behavior](#behavior)) and skipped on each scrape.
 
 The following settings are required:
 
-- `host` (no default): IP address or hostname of the device. Do not include a
-  port; use `port` instead.
+- `host` (no default): IP address or hostname of the device. A port here is
+  rejected; use `port` instead.
 - `tags` (no default): List of tag names to read on every scrape. Must contain
   at least one tag.
 

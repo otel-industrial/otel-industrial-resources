@@ -3,7 +3,7 @@ module github.com/otel-industrial/otel-industrial-resources/otel-industrial-coll
 go 1.26.0
 
 require (
-	github.com/danomagnum/gologix v0.41.0-beta
+	github.com/danomagnum/gologix v0.44.0-beta
 	github.com/google/go-cmp v0.7.0
 	github.com/stretchr/testify v1.12.1
 	go.opentelemetry.io/collector/component v1.69.0
