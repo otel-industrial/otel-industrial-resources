@@ -41,9 +41,12 @@ worktree.
 
    This clones `opentelemetry-collector` at the release tag into a temporary
    directory, syncs the in-repo `go.mod` files with `multimod sync` (as
-   contrib does), bumps the manifests, builder configs, OCB version, and
-   docs, and regenerates the mdatagen code. It commits each step and runs
-   `.github/scripts/check-otel-versions.sh`. It needs a clean tree and network
+   contrib does), moves the contrib requires in `go.mod` files with
+   `go get`, bumps the manifests, builder configs, OCB version, and docs,
+   refreshes `otel-industrial-collector/internal/scraperinttest` from
+   contrib, and regenerates the mdatagen code. It commits each step and runs
+   `.github/scripts/check-otel-versions.sh`, which also fails if the
+   `scraperinttest` copy differs from contrib's. It needs a clean tree and network
    access, and a failed or interrupted run resets the branch to where it
    started. Move the receivers
    from outside OTel to their latest commit with `make update-opcua` and
