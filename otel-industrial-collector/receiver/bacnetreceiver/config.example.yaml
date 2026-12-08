@@ -1,0 +1,65 @@
+# config.example.yaml
+# Copy this file to config.yaml and adjust for your BACnet/IP device.
+#
+# To test locally with the simulator:
+#   make simulate          # terminal 1
+#   make build && make run # terminal 2
+
+receivers:
+  bacnet:
+    # BACnet/IP address of the device, "host" or "host:port". IPv4 only.
+    # The port defaults to 47808 (0xBAC0).
+    endpoint: "127.0.0.1:47808"
+
+    # Instance number of the device's Device object.
+    device_instance: 1234
+
+    # Optional friendly name, reported as the bacnet.device.name resource attribute.
+    device_name: "InteropDevice"
+
+    # How often to poll the device.
+    collection_interval: 10s
+
+    # Timeout for each BACnet request. Each request is sent once, with no
+    # retries.
+    request_timeout: 5s
+
+    # Consecutive polls in which ReadPropertyMultiple times out while
+    # ReadProperty still answers, before the device is switched to
+    # ReadProperty. 0 never switches on timeouts.
+    rpm_timeouts_before_fallback: 3
+
+    # Backoff before polling a device that stopped answering again.
+    reconnect_on_failure:
+      initial_interval: 10s
+      max_interval: 60s
+
+    # Objects to poll. Adjust types and instances to match the device's
+    # object list.
+    objects:
+      - type: analog-value
+        instance: 1
+        name: "AV-1"
+      - type: binary-value
+        instance: 1
+        name: "BV-1"
+      - type: analog-input
+        instance: 1
+        name: "AI-1"
+      - type: multi-state-value
+        instance: 1
+        name: "MSV-1"
+
+processors:
+  batch:
+
+exporters:
+  debug:
+    verbosity: detailed
+
+service:
+  pipelines:
+    metrics:
+      receivers: [bacnet]
+      processors: [batch]
+      exporters: [debug]
