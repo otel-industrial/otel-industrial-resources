@@ -35,7 +35,7 @@ make -C otel-industrial-collector/manifests LOCAL=1 industrial-gateway-full  # f
 
 The OPC UA and Sparkplug B receivers come from external projects: [bruegth/opentelemetry-collector-opcua-receiver](https://github.com/bruegth/opentelemetry-collector-opcua-receiver) and [jmacd/opentelemetry-mqtt-sparkplug](https://github.com/jmacd/opentelemetry-mqtt-sparkplug).
 
-An end-to-end demo with simulated devices, Prometheus and Grafana is in progress ([#53](https://github.com/otel-industrial/otel-industrial-resources/issues/53)).
+An end-to-end demo with simulated devices for all four protocols, Prometheus, Loki and Grafana is in [`examples/test-environment`](examples/test-environment).
 
 ## Contributing
 

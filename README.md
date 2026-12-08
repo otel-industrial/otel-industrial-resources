@@ -27,7 +27,7 @@ receivers:
   - gomod: github.com/otel-industrial/otel-industrial-resources/otel-industrial-collector/receiver/modbusreceiver v0.1.0
 ```
 
-An end-to-end demo with simulated devices, Prometheus and Grafana is in progress ([#53](https://github.com/otel-industrial/otel-industrial-resources/issues/53)).
+An end-to-end demo with simulated devices for all four protocols, Prometheus, Loki and Grafana is in [`otel-industrial-collector/examples/test-environment`](otel-industrial-collector/examples/test-environment).
 
 ### [`/docs/otel-industrial-environments`](docs/otel-industrial-environments)
 
