@@ -2,3 +2,5 @@
 otelcol-*/
 _build/
 .*.local.yaml
+# Release tarballs from .github/scripts/package-dists.sh
+dist/
