@@ -7,9 +7,19 @@ all_set:
       enabled: true
       attributes: ["ethernetip.tag.name"]
   resource_attributes:
+    device.manufacturer:
+      enabled: true
+    device.model.identifier:
+      enabled: true
+    device.model.name:
+      enabled: true
     ethernetip.device.address:
       enabled: true
     ethernetip.device.name:
+      enabled: true
+    industrial.device.firmware.version:
+      enabled: true
+    industrial.device.serial_number:
       enabled: true
 reaggregate_set:
   metrics:
@@ -19,9 +29,19 @@ reaggregate_set:
       enabled: true
       attributes: []
   resource_attributes:
+    device.manufacturer:
+      enabled: true
+    device.model.identifier:
+      enabled: true
+    device.model.name:
+      enabled: true
     ethernetip.device.address:
       enabled: true
     ethernetip.device.name:
+      enabled: true
+    industrial.device.firmware.version:
+      enabled: true
+    industrial.device.serial_number:
       enabled: true
 none_set:
   metrics:
@@ -31,22 +51,64 @@ none_set:
       enabled: false
       attributes: ["ethernetip.tag.name"]
   resource_attributes:
+    device.manufacturer:
+      enabled: false
+    device.model.identifier:
+      enabled: false
+    device.model.name:
+      enabled: false
     ethernetip.device.address:
       enabled: false
     ethernetip.device.name:
       enabled: false
+    industrial.device.firmware.version:
+      enabled: false
+    industrial.device.serial_number:
+      enabled: false
 filter_set_include:
   resource_attributes:
+    device.manufacturer:
+      enabled: true
+      metrics_include:
+        - regexp: ".*"
+    device.model.identifier:
+      enabled: true
+      metrics_include:
+        - regexp: ".*"
+    device.model.name:
+      enabled: true
+      metrics_include:
+        - regexp: ".*"
     ethernetip.device.address:
       enabled: true
       metrics_include:
         - regexp: ".*"
     ethernetip.device.name:
+      enabled: true
+      metrics_include:
+        - regexp: ".*"
+    industrial.device.firmware.version:
+      enabled: true
+      metrics_include:
+        - regexp: ".*"
+    industrial.device.serial_number:
       enabled: true
       metrics_include:
         - regexp: ".*"
 filter_set_exclude:
   resource_attributes:
+    device.manufacturer:
+      enabled: true
+      metrics_exclude:
+        - strict: "device.manufacturer-val"
+    device.model.identifier:
+      enabled: true
+      metrics_exclude:
+        - strict: "device.model.identifier-val"
+    device.model.name:
+      enabled: true
+      metrics_exclude:
+        - strict: "device.model.name-val"
     ethernetip.device.address:
       enabled: true
       metrics_exclude:
@@ -55,3 +117,11 @@ filter_set_exclude:
       enabled: true
       metrics_exclude:
         - strict: "ethernetip.device.name-val"
+    industrial.device.firmware.version:
+      enabled: true
+      metrics_exclude:
+        - strict: "industrial.device.firmware.version-val"
+    industrial.device.serial_number:
+      enabled: true
+      metrics_exclude:
+        - strict: "industrial.device.serial_number-val"

@@ -30,6 +30,7 @@ func createDefaultConfig() component.Config {
 		RequestTimeout:       5 * time.Second,
 		Port:                 44818,
 		ReconnectOnFailure:   industrialscraper.DefaultBackOffConfig(),
+		Identity:             IdentityConfig{Interval: time.Hour},
 	}
 }
 
