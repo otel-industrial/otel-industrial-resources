@@ -9,5 +9,5 @@ import (
 )
 
 func TestMain(m *testing.M) {
-	goleak.VerifyTestMain(m, goleak.IgnoreAnyFunction("github.com/danomagnum/gologix.(*Server).Serve"), goleak.IgnoreAnyFunction("github.com/danomagnum/gologix.(*Server).serveTCP"), goleak.IgnoreAnyFunction("github.com/danomagnum/gologix.(*Server).serveUDP"))
+	goleak.VerifyTestMain(m, goleak.IgnoreAnyFunction("github.com/danomagnum/gologix.(*Server).Serve.func1"))
 }

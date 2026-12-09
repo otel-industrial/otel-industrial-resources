@@ -2,6 +2,7 @@ package ethernetipreceiver
 
 import (
 	"context"
+	"fmt"
 	"net"
 	"testing"
 	"time"
@@ -14,59 +15,45 @@ import (
 	"github.com/otel-industrial/otel-industrial-resources/otel-industrial-collector/receiver/ethernetipreceiver/internal/metadata"
 )
 
-// startTestServer starts a gologix CIP server on the fixed EtherNet/IP ports
-// (44818/2222 — gologix.Server does not support a configurable bind address),
-// seeded with the given tags.
-//
-// gologix.Server has no clean shutdown path: its accept loop retries forever
-// on any Accept() error (including "closed network connection"), so Serve()
-// never returns once started. We deliberately leak the server goroutines and
-// listener for the life of the test binary rather than trying to synchronize
-// on an exit that will never happen; see the tests.goleak.ignore entries in
-// metadata.yaml, which mdatagen turns into goleak.IgnoreAnyFunction calls in
-// generated_package_test.go.
-//
-// Because the ports are fixed, only one such server may run per test binary.
-func startTestServer(t *testing.T, tagData map[string]any) {
+// startTestServer starts a gologix CIP server on its own loopback listeners
+// and returns the TCP port. Each test gets its own server, so tests can run in
+// parallel. Cleanup closes the TCP listener; gologix v0.44's Serve then
+// returns and closes the UDP listener itself.
+func startTestServer(t *testing.T, tagData map[string]any) uint {
 	t.Helper()
 
 	router := gologix.NewRouter()
 	tags := &gologix.MapTagProvider{Data: tagData}
-
 	path, err := gologix.ParsePath("1,0")
 	require.NoError(t, err)
 	router.Handle(path.Bytes(), tags)
-
 	server := gologix.NewServer(router)
 
-	go func() {
-		_ = server.Serve()
-	}()
+	tcp, err := net.Listen("tcp", "127.0.0.1:0")
+	require.NoError(t, err)
+	udp, err := net.ListenPacket("udp", "127.0.0.1:0")
+	require.NoError(t, err)
 
-	// Poll until the server accepts connections, rather than a fixed sleep.
-	// Deliberately do not call Disconnect() on the probe: gologix.Client's
-	// Disconnect can block for several seconds waiting on a response the
-	// server side may never send once torn down, and this is just a
-	// throwaway liveness probe.
-	deadline := time.Now().Add(3 * time.Second)
-	for time.Now().Before(deadline) {
-		probe := gologix.NewClient("127.0.0.1")
-		if err := probe.Connect(); err == nil {
-			return
+	done := make(chan error, 1)
+	go func() { done <- server.Serve(tcp, udp) }()
+	t.Cleanup(func() {
+		_ = tcp.Close()
+		select {
+		case <-done:
+		case <-time.After(5 * time.Second):
+			t.Error("gologix server did not stop after its listener closed")
 		}
-		time.Sleep(50 * time.Millisecond)
-	}
-	t.Fatal("test server did not become ready in time")
+	})
+
+	return uint(tcp.Addr().(*net.TCPAddr).Port)
 }
 
 // TestClientAgainstRealServer covers ReadTag for each atomic type and
-// host/port handling against a single shared real gologix.Server instance
-// (the server's fixed ports and lack of clean shutdown make running more
-// than one instance per test binary unreliable).
+// host/port handling against a real gologix.Server.
 func TestClientAgainstRealServer(t *testing.T) {
 	// The server encodes each Go type as the matching CIP type. It has no Go
 	// type for USINT or ULINT; it sends byte as BYTE and uint64 as LWORD.
-	startTestServer(t, map[string]any{
+	port := startTestServer(t, map[string]any{
 		"lrealtag": 3.14,
 		"realtag":  float32(21.5),
 		"sinttag":  int8(-8),
@@ -86,7 +73,7 @@ func TestClientAgainstRealServer(t *testing.T) {
 	})
 
 	t.Run("ReadTag atomic types", func(t *testing.T) {
-		client := newGologixClient("127.0.0.1", 44818, 2*time.Second)
+		client := newGologixClient("127.0.0.1", port, 2*time.Second)
 		require.NoError(t, client.Connect())
 
 		tests := []struct {
@@ -116,7 +103,7 @@ func TestClientAgainstRealServer(t *testing.T) {
 
 		for _, tt := range tests {
 			t.Run(tt.tag, func(t *testing.T) {
-				got, err := client.ReadTag(tt.tag)
+				got, err := client.ReadTag(context.Background(), tt.tag)
 				require.NoError(t, err)
 				require.InDelta(t, tt.want, got, 0.0001)
 			})
@@ -124,25 +111,41 @@ func TestClientAgainstRealServer(t *testing.T) {
 	})
 
 	t.Run("ReadTag rejects non-atomic and missing tags", func(t *testing.T) {
-		client := newGologixClient("127.0.0.1", 44818, 2*time.Second)
+		client := newGologixClient("127.0.0.1", port, 2*time.Second)
 		require.NoError(t, client.Connect())
 
-		_, err := client.ReadTag("strtag")
+		_, err := client.ReadTag(context.Background(), "strtag")
 		assert.ErrorContains(t, err, `reading tag "strtag"`)
-		_, err = client.ReadTag("nosuchtag")
+		_, err = client.ReadTag(context.Background(), "nosuchtag")
 		assert.ErrorContains(t, err, `reading tag "nosuchtag"`)
 	})
 
 	t.Run("ReadTag rejects bits past the word or misplaced", func(t *testing.T) {
-		client := newGologixClient("127.0.0.1", 44818, 2*time.Second)
+		client := newGologixClient("127.0.0.1", port, 2*time.Second)
 		require.NoError(t, client.Connect())
 
-		_, err := client.ReadTag("intbits.20")
+		_, err := client.ReadTag(context.Background(), "intbits.20")
 		assert.ErrorContains(t, err, "past the 16-bit width")
-		_, err = client.ReadTag("intbits.-1")
+		_, err = client.ReadTag(context.Background(), "intbits.-1")
 		assert.ErrorContains(t, err, "must be 0 to 31")
-		_, err = client.ReadTag("realtag.3")
+		_, err = client.ReadTag(context.Background(), "realtag.3")
 		assert.ErrorContains(t, err, "needs an integer tag")
+	})
+
+	t.Run("ReadTag and Ping honor a cancelled context", func(t *testing.T) {
+		client := newGologixClient("127.0.0.1", port, 2*time.Second)
+		require.NoError(t, client.Connect())
+
+		ctx, cancel := context.WithCancel(context.Background())
+		cancel()
+		_, err := client.ReadTag(ctx, "dinttag")
+		assert.ErrorIs(t, err, context.Canceled)
+		assert.ErrorIs(t, client.Ping(ctx), context.Canceled)
+	})
+
+	t.Run("unset port keeps the gologix default", func(t *testing.T) {
+		client := newGologixClient("127.0.0.1", 0, 2*time.Second)
+		assert.Equal(t, uint(44818), client.client.Controller.Port)
 	})
 
 	t.Run("host formats", func(t *testing.T) {
@@ -152,16 +155,10 @@ func TestClientAgainstRealServer(t *testing.T) {
 			port    uint
 			wantErr bool
 		}{
-			{name: "IP literal", host: "127.0.0.1", port: 44818},
-			{name: "hostname", host: "localhost", port: 44818},
-			// port: 0 means "unset" - newGologixClient should leave
-			// gologix's own default (44818) in place rather than
-			// overriding it, so this should still connect.
-			{name: "unset port falls back to default", host: "127.0.0.1", port: 0},
-			// The test server only listens on 44818. Explicitly
-			// requesting a different port should fail to connect -
-			// proving Port is actually applied, not silently ignored.
-			{name: "non-default port is respected", host: "127.0.0.1", port: 44819, wantErr: true},
+			{name: "IP literal", host: "127.0.0.1", port: port},
+			{name: "hostname", host: "localhost", port: port},
+			// Port is applied, not silently ignored: nothing listens here.
+			{name: "other port is respected", host: "127.0.0.1", port: closedPort(t), wantErr: true},
 		}
 
 		for _, tt := range tests {
@@ -177,13 +174,13 @@ func TestClientAgainstRealServer(t *testing.T) {
 		}
 	})
 
-	t.Run("host must not include a port", func(t *testing.T) {
-		// A host string with an embedded port is not a supported
-		// configuration: Port is a separate field, and gologix treats
-		// the combined string as the dial address, producing a
-		// doubled/invalid port when Port is also set.
-		client := newGologixClient("127.0.0.1:44818", 44818, 2*time.Second)
-		require.Error(t, client.Connect())
+	t.Run("Port wins over a port in host", func(t *testing.T) {
+		// Host should not carry a port; Port is the separate field. Since
+		// gologix v0.44, NewClient splits a port out of host, and the
+		// configured Port then replaces it, so the device is still dialed
+		// on Port.
+		client := newGologixClient(fmt.Sprintf("127.0.0.1:%d", closedPort(t)), port, 2*time.Second)
+		require.NoError(t, client.Connect())
 	})
 }
 
@@ -242,9 +239,9 @@ func TestClientUnreachableDoesNotPanic(t *testing.T) {
 	c := newGologixClient("127.0.0.1", closedPort(t), 200*time.Millisecond)
 	require.Error(t, c.Connect())
 
-	require.NotPanics(t, func() { assert.ErrorContains(t, c.Ping(), "not connected") })
+	require.NotPanics(t, func() { assert.ErrorContains(t, c.Ping(context.Background()), "not connected") })
 	require.NotPanics(t, func() {
-		_, err := c.ReadTag("anytag")
+		_, err := c.ReadTag(context.Background(), "anytag")
 		assert.Error(t, err)
 	})
 	require.NotPanics(t, func() { _ = c.Disconnect() })

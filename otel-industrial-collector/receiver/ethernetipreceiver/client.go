@@ -1,6 +1,7 @@
 package ethernetipreceiver
 
 import (
+	"context"
 	"fmt"
 	"strconv"
 	"strings"
@@ -18,8 +19,8 @@ type cipClient interface {
 	// Ping performs a lightweight round-trip to the device (EtherNet/IP
 	// ListIdentity) to actively verify the connection is still alive,
 	// rather than trusting a locally cached connected/disconnected flag.
-	Ping() error
-	ReadTag(tagName string) (float64, error)
+	Ping(ctx context.Context) error
+	ReadTag(ctx context.Context, tagName string) (float64, error)
 }
 
 // gologixClient adapts *gologix.Client to the cipClient interface.
@@ -61,14 +62,14 @@ func (c *gologixClient) Disconnect() error {
 // Ping actively checks the connection by issuing a ListIdentity request.
 // A cached "connected" flag can go stale if the socket drops between
 // scrapes, so this performs a real round-trip on every call instead.
-func (c *gologixClient) Ping() error {
+func (c *gologixClient) Ping(ctx context.Context) error {
 	// Unlike Read, gologix's ListIdentity writes to the socket without
 	// checking that one exists, so it panics after a failed Connect (#54).
 	if !c.client.Connected() {
 		c.connected = false
 		return fmt.Errorf("pinging %s: not connected", c.endpoint)
 	}
-	if _, err := c.client.ListIdentity(); err != nil {
+	if _, err := c.client.ListIdentityWithContext(ctx); err != nil {
 		c.connected = false
 		return fmt.Errorf("pinging %s: %w", c.endpoint, err)
 	}
@@ -84,12 +85,12 @@ func (c *gologixClient) Ping() error {
 // from the request and returns the whole word, so ReadTag extracts the bit
 // itself. gologix's own extraction (asking for a BOOL) reports 0 for a bit
 // past the word's width and fails on every SINT.
-func (c *gologixClient) ReadTag(tagName string) (float64, error) {
+func (c *gologixClient) ReadTag(ctx context.Context, tagName string) (float64, error) {
 	bit, isBit, err := parseBitTag(tagName)
 	if err != nil {
 		return 0, fmt.Errorf("reading tag %q: %w", tagName, err)
 	}
-	v, err := c.client.Read_single(tagName, gologix.CIPTypeUnknown, 1)
+	v, err := c.client.ReadSingleWithContext(ctx, tagName, gologix.CIPTypeUnknown, 1)
 	if err != nil {
 		return 0, fmt.Errorf("reading tag %q: %w", tagName, err)
 	}

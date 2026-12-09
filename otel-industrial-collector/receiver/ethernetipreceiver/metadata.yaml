@@ -49,12 +49,11 @@ metrics:
 tests:
   goleak:
     ignore:
-      # The gologix.Server instances started by client_test.go have no clean
-      # shutdown path, so their goroutines outlive the tests.
+      # gologix v0.44's Server.Serve returns once client_test.go closes its
+      # TCP listener, but the UDP goroutine it started then blocks forever
+      # sending its own net.ErrClosed on an unbuffered channel nobody reads.
       any:
-        - "github.com/danomagnum/gologix.(*Server).Serve"
-        - "github.com/danomagnum/gologix.(*Server).serveTCP"
-        - "github.com/danomagnum/gologix.(*Server).serveUDP"
+        - "github.com/danomagnum/gologix.(*Server).Serve.func1"
   config:
     host: "127.0.0.1"
     port: 44818

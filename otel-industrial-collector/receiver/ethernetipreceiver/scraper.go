@@ -19,9 +19,9 @@ import (
 // shared Session pings the open connection (ListIdentity) before each scrape.
 type cipConn struct{ c cipClient }
 
-func (c cipConn) Connect(context.Context) error { return c.c.Connect() }
-func (c cipConn) Close(context.Context) error   { return c.c.Disconnect() }
-func (c cipConn) Ping(context.Context) error    { return c.c.Ping() }
+func (c cipConn) Connect(context.Context) error  { return c.c.Connect() }
+func (c cipConn) Close(context.Context) error    { return c.c.Disconnect() }
+func (c cipConn) Ping(ctx context.Context) error { return c.c.Ping(ctx) }
 
 type ethernetipScraper struct {
 	cfg      *Config
@@ -89,7 +89,7 @@ func (s *ethernetipScraper) scrape(ctx context.Context) (pmetric.Metrics, error)
 			failures.AddN(len(s.cfg.Tags)-i, fmt.Errorf("scrape stopped before tag %q: %w", tagName, err))
 			break
 		}
-		value, err := s.client.ReadTag(tagName)
+		value, err := s.client.ReadTag(ctx, tagName)
 		if err != nil {
 			failures.Add(fmt.Errorf("tag %q: %w", tagName, err))
 			continue
