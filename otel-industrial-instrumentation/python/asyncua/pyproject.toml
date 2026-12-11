@@ -16,7 +16,7 @@ dependencies = [
 
 [project.optional-dependencies]
 instruments = ["asyncua >= 2.1.0"]
-test = ["asyncua >= 2.1.0", "pytest"]
+test = ["asyncua >= 2.1.0", "opentelemetry-sdk ~= 1.40", "pytest"]
 
 [project.entry-points.opentelemetry_instrumentor]
 asyncua = "opentelemetry.instrumentation.asyncua:AsyncuaInstrumentor"
