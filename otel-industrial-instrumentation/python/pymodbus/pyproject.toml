@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "opentelemetry-instrumentation-pymodbus"
-version = "0.0.1.dev0"
+dynamic = ["version"]
 description = "Explicit OpenTelemetry client metric hooks for PyModbus"
 readme = "README.md"
 license = "Apache-2.0"
@@ -14,6 +14,9 @@ dependencies = ["opentelemetry-api ~= 1.40"]
 [project.optional-dependencies]
 instruments = ["pymodbus >= 3.16.2, < 3.17"]
 test = ["pymodbus >= 3.16.2, < 3.17", "opentelemetry-sdk ~= 1.40", "pytest"]
+
+[tool.hatch.version]
+path = "src/opentelemetry/instrumentation/pymodbus/version.py"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/opentelemetry"]

@@ -115,6 +115,7 @@ def test_sync_real_tcp():
                 await asyncio.to_thread(request)
                 assert points(reader, "modbus.client.pdu.sent")[0].value == 1
                 assert points(reader, "modbus.client.pdu.received")[0].value == 1
+                # Sync TCP clients do not emit trace_connect in PyModbus 3.16.x.
                 assert connections == []
                 assert points(reader, "modbus.client.connections.observed") == []
             finally:

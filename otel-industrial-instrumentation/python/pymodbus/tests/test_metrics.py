@@ -11,7 +11,7 @@ from opentelemetry.instrumentation.pymodbus import ClientMetrics
 def setup():
     reader = InMemoryMetricReader()
     provider = MeterProvider(metric_readers=[reader])
-    yield provider.get_meter('osc03a'), reader
+    yield provider.get_meter('test'), reader
     provider.shutdown()
 
 
@@ -145,3 +145,129 @@ def test_explicit_close_does_not_invent_callback(setup):
     assert pt.value == 1
     assert dict(pt.attributes) == {'modbus.connected': True}
     assert seen == [True]
+
+
+@pytest.mark.parametrize('bad', [None, '1', -1, 256, True, 1.5])
+def test_invalid_unit_id_is_omitted(setup, bad):
+    meter, reader = setup
+    hook = ClientMetrics(meter, include_unit_id=True).hooks()['trace_pdu']
+    x = pdu(unit=bad)
+    assert hook(True, x) is x
+    assert hook(False, x) is x
+    for direction in ('sent', 'received'):
+        pt, = points(reader, f'modbus.client.pdu.{direction}')
+        assert pt.value == 1
+        assert dict(pt.attributes) == {'modbus.function_code': 3}
+
+
+@pytest.mark.parametrize('bad', [None, '2', -1, 256, True, 2.5])
+def test_invalid_exception_code_does_not_drop_received_pdu(setup, bad):
+    meter, reader = setup
+    hook = ClientMetrics(meter, include_unit_id=True).hooks()['trace_pdu']
+    x = pdu(0x83, 17, bad)
+    assert hook(False, x) is x
+    pt, = points(reader, 'modbus.client.pdu.received')
+    assert pt.value == 1
+    assert dict(pt.attributes) == {'modbus.function_code': 3, 'modbus.unit_id': 17}
+    assert points(reader, 'modbus.client.exception.responses') == []
+
+
+class FailingInstrument:
+    """Inject a recording failure before forwarding to the real SDK."""
+
+    def __init__(self, instrument):
+        self.instrument = instrument
+        self.fail = False
+
+    def add(self, *args, **kwargs):
+        if self.fail:
+            raise RuntimeError('telemetry unavailable')
+        return self.instrument.add(*args, **kwargs)
+
+
+class FailureInjectingMeter:
+    def __init__(self, meter):
+        self.meter = meter
+        self.instruments = {}
+
+    def _wrap(self, instrument, name):
+        wrapped = FailingInstrument(instrument)
+        self.instruments[name] = wrapped
+        return wrapped
+
+    def create_counter(self, name, **kwargs):
+        return self._wrap(self.meter.create_counter(name, **kwargs), name)
+
+    def create_up_down_counter(self, name, **kwargs):
+        return self._wrap(self.meter.create_up_down_counter(name, **kwargs), name)
+
+
+def test_connection_event_failure_preserves_balance_and_callback(setup):
+    meter, reader = setup
+    injected = FailureInjectingMeter(meter)
+    metrics = ClientMetrics(injected, connection_tracking=True)
+    seen = []
+    hook = metrics.hooks(trace_connect=seen.append)['trace_connect']
+    events = injected.instruments['modbus.client.connection.events']
+    events.fail = True
+    hook(True)
+    assert seen == [True]
+    assert points(reader, 'modbus.client.connection.events') == []
+    assert points(reader, 'modbus.client.connections.observed')[0].value == 1
+
+    events.fail = False
+    hook(True)  # Repeated state must not double-count the connection.
+    assert points(reader, 'modbus.client.connections.observed')[0].value == 1
+    hook(False)
+    assert seen == [True, True, False]
+    assert points(reader, 'modbus.client.connections.observed')[0].value == 0
+    assert {pt.attributes['modbus.connected']: pt.value
+            for pt in points(reader, 'modbus.client.connection.events')} == {True: 1, False: 1}
+
+
+def test_connection_count_failure_preserves_state_and_allows_retry(setup):
+    meter, reader = setup
+    injected = FailureInjectingMeter(meter)
+    metrics = ClientMetrics(injected, connection_tracking=True)
+    seen = []
+    hook = metrics.hooks(trace_connect=seen.append)['trace_connect']
+    balance = injected.instruments['modbus.client.connections.observed']
+    balance.fail = True
+    hook(True)
+    assert seen == [True]
+    assert points(reader, 'modbus.client.connections.observed') == []
+    assert points(reader, 'modbus.client.connection.events')[0].value == 1
+
+    balance.fail = False
+    hook(True)  # The failed increment did not advance observed state.
+    assert points(reader, 'modbus.client.connections.observed')[0].value == 1
+    balance.fail = True
+    hook(False)
+    assert seen == [True, True, False]
+    assert points(reader, 'modbus.client.connections.observed')[0].value == 1
+
+    balance.fail = False
+    metrics.mark_disconnected()  # Retry the failed decrement without fabricating an event.
+    metrics.mark_disconnected()
+    assert points(reader, 'modbus.client.connections.observed')[0].value == 0
+    assert seen == [True, True, False]
+    assert {pt.attributes['modbus.connected']: pt.value
+            for pt in points(reader, 'modbus.client.connection.events')} == {True: 2, False: 1}
+
+
+def test_default_meter_uses_package_version(monkeypatch, setup):
+    from opentelemetry.instrumentation import pymodbus
+    from opentelemetry.instrumentation.pymodbus.version import __version__
+
+    meter, reader = setup
+    calls = []
+
+    def get_meter(name, version):
+        calls.append((name, version))
+        return meter
+
+    monkeypatch.setattr(pymodbus, 'get_meter', get_meter)
+    ClientMetrics().hooks()['trace_pdu'](True, pdu())
+    assert calls == [('opentelemetry.instrumentation.pymodbus', __version__)]
+    assert pymodbus.__version__ == __version__
+    assert points(reader, 'modbus.client.pdu.sent')[0].value == 1

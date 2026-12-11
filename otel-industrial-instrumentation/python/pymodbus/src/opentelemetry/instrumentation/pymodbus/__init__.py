@@ -5,7 +5,7 @@ from typing import Any
 
 from opentelemetry.metrics import Meter, get_meter
 
-__version__ = "0.0.1.dev0"
+from .version import __version__
 
 
 class ClientMetrics:
