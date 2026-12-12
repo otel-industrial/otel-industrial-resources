@@ -1,0 +1,35 @@
+name: Python CI
+
+on:
+  push:
+    paths:
+      - otel-industrial-instrumentation/python/**
+  pull_request:
+    paths:
+      - otel-industrial-instrumentation/python/**
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ['3.10', '3.13']
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install dependencies
+        run: |
+          cd otel-industrial-instrumentation/python/asyncua
+          python -m venv .venv
+          .venv/bin/pip install --quiet --upgrade pip
+          .venv/bin/pip install --quiet -e ".[test]"
+
+      - name: Run check.sh
+        run: |
+          cd otel-industrial-instrumentation/python/asyncua
+          bash check.sh
