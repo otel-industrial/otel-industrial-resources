@@ -62,6 +62,17 @@ def test_error_is_recorded_and_reraised(tracing):
     assert event.name == "exception"
 
 
+def test_error_type_matches_exception_type(tracing):
+    provider, exporter = tracing
+    observer = instrument_client(fake_client(), tracer_provider=provider)
+    with pytest.raises(asyncio.CancelledError):
+        with observer.observe_request(ReadRequest()):
+            raise asyncio.CancelledError()
+    span, = exporter.get_finished_spans()
+    assert span.attributes["error.type"] == "asyncio.exceptions.CancelledError"
+    assert span.events[0].attributes["exception.type"] == span.attributes["error.type"]
+
+
 def test_request_span_is_current_while_request_runs(tracing):
     provider, exporter = tracing
     tracer = provider.get_tracer("test")

@@ -40,7 +40,7 @@ Each service request that the client sends (for example `ReadRequest` or
 | Name | The request type, for example `ReadRequest` |
 | Kind | `CLIENT` |
 | `opcua.request.type` | The request type (provisional) |
-| `error.type` | The exception class, when the request raises |
+| `error.type` | The exception class, when the request raises, for example `TimeoutError` or `asyncio.exceptions.CancelledError` (the same value as the exception event's `exception.type`) |
 | Status | `ERROR` when the request raises, with the exception recorded as an event |
 
 The span is current while the request runs, so spans started inside it are
@@ -55,6 +55,10 @@ Known limitations:
   which the Observer interface doesn't see.
 - Messages that don't go through the client's request path, such as
   `OpenSecureChannel` and `GetEndpoints`, don't get spans.
+- A request that is cancelled (for example when the client disconnects while
+  a background keepalive read is in flight) is recorded as an error, as the
+  semantic conventions require for operations that end with an exception.
+  Filter on `error.type` if you don't want to alert on these.
 
 ## Requirements
 

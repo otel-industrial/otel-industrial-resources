@@ -17,6 +17,16 @@ ATTR_REQUEST_TYPE = "opcua.request.type"
 ATTR_ERROR_TYPE = "error.type"
 
 
+def _error_type(exc: BaseException) -> str:
+    """The exception's class name, the same way the SDK sets exception.type.
+
+    For example asyncio.exceptions.CancelledError, or TimeoutError for built-ins.
+    """
+    module = type(exc).__module__
+    qualname = type(exc).__qualname__
+    return f"{module}.{qualname}" if module and module != "builtins" else qualname
+
+
 class OpenTelemetryObserver(Observer):
     """Records a CLIENT span for each OPC UA service request.
 
@@ -52,7 +62,7 @@ class OpenTelemetryObserver(Observer):
             except BaseException as exc:
                 if span.is_recording():
                     span.record_exception(exc)
-                    span.set_attribute(ATTR_ERROR_TYPE, type(exc).__qualname__)
+                    span.set_attribute(ATTR_ERROR_TYPE, _error_type(exc))
                     span.set_status(Status(StatusCode.ERROR, str(exc) or None))
                 raise
 
