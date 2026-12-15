@@ -80,6 +80,19 @@ push-tags: clean-dists
 check-changes:
 	$(GO_TOOL) multimod diff -p $(PREVIOUS_VERSION) -m $(MODSET)
 
+# READMEs that link to the latest release. prepare-release updates them with
+# versions.yaml and the manifests, and check-readme-versions (run in CI) fails
+# if one points to another release.
+RELEASE_READMES = README.md \
+	otel-industrial-projects/README.md \
+	otel-industrial-collector/README.md \
+	otel-industrial-collector/receiver/README.md \
+	otel-industrial-collector/industrialscraper/README.md
+
+.PHONY: check-readme-versions
+check-readme-versions:
+	sh .github/scripts/check-readme-versions.sh $(RELEASE_READMES)
+
 .PHONY: prepare-release
 prepare-release:
 ifndef PREVIOUS_VERSION
@@ -93,10 +106,10 @@ endif
 	# update files with new version; match only "v<version>" or "version: <version>"
 	# so pseudo-versions and pre-releases of external modules are left alone
 	sed -i.bak -E 's/([v ])$(subst .,\.,$(PREVIOUS_VERSION))([^0-9.-]|$$)/\1$(RELEASE_CANDIDATE)\2/g' \
-		versions.yaml otel-industrial-collector/manifests/*.yaml
+		versions.yaml otel-industrial-collector/manifests/*.yaml $(RELEASE_READMES)
 	find . -name "*.bak" -type f -delete
 	# commit changes before running multimod
-	git add versions.yaml otel-industrial-collector/manifests/*.yaml
+	git add versions.yaml otel-industrial-collector/manifests/*.yaml $(RELEASE_READMES)
 	git commit -m "prepare release $(RELEASE_CANDIDATE)"
 	$(MAKE) multimod-prerelease
 	git add .
