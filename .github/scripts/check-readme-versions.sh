@@ -1,8 +1,8 @@
 #!/bin/sh
 # Fails when a README points to a release other than the version in
 # versions.yaml. prepare-release updates the READMEs listed in RELEASE_READMES
-# in the Makefile; this catches one edited by hand, or one that links to a
-# release without being on that list.
+# in the Makefile; this catches one of them edited by hand. A README that
+# links to a release must be on that list to be updated and checked.
 # Usage: check-readme-versions.sh README.md [README.md ...]
 set -u
 cd "$(git rev-parse --show-toplevel)" || exit 1
