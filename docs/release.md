@@ -29,8 +29,10 @@ checkout.
 
 ## Preparing a release
 
-Run these in a regular clone. multimod cannot read the git state of a linked
-worktree.
+Run these in a fresh, regular clone. multimod cannot read the git state of a
+linked worktree, and it stops with "working tree not clean" if there are
+untracked files, including ones ignored only by your global gitignore (such
+as `.DS_Store`).
 
 1. Bump the OTel collector core and contrib modules to the upstream release
    you are building against:
