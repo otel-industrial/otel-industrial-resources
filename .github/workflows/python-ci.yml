@@ -1,0 +1,38 @@
+name: Python CI
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - otel-industrial-instrumentation/python/**
+      - .github/workflows/python-ci.yml
+  pull_request:
+    paths:
+      - otel-industrial-instrumentation/python/**
+      - .github/workflows/python-ci.yml
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ['3.10', '3.13']
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Run check.sh
+        run: |
+          set -euo pipefail
+          for f in otel-industrial-instrumentation/python/*/check.sh; do
+            echo "::group::$f"
+            bash "$f"
+            echo "::endgroup::"
+          done
