@@ -1,9 +1,8 @@
 # config.example.yaml
 # Copy this file to config.yaml and adjust for your Sparkplug host application.
 #
-# To test locally with the simulator:
-#   make build && make run # terminal 1
-#   make simulate          # terminal 2
+# To run locally:
+#   make build && make run
 
 receivers:
   sparkplug:

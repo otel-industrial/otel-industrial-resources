@@ -1,5 +1,4 @@
 bin/
-simulator
 
 # Local collector config — copy from config.example.yaml
 /config.yaml

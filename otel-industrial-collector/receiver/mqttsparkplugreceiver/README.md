@@ -55,8 +55,7 @@ A complete, runnable collector configuration is in [config.example.yaml](./confi
 
 ```sh
 cp config.example.yaml config.yaml
-make build && make run   # terminal 1: build and run otelcol-sparkplug (needs the OCB `builder`)
-make simulate            # terminal 2: publish from a simulated Sparkplug edge node
+make build && make run   # build and run otelcol-sparkplug (needs the OCB `builder`)
 ```
 
 `make generate` regenerates the code and README status section from `metadata.yaml`.
@@ -68,9 +67,8 @@ make simulate            # terminal 2: publish from a simulated Sparkplug edge n
 | `config.go`, `factory.go`, `receiver.go` | The receiver |
 | `internal/sparkplug` | Sparkplug topic parsing and the Sparkplug v3.0.0 payload schema (`sparkplug_3.proto`) |
 | `internal/sparkplug/proto` | Go code generated from `sparkplug_3.proto` |
-| `internal/sparkplug/sparkplugclient` | Minimal Sparkplug edge node client, used by the tests and the simulator |
+| `internal/sparkplug/sparkplugclient` | Minimal Sparkplug edge node client, used by the tests |
 | `internal/otlp` | Sparkplug session state and alias tracking |
-| `cmd/simulator` | Sparkplug edge node simulator for local development and the test environment |
 | `builder-config.yaml`, `config.example.yaml` | Local collector build and configuration |
 
 To regenerate the payload code after changing `internal/sparkplug/sparkplug_3.proto`:

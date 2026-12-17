@@ -1,7 +1,7 @@
 ---
-title: MQTT Sparkplug Collector Configuration
+title: MQTT Sparkplug B Collector Configuration
 linkTitle: Collector Config
-description: Full pipeline configuration for the MQTT Sparkplug receiver in the OpenTelemetry Collector.
+description: Full pipeline configuration for the MQTT Sparkplug B receiver in the OpenTelemetry Collector.
 status: experimental
 weight: 30
 ---

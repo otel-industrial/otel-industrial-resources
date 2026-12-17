@@ -1,14 +1,14 @@
-# MQTT Sparkplug / IIoT
+# MQTT Sparkplug B / IIoT
 #
-# Target: an edge box that hosts the MQTT broker its Sparkplug nodes publish
+# Target: an edge box that hosts the MQTT broker its Sparkplug B nodes publish
 # to. The receiver runs the broker itself; subscribing to an external broker
-# isn't supported yet. Sparkplug is the common IIoT payload spec for edge
+# isn't supported yet. Sparkplug B is the common IIoT payload spec for edge
 # nodes and devices. Minimal footprint.
 #
 # Build: builder --config iiot-sparkplug.yaml
 dist:
   name: otelcol-sparkplug
-  description: Minimal OpenTelemetry Collector for MQTT Sparkplug / IIoT
+  description: Minimal OpenTelemetry Collector for MQTT Sparkplug B / IIoT
   version: 0.1.0
   output_path: ./otelcol-sparkplug
   otelcol_version: 0.163.0

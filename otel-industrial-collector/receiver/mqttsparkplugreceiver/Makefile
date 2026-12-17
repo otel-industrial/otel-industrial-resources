@@ -1,7 +1,6 @@
-.PHONY: build test lint simulate run clean generate tidy help
+.PHONY: build test lint run clean generate tidy help
 
 BINARY        := otelcol-sparkplug
-SIMULATOR     := simulator
 BUILDER_CFG   := builder-config.yaml
 COLLECTOR_CFG := config.yaml
 TOOLS_MOD     := ../../internal/tools/go.mod
@@ -22,15 +21,10 @@ generate: ## Regenerate mdatagen code and docs from metadata.yaml (pinned in int
 lint: ## Run linter (requires golangci-lint)
 	golangci-lint run ./...
 
-simulate: ## Build and run the Sparkplug edge node simulator against localhost:1883
-	go build -o $(SIMULATOR) ./cmd/simulator/
-	./$(SIMULATOR) -broker tcp://localhost:1883
-
 run: ## Run the OTel Collector (requires build first)
 	./bin/$(BINARY) --config $(COLLECTOR_CFG)
 
 clean: ## Remove build artifacts
-	rm -f $(SIMULATOR)
 	rm -rf bin/
 
 tidy: ## Tidy go modules

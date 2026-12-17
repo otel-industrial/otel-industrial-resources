@@ -1,8 +1,11 @@
-// Command simulator is a small Sparkplug edge node for the test environment.
-// It connects to the MQTT broker that the collector's sparkplug receiver runs,
-// publishes NBIRTH and DBIRTH, then a DDATA update for one device every few
-// seconds. If the connection drops, it reconnects and sends new births, as
-// Sparkplug requires.
+// Command sparkplug-simulator is a small Sparkplug B edge node for the test
+// environment. It connects to the MQTT broker that the collector's sparkplug
+// receiver runs, publishes NBIRTH and DBIRTH, then a DDATA update for one
+// device every few seconds. If the connection drops, it reconnects and sends
+// new births, as Sparkplug requires.
+//
+// It is built in the Dockerfile against the same sparkplug commit as the
+// OCB manifests; it has no go.mod in this repository.
 package main
 
 import (
@@ -15,9 +18,9 @@ import (
 	"time"
 
 	pahomqtt "github.com/eclipse/paho.mqtt.golang"
-	"github.com/otel-industrial/otel-industrial-resources/otel-industrial-collector/receiver/mqttsparkplugreceiver/internal/sparkplug"
-	sparkproto "github.com/otel-industrial/otel-industrial-resources/otel-industrial-collector/receiver/mqttsparkplugreceiver/internal/sparkplug/proto"
-	"github.com/otel-industrial/otel-industrial-resources/otel-industrial-collector/receiver/mqttsparkplugreceiver/internal/sparkplug/sparkplugclient"
+	"github.com/jmacd/opentelemetry-mqtt-sparkplug/sparkplug"
+	sparkproto "github.com/jmacd/opentelemetry-mqtt-sparkplug/sparkplug/proto"
+	"github.com/jmacd/opentelemetry-mqtt-sparkplug/sparkplug/sparkplugclient"
 )
 
 // Sparkplug IDs of the simulated edge node and its one device.

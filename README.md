@@ -18,7 +18,6 @@ The OpenTelemetry Industrial Collector: OCB manifests for five distributions, th
 | [`manifests/`](otel-industrial-collector/manifests) | OCB manifests: `modbus-edge-gateway`, `rockwell-ethernetip`, `opcua-plant-floor`, `iiot-sparkplug`, `industrial-gateway-full` |
 | [`receiver/modbusreceiver`](otel-industrial-collector/receiver/modbusreceiver) | Modbus TCP receiver, with a built-in simulator |
 | [`receiver/ethernetipreceiver`](otel-industrial-collector/receiver/ethernetipreceiver) | EtherNet/IP (CIP) receiver for Rockwell/Allen-Bradley controllers, with a built-in simulator |
-| [`receiver/mqttsparkplugreceiver`](otel-industrial-collector/receiver/mqttsparkplugreceiver) | MQTT Sparkplug receiver with an embedded MQTT broker, with a built-in simulator |
 | [`industrialscraper`](otel-industrial-collector/industrialscraper) | Shared helper module: reconnect backoff, per-device poll limiter, busy-device backoff |
 
 Prebuilt binaries are attached to each [release](https://github.com/otel-industrial/otel-industrial-resources/releases). Receivers can also be added to your own collector build with OCB:

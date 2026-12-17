@@ -45,11 +45,12 @@ worktree.
    docs, and regenerates the mdatagen code. It commits each step and runs
    `.github/scripts/check-otel-versions.sh`. It needs a clean tree and network
    access, and a failed or interrupted run resets the branch to where it
-   started. Move the OPC UA receiver, which comes from outside OTel, to its
-   latest commit with `make update-opcua`, or pin it with
-   `VERSION=<tag, branch, or commit>`. `make update-deps` runs both, taking the
-   same `OTEL_*` variables as `update-otel`. It always moves OPC UA to its
-   latest commit, so use `make update-opcua` to pin it.
+   started. Move the receivers
+   from outside OTel to their latest commit with `make update-opcua` and
+   `make update-sparkplug`, or pin one with `VERSION=<tag, branch, or commit>`.
+   `make update-deps` runs all three, taking the same `OTEL_*` variables as
+   `update-otel`. It always moves OPC UA and Sparkplug to their latest commits,
+   so use the single targets to pin either one.
    `prepare-release` only changes this repo's version.
 2. Create a branch and run, with the current version from `versions.yaml` as
    `PREVIOUS_VERSION`:

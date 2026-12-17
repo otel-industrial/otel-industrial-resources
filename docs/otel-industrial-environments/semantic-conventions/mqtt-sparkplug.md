@@ -1,7 +1,7 @@
 ---
-title: MQTT Sparkplug Semantic Conventions
-linkTitle: MQTT Sparkplug
-description: Attribute conventions specific to MQTT Sparkplug telemetry, including topic structure and birth/death handling.
+title: MQTT Sparkplug B Semantic Conventions
+linkTitle: MQTT Sparkplug B
+description: Attribute conventions specific to MQTT Sparkplug B telemetry, including topic structure and birth/death handling.
 status: experimental
 weight: 50
 ---

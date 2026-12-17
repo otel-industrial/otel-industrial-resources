@@ -1,7 +1,7 @@
 ---
-title: MQTT Sparkplug
-linkTitle: MQTT Sparkplug
-description: Integration guide for MQTT Sparkplug, a structured industrial IIoT messaging specification.
+title: MQTT Sparkplug B
+linkTitle: MQTT Sparkplug B
+description: Integration guide for MQTT Sparkplug B, a structured industrial IIoT messaging specification.
 status: experimental
 weight: 30
 ---
