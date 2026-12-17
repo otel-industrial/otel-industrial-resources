@@ -29,8 +29,10 @@ checkout.
 
 ## Preparing a release
 
-Run these in a regular clone. multimod cannot read the git state of a linked
-worktree.
+Run these in a fresh, regular clone. multimod cannot read the git state of a
+linked worktree, and it stops with "working tree not clean" if there are
+untracked files, including ones ignored only by your global gitignore (such
+as `.DS_Store`).
 
 1. Bump the OTel collector core and contrib modules to the upstream release
    you are building against:
@@ -63,8 +65,15 @@ worktree.
    `PREVIOUS_VERSION=0.0.1 RELEASE_CANDIDATE=0.1.0`.
 
    This updates `versions.yaml`, the `dist.version` and receiver versions in
-   the manifests, and every intra-repo `require` in the `go.mod` files, and
-   commits the result.
+   the manifests, the release links in the READMEs listed in
+   `RELEASE_READMES` in the `Makefile`, and every intra-repo `require` in the
+   `go.mod` files, and commits the result.
+
+   The "Latest release" lines in `README.md` and
+   `otel-industrial-collector/README.md` also describe what's in the
+   release, so check their text in the release PR. `make
+   check-readme-versions`, run in CI, fails if a README points to another
+   release.
 3. Open a PR and merge it once CI passes.
 
 ## Tagging
