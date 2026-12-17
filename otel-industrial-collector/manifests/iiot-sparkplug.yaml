@@ -14,10 +14,7 @@ dist:
   otelcol_version: 0.163.0
 
 receivers:
-  # Untagged module; pinned to a repo commit via pseudo-version. The receiver
-  # package is in a subdirectory, so the import path is set explicitly.
-  - gomod: github.com/jmacd/opentelemetry-mqtt-sparkplug v0.0.0-20260526170218-8540b400c6d8
-    import: github.com/jmacd/opentelemetry-mqtt-sparkplug/sparkplugreceiver
+  - gomod: github.com/otel-industrial/otel-industrial-resources/otel-industrial-collector/receiver/mqttsparkplugreceiver v0.1.0
 
 processors:
   - gomod: go.opentelemetry.io/collector/processor/memorylimiterprocessor v0.163.0

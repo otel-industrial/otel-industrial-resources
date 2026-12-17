@@ -1,0 +1,4 @@
+bin/
+
+# Local collector config — copy from config.example.yaml
+/config.yaml
