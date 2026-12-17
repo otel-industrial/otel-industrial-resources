@@ -1,0 +1,27 @@
+# config.example.yaml
+# Copy this file to config.yaml and adjust for your Sparkplug host application.
+#
+# To test locally with the simulator:
+#   make build && make run # terminal 1
+#   make simulate          # terminal 2
+
+receivers:
+  sparkplug:
+    broker:
+      # Address of the embedded MQTT broker that Sparkplug edge nodes publish to.
+      endpoint: "localhost:1883"
+      transport: tcp
+      # The receiver runs the broker; this must be true.
+      self_hosted: true
+      # Sparkplug host application ID, published as STATE/<host_id>.
+      host_id: "otelcol-primary"
+
+exporters:
+  debug:
+    verbosity: detailed
+
+service:
+  pipelines:
+    metrics:
+      receivers: [sparkplug]
+      exporters: [debug]

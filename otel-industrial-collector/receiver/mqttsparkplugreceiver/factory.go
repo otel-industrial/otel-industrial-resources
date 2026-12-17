@@ -10,10 +10,11 @@ import (
 	"go.opentelemetry.io/collector/config/confignet"
 	"go.opentelemetry.io/collector/consumer"
 	"go.opentelemetry.io/collector/receiver"
+
+	"github.com/otel-industrial/otel-industrial-resources/otel-industrial-collector/receiver/mqttsparkplugreceiver/internal/metadata"
 )
 
 const (
-	typeStr             = "sparkplug"
 	defaultBindEndpoint = "localhost:1883"
 	defaultTransport    = "tcp"
 )
@@ -21,9 +22,9 @@ const (
 // NewFactory creates a factory for the sparkplug receiver.
 func NewFactory() receiver.Factory {
 	return receiver.NewFactory(
-		component.MustNewType(typeStr),
+		metadata.Type,
 		createDefaultConfig,
-		receiver.WithMetrics(createMetricsReceiver, component.StabilityLevelAlpha),
+		receiver.WithMetrics(createMetricsReceiver, metadata.MetricsStability),
 	)
 }
 

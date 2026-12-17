@@ -1,0 +1,21 @@
+type: sparkplug
+display_name: MQTT Sparkplug Receiver
+description: This receiver runs an embedded MQTT broker as a Sparkplug host application, tracks the births and deaths of Sparkplug edge nodes and devices, and reports the latest value of each Sparkplug metric as an OpenTelemetry metric.
+github_project: otel-industrial/otel-industrial-resources
+
+status:
+  class: receiver
+  stability:
+    alpha: [metrics]
+  distributions: []
+  disable_codecov_badge: true
+  codeowners:
+    active: [jmacd, Dylan-M]
+
+tests:
+  config:
+    broker:
+      endpoint: 127.0.0.1:0
+      transport: tcp
+      self_hosted: true
+      host_id: lifecycle-test
