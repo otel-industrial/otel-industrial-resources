@@ -1,0 +1,30 @@
+mqtt/client:
+  mode: client
+  client:
+    endpoint: tls://emqx.example.com:8883
+    client_id: otelcol-1
+    username: otel
+    password: secret
+    session_expiry: 1h
+    shared_group: otel
+  topics: [plant/+/logs]
+  encoding: json_log_encoding
+
+mqtt/decoder:
+  mode: broker
+  broker:
+    endpoint: localhost:1883
+  decoder:
+    type: sparkplug_b
+    config:
+      host_id: primary
+      flush_interval: 30s
+
+mqtt/legacy:
+  broker:
+    endpoint: localhost:1883
+    self_hosted: true
+    host_id: primary
+
+mqtt/default:
+  topics: [plant/#]
