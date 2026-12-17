@@ -1,0 +1,6 @@
+mqttreceiver
+Copyright The OpenTelemetry Authors
+
+Contributed from https://github.com/jmacd/opentelemetry-mqtt-sparkplug
+at commit 8b7172ee0f9e550a7e06b784a17ac15d30326164. The Sparkplug B parts of
+that contribution are in ../../mqttdecoder/sparkplugb.

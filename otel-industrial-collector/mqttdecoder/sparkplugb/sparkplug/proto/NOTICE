@@ -1,0 +1,14 @@
+This directory contains the Sparkplug v3.0.0 payload definition and its
+generated Go code:
+  sparkplug_3.proto
+  sparkplug_3.pb.go
+
+Copyright (c) 2012-2022 Cirrus Link Solutions and others
+Contributors:
+  Cirrus Link Solutions - initial implementation
+
+These files are available under the Eclipse Public License 2.0
+(see LICENSE.EPL-2.0 in this directory), not the Apache License 2.0 that
+covers the rest of this repository. They are kept unmodified. Their source
+code is available under that license at:
+https://github.com/otel-industrial/otel-industrial-resources/tree/main/otel-industrial-collector/mqttdecoder/sparkplugb/sparkplug/proto

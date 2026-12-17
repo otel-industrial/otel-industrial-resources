@@ -2,7 +2,7 @@
 # Builds a custom OpenTelemetry Collector binary with the Modbus receiver.
 #
 # Prerequisites:
-#   go install go.opentelemetry.io/collector/cmd/builder@v0.163.0
+#   go install go.opentelemetry.io/collector/cmd/builder@v0.167.0
 #
 # Build:
 #   builder --config builder-config.yaml
@@ -13,25 +13,25 @@ dist:
   name: otelcol-modbus
   description: OpenTelemetry Collector with Modbus TCP receiver
   output_path: ./bin
-  otelcol_version: 0.163.0
+  otelcol_version: 0.167.0
 
 receivers:
   - gomod: github.com/otel-industrial/otel-industrial-resources/otel-industrial-collector/receiver/modbusreceiver v0.0.0
     path: ./   # local dev only — remove after tagging a release
 
 exporters:
-  - gomod: go.opentelemetry.io/collector/exporter/debugexporter v0.163.0
+  - gomod: go.opentelemetry.io/collector/exporter/debugexporter v0.167.0
 
 processors:
-  - gomod: go.opentelemetry.io/collector/processor/batchprocessor v0.163.0
+  - gomod: go.opentelemetry.io/collector/processor/batchprocessor v0.167.0
 
 extensions:
-  - gomod: go.opentelemetry.io/collector/extension/zpagesextension v0.163.0
+  - gomod: go.opentelemetry.io/collector/extension/zpagesextension v0.167.0
 
 providers:
-  - gomod: go.opentelemetry.io/collector/confmap/provider/envprovider v1.69.0
-  - gomod: go.opentelemetry.io/collector/confmap/provider/fileprovider v1.69.0
-  - gomod: go.opentelemetry.io/collector/confmap/provider/yamlprovider v1.69.0
+  - gomod: go.opentelemetry.io/collector/confmap/provider/envprovider v1.73.0
+  - gomod: go.opentelemetry.io/collector/confmap/provider/fileprovider v1.73.0
+  - gomod: go.opentelemetry.io/collector/confmap/provider/yamlprovider v1.73.0
 # The receiver uses the in-repo industrialscraper module. OCB ignores replace
 # directives in a component's go.mod, so point the build at it here. The path
 # is relative to output_path. Remove after tagging an industrialscraper release.

@@ -1,0 +1,23 @@
+# Sample OpenTelemetry Collector configuration for the MQTT receiver.
+# Use this with the collector built from builder-config.yaml.
+
+# With no decoder or encoding extension, each MQTT message becomes one log
+# record whose body is the payload. The default mode is client, so
+# mode: broker is set to run the embedded broker.
+receivers:
+  mqtt:
+    mode: broker
+    broker:
+      endpoint: "localhost:1883"
+      transport: tcp
+    topics: ["#"]
+
+exporters:
+  debug:
+    verbosity: detailed
+
+service:
+  pipelines:
+    logs:
+      receivers: [mqtt]
+      exporters: [debug]

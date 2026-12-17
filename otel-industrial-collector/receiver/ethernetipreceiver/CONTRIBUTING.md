@@ -6,17 +6,17 @@ and the roadmap live in [DESIGN.md](./DESIGN.md).
 ## Prerequisites
 
 - Go 1.26+
-- [OpenTelemetry Collector Builder](https://opentelemetry.io/docs/collector/custom-collector/) (`ocb`) v0.163.0:
+- [OpenTelemetry Collector Builder](https://opentelemetry.io/docs/collector/custom-collector/) (`ocb`) v0.167.0:
 
 ```bash
-  go install go.opentelemetry.io/collector/cmd/builder@v0.163.0
+  go install go.opentelemetry.io/collector/cmd/builder@v0.167.0
 ```
 
 - [`golangci-lint`](https://golangci-lint.run/) for `make lint`
 
 > Version alignment: `ocb`, `otelcol_version` in `builder-config.yaml`, and the
 > collector dependencies in `go.mod` must all match. This component currently
-> targets ocb v0.163.0 with collector modules at v1.69.0 / v0.163.0. CI fails
+> targets ocb v0.167.0 with collector modules at v1.73.0 / v0.167.0. CI fails
 > when they differ, and `make update-otel` at the repo root bumps them all
 > together (see [docs/release.md](../../../docs/release.md)).
 

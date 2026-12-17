@@ -3,9 +3,9 @@ module github.com/otel-industrial/otel-industrial-resources/otel-industrial-coll
 go 1.26.0
 
 require (
-	go.opentelemetry.io/collector/config/configretry v1.69.0
-	go.opentelemetry.io/collector/pdata v1.69.0
-	go.opentelemetry.io/collector/scraper v0.163.0
+	go.opentelemetry.io/collector/config/configretry v1.73.0
+	go.opentelemetry.io/collector/pdata v1.73.0
+	go.opentelemetry.io/collector/scraper v0.167.0
 )
 
 require (
@@ -13,6 +13,6 @@ require (
 	github.com/json-iterator/go v1.1.12 // indirect
 	github.com/modern-go/concurrent v0.0.0-20180306012644-bacd9c7ef1dd // indirect
 	github.com/modern-go/reflect2 v1.0.3-0.20250322232337-35a7c28c31ee // indirect
-	go.opentelemetry.io/collector/featuregate v1.69.0 // indirect
+	go.opentelemetry.io/collector/featuregate v1.73.0 // indirect
 	go.uber.org/multierr v1.11.0 // indirect
 )

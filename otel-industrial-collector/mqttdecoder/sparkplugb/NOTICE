@@ -1,0 +1,24 @@
+sparkplugb
+Copyright The OpenTelemetry Authors
+
+Contributed from https://github.com/jmacd/opentelemetry-mqtt-sparkplug
+at commit 8b7172ee0f9e550a7e06b784a17ac15d30326164.
+
+This project includes code in sparkplug/topic.go with the following notice:
+Copyright (c) Caspar Water Company, LLC
+Licensed under the Apache License, Version 2.0 (see LICENSE at the
+repository root).
+
+This project includes the Sparkplug v3.0.0 payload definition and generated
+Go code in:
+  sparkplug/proto/sparkplug_3.proto
+  sparkplug/proto/sparkplug_3.pb.go
+
+Copyright (c) 2012-2022 Cirrus Link Solutions and others
+Contributors:
+  Cirrus Link Solutions - initial implementation
+
+These files are available under the Eclipse Public License 2.0
+(see sparkplug/proto/LICENSE.EPL-2.0). Their source code is available under
+that license at:
+https://github.com/otel-industrial/otel-industrial-resources/tree/main/otel-industrial-collector/mqttdecoder/sparkplugb/sparkplug/proto

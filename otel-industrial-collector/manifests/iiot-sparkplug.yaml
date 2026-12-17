@@ -1,9 +1,10 @@
 # MQTT Sparkplug B / IIoT
 #
-# Target: an edge box that hosts the MQTT broker its Sparkplug B nodes publish
-# to. The receiver runs the broker itself; subscribing to an external broker
-# isn't supported yet. Sparkplug B is the common IIoT payload spec for edge
-# nodes and devices. Minimal footprint.
+# Target: an edge box that receives MQTT telemetry, either by hosting the
+# broker its Sparkplug B nodes publish to or by subscribing to an external
+# broker. Sparkplug B is the common IIoT payload spec for edge nodes and
+# devices; plain JSON and text payloads go through encoding extensions.
+# Minimal footprint.
 #
 # Build: builder --config iiot-sparkplug.yaml
 dist:
@@ -11,30 +12,33 @@ dist:
   description: Minimal OpenTelemetry Collector for MQTT Sparkplug B / IIoT
   version: 0.1.0
   output_path: ./otelcol-sparkplug
-  otelcol_version: 0.163.0
+  otelcol_version: 0.167.0
 
 receivers:
-  # Untagged module; pinned to a repo commit via pseudo-version. The receiver
-  # package is in a subdirectory, so the import path is set explicitly.
-  - gomod: github.com/jmacd/opentelemetry-mqtt-sparkplug v0.0.0-20260526170218-8540b400c6d8
-    import: github.com/jmacd/opentelemetry-mqtt-sparkplug/sparkplugreceiver
+  - gomod: github.com/otel-industrial/otel-industrial-resources/otel-industrial-collector/receiver/mqttreceiver v0.1.0
 
 processors:
-  - gomod: go.opentelemetry.io/collector/processor/memorylimiterprocessor v0.163.0
-  - gomod: go.opentelemetry.io/collector/processor/batchprocessor v0.163.0
+  - gomod: go.opentelemetry.io/collector/processor/memorylimiterprocessor v0.167.0
+  - gomod: go.opentelemetry.io/collector/processor/batchprocessor v0.167.0
 
 exporters:
-  - gomod: go.opentelemetry.io/collector/exporter/otlpexporter v0.163.0
-  - gomod: go.opentelemetry.io/collector/exporter/otlphttpexporter v0.163.0
-  - gomod: github.com/open-telemetry/opentelemetry-collector-contrib/exporter/fileexporter v0.163.0
-  - gomod: go.opentelemetry.io/collector/exporter/debugexporter v0.163.0
+  - gomod: go.opentelemetry.io/collector/exporter/otlpexporter v0.167.0
+  - gomod: go.opentelemetry.io/collector/exporter/otlphttpexporter v0.167.0
+  - gomod: github.com/open-telemetry/opentelemetry-collector-contrib/exporter/fileexporter v0.167.0
+  - gomod: go.opentelemetry.io/collector/exporter/debugexporter v0.167.0
 
 extensions:
   # Persistent send-queue: survives collector restarts and buffers telemetry
   # across intermittent uplink outages common in industrial sites.
-  - gomod: github.com/open-telemetry/opentelemetry-collector-contrib/extension/storage/filestorage v0.163.0
+  - gomod: github.com/open-telemetry/opentelemetry-collector-contrib/extension/storage/filestorage v0.167.0
+  # Stateless MQTT payloads, referenced by the receiver's encoding setting.
+  - gomod: github.com/open-telemetry/opentelemetry-collector-contrib/extension/encoding/jsonlogencodingextension v0.167.0
+  - gomod: github.com/open-telemetry/opentelemetry-collector-contrib/extension/encoding/textencodingextension v0.167.0
+  - gomod: github.com/otel-industrial/otel-industrial-resources/otel-industrial-collector/extension/unsencodingextension v0.1.0
+  - gomod: github.com/otel-industrial/otel-industrial-resources/otel-industrial-collector/extension/sparkplugaencodingextension v0.1.0
+  - gomod: github.com/otel-industrial/otel-industrial-resources/otel-industrial-collector/extension/opcuapubsubencodingextension v0.1.0
 
 providers:
-  - gomod: go.opentelemetry.io/collector/confmap/provider/fileprovider v1.69.0
-  - gomod: go.opentelemetry.io/collector/confmap/provider/envprovider v1.69.0
-  - gomod: go.opentelemetry.io/collector/confmap/provider/yamlprovider v1.69.0
+  - gomod: go.opentelemetry.io/collector/confmap/provider/fileprovider v1.73.0
+  - gomod: go.opentelemetry.io/collector/confmap/provider/envprovider v1.73.0
+  - gomod: go.opentelemetry.io/collector/confmap/provider/yamlprovider v1.73.0

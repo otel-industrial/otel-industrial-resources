@@ -4,11 +4,11 @@ package metadata
 
 import (
 	"go.opentelemetry.io/collector/component"
-	"go.opentelemetry.io/collector/filter"
 	"go.opentelemetry.io/collector/pdata/pcommon"
 	"go.opentelemetry.io/collector/pdata/pmetric"
 	"go.opentelemetry.io/collector/pdata/xpdata/xhash"
 	"go.opentelemetry.io/collector/receiver"
+	"go.opentelemetry.io/collector/strmatch"
 	"slices"
 	"time"
 )
@@ -24,8 +24,8 @@ const (
 func dataPointKey(dp pmetric.NumberDataPoint) uint64 {
 	return xhash.Hash64(
 		xhash.WithMap(dp.Attributes()),
-		xhash.WithValue(pcommon.NewValueInt(int64(dp.StartTimestamp()))),
-		xhash.WithValue(pcommon.NewValueInt(int64(dp.Timestamp()))),
+		xhash.WithUint64(uint64(dp.StartTimestamp())),
+		xhash.WithUint64(uint64(dp.Timestamp())),
 	)
 }
 
@@ -198,8 +198,8 @@ type MetricsBuilder struct {
 	metricsCapacity                int                  // maximum observed number of metrics per resource.
 	metricsBuffer                  pmetric.Metrics      // accumulates metrics data before emitting.
 	buildInfo                      component.BuildInfo  // contains version information.
-	resourceAttributeIncludeFilter map[string]filter.Filter
-	resourceAttributeExcludeFilter map[string]filter.Filter
+	resourceAttributeIncludeFilter map[string]strmatch.Matcher
+	resourceAttributeExcludeFilter map[string]strmatch.Matcher
 	metricEthernetipDeviceUp       metricEthernetipDeviceUp
 	metricEthernetipTagValue       metricEthernetipTagValue
 }
@@ -229,20 +229,20 @@ func NewMetricsBuilder(mbc MetricsBuilderConfig, settings receiver.Settings, opt
 		buildInfo:                      settings.BuildInfo,
 		metricEthernetipDeviceUp:       newMetricEthernetipDeviceUp(mbc.Metrics.EthernetipDeviceUp),
 		metricEthernetipTagValue:       newMetricEthernetipTagValue(mbc.Metrics.EthernetipTagValue),
-		resourceAttributeIncludeFilter: make(map[string]filter.Filter),
-		resourceAttributeExcludeFilter: make(map[string]filter.Filter),
+		resourceAttributeIncludeFilter: make(map[string]strmatch.Matcher),
+		resourceAttributeExcludeFilter: make(map[string]strmatch.Matcher),
 	}
 	if mbc.ResourceAttributes.EthernetipDeviceAddress.MetricsInclude != nil {
-		mb.resourceAttributeIncludeFilter["ethernetip.device.address"] = filter.CreateFilter(mbc.ResourceAttributes.EthernetipDeviceAddress.MetricsInclude)
+		mb.resourceAttributeIncludeFilter["ethernetip.device.address"] = strmatch.New(mbc.ResourceAttributes.EthernetipDeviceAddress.MetricsInclude)
 	}
 	if mbc.ResourceAttributes.EthernetipDeviceAddress.MetricsExclude != nil {
-		mb.resourceAttributeExcludeFilter["ethernetip.device.address"] = filter.CreateFilter(mbc.ResourceAttributes.EthernetipDeviceAddress.MetricsExclude)
+		mb.resourceAttributeExcludeFilter["ethernetip.device.address"] = strmatch.New(mbc.ResourceAttributes.EthernetipDeviceAddress.MetricsExclude)
 	}
 	if mbc.ResourceAttributes.EthernetipDeviceName.MetricsInclude != nil {
-		mb.resourceAttributeIncludeFilter["ethernetip.device.name"] = filter.CreateFilter(mbc.ResourceAttributes.EthernetipDeviceName.MetricsInclude)
+		mb.resourceAttributeIncludeFilter["ethernetip.device.name"] = strmatch.New(mbc.ResourceAttributes.EthernetipDeviceName.MetricsInclude)
 	}
 	if mbc.ResourceAttributes.EthernetipDeviceName.MetricsExclude != nil {
-		mb.resourceAttributeExcludeFilter["ethernetip.device.name"] = filter.CreateFilter(mbc.ResourceAttributes.EthernetipDeviceName.MetricsExclude)
+		mb.resourceAttributeExcludeFilter["ethernetip.device.name"] = strmatch.New(mbc.ResourceAttributes.EthernetipDeviceName.MetricsExclude)
 	}
 
 	for _, op := range options {

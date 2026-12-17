@@ -1,0 +1,25 @@
+This directory contains the Eclipse Kura payload definition and its
+generated Go code:
+  kurapayload.proto
+  kurapayload.pb.go
+
+kurapayload.proto is copied unmodified from Eclipse Kura
+(https://github.com/eclipse-kura/kura), commit
+634a04cf7972acc0db2fed309b65fcf35e01591f, path
+kura/org.eclipse.kura.cloudconnection.kapua.mqtt.provider/src/main/protobuf/kurapayload.proto.
+kurapayload.pb.go is generated from it with protoc 3.19.6 and
+protoc-gen-go v1.36.11:
+
+  protoc --proto_path=. --go_out=. --go_opt=paths=source_relative \
+    --go_opt=Mkurapayload.proto=github.com/otel-industrial/otel-industrial-resources/otel-industrial-collector/extension/sparkplugaencodingextension/kura \
+    kurapayload.proto
+
+Copyright the Eclipse Kura contributors. See the Eclipse Kura repository
+logs for authorship.
+
+These files are available under the Eclipse Public License 2.0
+(see LICENSE.EPL-2.0 in this directory, copied from the Eclipse Kura
+repository at the same commit), not the Apache License 2.0 that covers the
+rest of this repository. Their source code is available under that license
+at:
+https://github.com/otel-industrial/otel-industrial-resources/tree/main/otel-industrial-collector/extension/sparkplugaencodingextension/kura
