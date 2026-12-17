@@ -1,7 +1,7 @@
 ---
 title: Protocols
 linkTitle: Protocols
-description: Per-protocol integration guides for OPC-UA, Modbus, MQTT Sparkplug B, and PROFINET.
+description: Per-protocol integration guides for OPC-UA, Modbus, MQTT Sparkplug, and PROFINET.
 status: experimental
 weight: 40
 ---

@@ -1,7 +1,7 @@
 ---
-title: Getting Started with MQTT Sparkplug B
+title: Getting Started with MQTT Sparkplug
 linkTitle: Getting Started
-description: How to start collecting MQTT Sparkplug B telemetry using the OpenTelemetry Collector.
+description: How to start collecting MQTT Sparkplug telemetry using the OpenTelemetry Collector.
 status: experimental
 weight: 10
 ---

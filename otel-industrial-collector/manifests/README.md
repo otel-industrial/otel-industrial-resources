@@ -37,7 +37,7 @@ Four minimal, single-protocol manifests plus one full multi-protocol gateway:
 | `modbus-edge-gateway.yaml`      | Modbus TCP edge (water, HVAC, energy)           | Modbus                        | 8          |
 | `rockwell-ethernetip.yaml`      | Rockwell / Allen-Bradley EtherNet/IP cells      | EtherNet/IP                   | 8          |
 | `opcua-plant-floor.yaml`        | OPC UA plant floor (SCADA, discrete mfg)        | OPC UA (logs-only, alpha)     | 8          |
-| `iiot-sparkplug.yaml`           | MQTT Sparkplug B broker / IIoT                  | Sparkplug                     | 8          |
+| `iiot-sparkplug.yaml`           | MQTT Sparkplug broker / IIoT                    | Sparkplug                     | 8          |
 | `industrial-gateway-full.yaml`  | Single mixed-protocol gateway box               | all four + host self-monitor  | 16         |
 
 "Components" counts receivers + processors + exporters + extensions (config providers excluded). Fewer components means a smaller, leaner binary.
@@ -61,9 +61,9 @@ The `file` exporter is a store-and-forward path for air-gapped sites with no out
 
 ## Known receiver limitations
 
-Current behaviors of the pinned upstream receivers, worth knowing before you deploy:
+Current behaviors of the Sparkplug and pinned upstream OPC UA receivers, worth knowing before you deploy:
 
-- **Sparkplug** runs its own MQTT broker: the collector is the broker that Sparkplug B nodes publish to. Subscribing to an external broker isn't supported yet. It also flushes on a fixed 30s interval and panics if a flush fails.
+- **Sparkplug** runs its own MQTT broker: the collector is the broker that Sparkplug nodes publish to. Subscribing to an external broker isn't supported yet. It reports the latest values on a fixed 30s interval.
 - **OPC UA** aborts collector startup if the server is unreachable. In `industrial-gateway-full` that stops every other protocol too, so one unreachable OPC UA server takes down the whole gateway. It also dials only the first address `localhost` resolves to, so prefer `127.0.0.1` where `::1` would be tried first.
 
 ## Optional components
@@ -92,9 +92,6 @@ OCB cannot merge or include one manifest from another. It takes a single `--conf
 
 All manifests pin collector **0.163.0** (stable modules **1.69.0**). `make update-otel` at the repo root bumps all of them together, and CI fails when they differ. See [docs/release.md](../../docs/release.md).
 
-Two receivers are referenced by commit pseudo-version rather than a release tag, because their modules are untagged or tagged in a way Go cannot resolve for their path:
+The OPC UA receiver is referenced by commit pseudo-version rather than a release tag: its module lives in a subdirectory, so the repo's root `v0.x` tags don't apply to its path.
 
-- OPC UA: the module lives in a subdirectory, so the repo's root `v0.x` tags don't apply to its path.
-- Sparkplug: untagged.
-
-These pins point at a specific commit and will drift over time. `make update-opcua` and `make update-sparkplug` at the repo root move them to the latest commit, or to `VERSION=<tag, branch, or commit>`.
+This pin points at a specific commit and will drift over time. `make update-opcua` at the repo root moves it to the latest commit, or to `VERSION=<tag, branch, or commit>`.

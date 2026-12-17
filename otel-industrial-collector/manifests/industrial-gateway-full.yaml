@@ -20,10 +20,9 @@ dist:
 receivers:
   - gomod: github.com/otel-industrial/otel-industrial-resources/otel-industrial-collector/receiver/modbusreceiver v0.1.0
   - gomod: github.com/otel-industrial/otel-industrial-resources/otel-industrial-collector/receiver/ethernetipreceiver v0.1.0
-  # Subdirectory / untagged modules pinned via pseudo-version (see per-protocol manifests).
+  - gomod: github.com/otel-industrial/otel-industrial-resources/otel-industrial-collector/receiver/mqttsparkplugreceiver v0.1.0
+  # Subdirectory module pinned via pseudo-version (see opcua-plant-floor.yaml).
   - gomod: github.com/bruegth/opentelemetry-collector-opcua-receiver/receiver/opcua v0.0.0-20260603175247-91d3129184f0
-  - gomod: github.com/jmacd/opentelemetry-mqtt-sparkplug v0.0.0-20260526170218-8540b400c6d8
-    import: github.com/jmacd/opentelemetry-mqtt-sparkplug/sparkplugreceiver
   # Self-monitoring of the gateway host.
   - gomod: github.com/open-telemetry/opentelemetry-collector-contrib/receiver/hostmetricsreceiver v0.163.0
   - gomod: github.com/open-telemetry/opentelemetry-collector-contrib/receiver/filelogreceiver v0.163.0

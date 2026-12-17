@@ -48,7 +48,7 @@ What goes where, as content arrives:
   conventions, such as `device.id` or `host.name`, are referenced, not
   redefined.
 - **`docs/`**: Markdown for people. Explanations and the mapping to source
-  standards (OPC UA, Sparkplug B, Modbus, CIP) are hand-written; attribute
+  standards (OPC UA, Sparkplug, Modbus, CIP) are hand-written; attribute
   tables will be generated from `model/` by Weaver.
 
 Other folders used by the domain registries, such as `templates/` for doc

@@ -1,7 +1,7 @@
 ---
-title: MQTT Sparkplug B Data Model
+title: MQTT Sparkplug Data Model
 linkTitle: Data Model
-description: How Sparkplug B topics, metrics, and birth/death certificates map to OpenTelemetry signals.
+description: How Sparkplug topics, metrics, and birth/death certificates map to OpenTelemetry signals.
 status: experimental
 weight: 20
 ---

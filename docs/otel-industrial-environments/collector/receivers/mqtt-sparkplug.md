@@ -1,7 +1,7 @@
 ---
-title: MQTT Sparkplug B Receiver
-linkTitle: MQTT Sparkplug B
-description: Configuration reference for the community MQTT Sparkplug B receiver (Experimental).
+title: MQTT Sparkplug Receiver
+linkTitle: MQTT Sparkplug
+description: Configuration reference for the community MQTT Sparkplug receiver (Experimental).
 status: experimental
 weight: 30
 ---

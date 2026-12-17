@@ -2,7 +2,7 @@
 
 A small, runnable demo of the OpenTelemetry Industrial Collector with all
 four industrial protocols: simulated devices are polled by (Modbus,
-EtherNet/IP) or publish to (Sparkplug B) the `otelcol-industrial-gateway`
+EtherNet/IP) or publish to (Sparkplug) the `otelcol-industrial-gateway`
 distribution, and an OPC UA test server sends it log records over a
 subscription. Metrics land in Prometheus, logs in Loki, and both on one
 Grafana dashboard. No hardware needed, and data shows up within a minute.
@@ -14,7 +14,7 @@ This is the first step of the shareable test environment in
 flowchart LR
   modbus["Modbus TCP simulator<br/>modbus-sim:5020"] --> gw
   enip["EtherNet/IP simulator<br/>enip-sim:44818"] --> gw
-  spb["Sparkplug B edge node simulator<br/>sparkplug-sim"] -- MQTT --> gw
+  spb["Sparkplug edge node simulator<br/>sparkplug-sim"] -- MQTT --> gw
   opcua["OPC UA test server<br/>opcua-sim:4840"] -- log events --> gw
   gw["otelcol-industrial-gateway<br/>modbus + ethernetip + sparkplug + opcua receivers<br/>(MQTT broker on :1883)"] -- "OTLP/HTTP metrics" --> prom["Prometheus<br/>:9090"]
   gw -- "OTLP/HTTP logs" --> loki["Loki<br/>:3100"]
@@ -55,13 +55,13 @@ the OPC UA server and Loki are only reachable inside the demo network.
 
 ## What you should see
 
-![The OpenTelemetry Industrial Demo dashboard: four device tiles, the availability timeline, Modbus, EtherNet/IP and Sparkplug B charts, and OPC UA logs](dashboard.png)
+![The OpenTelemetry Industrial Demo dashboard: four device tiles, the availability timeline, Modbus, EtherNet/IP and Sparkplug charts, and OPC UA logs](dashboard.png)
 
 *The red gap on the timeline is the Modbus simulator stopped for a minute and
 started again, as described in [Try it](#try-it-take-a-device-offline).*
 
 - **Device status:** `modbus.device.up` and `ethernetip.device.up` show UP, and
-  so does the Sparkplug B device. Sparkplug B devices push data, so there is
+  so does the Sparkplug device. Sparkplug devices push data, so there is
   no `device.up` metric for them: the tile uses the receiver's `staleness`
   metric (seconds since the device last sent data) and shows UP while it is
   under 15 seconds. The OPC UA receiver is logs-only, so the OPC UA tile
@@ -71,7 +71,7 @@ started again, as described in [Try it](#try-it-take-a-device-offline).*
   pump and valve status from the Modbus simulator. The simulated pump
   switches on and off from time to time; the valve stays open.
 - **EtherNet/IP tags:** temperature as a line and the pump status as ON/OFF.
-- **Sparkplug B:** motor speed, motor temperature and a parts counter from a
+- **Sparkplug:** motor speed, motor temperature and a parts counter from a
   simulated conveyor (`demo-group` / `demo-node` / `demo-conveyor`). The
   simulator sends DDATA every 5 seconds; the receiver reports the latest
   values every 30 seconds, so these lines move in 30-second steps.
@@ -96,7 +96,7 @@ grows to 60 s). See
 [Device availability alerts](../../../docs/otel-industrial-environments/security/device-availability.md)
 for alert examples.
 
-The same works for the Sparkplug B simulator. It publishes instead of being
+The same works for the Sparkplug simulator. It publishes instead of being
 polled, so its tile turns DOWN at the receiver's next report after it goes
 silent (within about 45 seconds), and UP again at the first report after it
 reconnects. Keep it stopped for a minute or more to see it:
@@ -119,8 +119,8 @@ docker compose start opcua-sim      # Podman: podman start otel-industrial-demo-
 
 | File | What it does |
 |---|---|
-| `Dockerfile` | Builds `otelcol-industrial-gateway` from this checkout (`make LOCAL=1`) and the Modbus, EtherNet/IP and Sparkplug B simulators. The OPC UA test server is built from the receiver's own repository |
-| `sparkplug-simulator/main.go` | Sparkplug B edge node simulator (built in the Dockerfile; no `go.mod` in this repo) |
+| `Dockerfile` | Builds `otelcol-industrial-gateway` from this checkout (`make LOCAL=1`) and the Modbus, EtherNet/IP and Sparkplug simulators. The OPC UA test server is built from the receiver's own repository |
+| [`../../receiver/mqttsparkplugreceiver/cmd/simulator`](../../receiver/mqttsparkplugreceiver/cmd/simulator) | Sparkplug edge node simulator, built in the Dockerfile from the receiver's module |
 | `compose.yaml` | Simulators, OPC UA test server, gateway, Prometheus, Loki and Grafana |
 | `run-podman.sh` | The same setup with plain Podman |
 | `collector.yaml` | Receivers, processors, and the OTLP export of metrics to Prometheus and logs to Loki |
@@ -141,7 +141,7 @@ docker compose start opcua-sim      # Podman: podman start otel-industrial-demo-
   server isn't reachable, and port 4840 opens before the server is ready. So
   `run-podman.sh` starts the gateway only after the server logs that startup
   has finished, and `compose.yaml` waits 5 s more after the port opens.
-- The Sparkplug B receiver runs the MQTT broker itself. Port 1883 is only
+- The Sparkplug receiver runs the MQTT broker itself. Port 1883 is only
   reachable inside the demo network. At startup it logs one harmless
   `unexpected topic: STATE/demo-gateway` error for its own status message
   ([#39](https://github.com/otel-industrial/otel-industrial-resources/issues/39)).

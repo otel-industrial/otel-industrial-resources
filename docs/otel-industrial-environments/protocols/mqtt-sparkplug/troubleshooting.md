@@ -1,7 +1,7 @@
 ---
-title: MQTT Sparkplug B Troubleshooting
+title: MQTT Sparkplug Troubleshooting
 linkTitle: Troubleshooting
-description: Common issues when integrating MQTT Sparkplug B with OpenTelemetry.
+description: Common issues when integrating MQTT Sparkplug with OpenTelemetry.
 status: experimental
 weight: 40
 ---
