@@ -8,12 +8,24 @@ on:
       - '.github/workflows/build.yml'
       - '.github/scripts/retry.sh'
       - '.github/scripts/select-dists.sh'
+      - '.github/scripts/license-check.sh'
+      - '.github/scripts/notices-common.sh'
+      - 'internal/tools/go.mod'
+      - 'internal/tools/go.sum'
+      - 'internal/tools/thirdpartynotices/**'
+      - 'versions.yaml'
   pull_request:
     paths:
       - 'otel-industrial-collector/**'
       - '.github/workflows/build.yml'
       - '.github/scripts/retry.sh'
       - '.github/scripts/select-dists.sh'
+      - '.github/scripts/license-check.sh'
+      - '.github/scripts/notices-common.sh'
+      - 'internal/tools/go.mod'
+      - 'internal/tools/go.sum'
+      - 'internal/tools/thirdpartynotices/**'
+      - 'versions.yaml'
 
 permissions:
   contents: read
@@ -21,13 +33,16 @@ permissions:
 jobs:
   # Select which manifests to build. On a PR, build the manifests whose yaml
   # changed and every manifest that uses a changed in-repo module; a shared
-  # input (Makefile, this workflow, the build scripts) rebuilds all. On push to
-  # main, build all. Builds use `make LOCAL=1`, so they compile the in-repo
-  # modules from the checkout.
+  # input (Makefile, this workflow, the build and license-check scripts, the
+  # license tool) rebuilds all. On push to main, build all. Builds use
+  # `make LOCAL=1`, so they compile the in-repo modules from the checkout.
+  # A PR that changes versions.yaml is a release PR, so it also runs the
+  # package job.
   detect:
     runs-on: ubuntu-latest
     outputs:
       dists: ${{ steps.select.outputs.dists }}
+      release: ${{ steps.select.outputs.release }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -44,6 +59,9 @@ jobs:
           fi
           git fetch --no-tags origin "$BASE_REF"
           echo "dists=$(sh .github/scripts/select-dists.sh FETCH_HEAD)" >> "$GITHUB_OUTPUT"
+          if [ -n "$(git diff --name-only FETCH_HEAD...HEAD -- versions.yaml)" ]; then
+            echo "release=true" >> "$GITHUB_OUTPUT"
+          fi
 
   build:
     needs: detect
@@ -82,3 +100,84 @@ jobs:
       - name: Build ${{ matrix.dist }}
         working-directory: otel-industrial-collector/manifests
         run: bash "$GITHUB_WORKSPACE/.github/scripts/retry.sh" make LOCAL=1 ${{ matrix.dist }}
+      # The release's license gate, for the platforms release.yml builds.
+      - name: Check licenses of ${{ matrix.dist }}
+        env:
+          CGO_ENABLED: '0'
+          PLATFORMS: linux/amd64 linux/arm64
+        run: bash "$GITHUB_WORKSPACE/.github/scripts/retry.sh" sh "$GITHUB_WORKSPACE/.github/scripts/license-check.sh" ${{ matrix.dist }}
+
+  # On a release PR, everything release.yml does on the tag except the upload,
+  # from the commit the tag will be created from: build every distribution for
+  # each platform release.yml builds, package it, check the tarball and
+  # generate its SBOM. A green release PR means the release build passes.
+  package:
+    needs: detect
+    if: ${{ needs.detect.outputs.release == 'true' }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        dist: ${{ fromJSON(needs.detect.outputs.dists) }}
+        goarch: [amd64, arm64]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version: '1.27'
+          cache: false
+      - name: Resolve Go cache dirs
+        id: gocache
+        run: |
+          echo "mod=$(go env GOMODCACHE)" >> "$GITHUB_OUTPUT"
+          echo "build=$(go env GOCACHE)" >> "$GITHUB_OUTPUT"
+      # The same caches as release.yml: modules shared, build per target arch.
+      - name: Cache Go modules
+        uses: actions/cache@v6
+        with:
+          path: ${{ steps.gocache.outputs.mod }}
+          key: gomodcache-${{ hashFiles('otel-industrial-collector/**/go.sum') }}
+          restore-keys: gomodcache-
+      - name: Cache Go build
+        uses: actions/cache@v6
+        with:
+          path: ${{ steps.gocache.outputs.build }}
+          key: gocache-linux-${{ matrix.goarch }}-${{ hashFiles('otel-industrial-collector/**/go.sum') }}
+          restore-keys: gocache-linux-${{ matrix.goarch }}-
+      # The builder runs on the host, so it is installed with no GOOS or GOARCH
+      # set. The Makefile's default, go run, would build it for the target.
+      - name: Install builder
+        run: |
+          bash "$GITHUB_WORKSPACE/.github/scripts/retry.sh" \
+            go install go.opentelemetry.io/collector/cmd/builder@v0.163.0
+          echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
+      - name: Build ${{ matrix.dist }}
+        working-directory: otel-industrial-collector/manifests
+        env:
+          CGO_ENABLED: '0'
+          GOOS: linux
+          GOARCH: ${{ matrix.goarch }}
+        run: bash "$GITHUB_WORKSPACE/.github/scripts/retry.sh" make LOCAL=1 OCB=builder ${{ matrix.dist }}
+      # package-dists.sh runs the license gate and checks the tarball it writes.
+      - name: Package ${{ matrix.dist }}
+        env:
+          CGO_ENABLED: '0'
+          GOOS: linux
+          GOARCH: ${{ matrix.goarch }}
+        run: |
+          version=$(sed -n 's/^    version: *//p' versions.yaml | head -n 1)
+          bash "$GITHUB_WORKSPACE/.github/scripts/retry.sh" sh "$GITHUB_WORKSPACE/.github/scripts/package-dists.sh" "$version" ${{ matrix.dist }}
+      - name: Install syft
+        env:
+          SYFT_VERSION: 1.57.2
+          SYFT_SHA256: ad92bd3ec1b94a3df01d4d0aec199afa9c42b72e86da436ff5f837914d32706b
+        run: |
+          curl -sSfL --retry 3 -o "$RUNNER_TEMP/syft.tar.gz" \
+            "https://github.com/anchore/syft/releases/download/v${SYFT_VERSION}/syft_${SYFT_VERSION}_linux_amd64.tar.gz"
+          echo "${SYFT_SHA256}  $RUNNER_TEMP/syft.tar.gz" | sha256sum -c -
+          mkdir -p "$RUNNER_TEMP/syft"
+          tar -xzf "$RUNNER_TEMP/syft.tar.gz" -C "$RUNNER_TEMP/syft" syft
+          echo "$RUNNER_TEMP/syft" >> "$GITHUB_PATH"
+      - name: Generate the SBOM
+        working-directory: otel-industrial-collector/manifests
+        run: sh "$GITHUB_WORKSPACE/.github/scripts/sbom.sh" dist/*.tar.gz
