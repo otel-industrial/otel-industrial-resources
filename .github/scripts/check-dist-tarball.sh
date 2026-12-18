@@ -3,8 +3,10 @@
 # third-party code requires, nothing missing and nothing extra:
 #   - the binary, named after the tarball's prefix, the repo LICENSE,
 #     identical to the one in this checkout, and THIRD_PARTY_NOTICES/;
-#   - in THIRD_PARTY_NOTICES/, index.txt with one entry per linked module and
-#     for Go, and no others, with a source URL for MPL-2.0 and EPL-2.0;
+#   - THIRD_PARTY_NOTICES/ exactly as thirdpartynotices writes it for the
+#     source, every file byte for byte, index.txt's license and source
+#     columns included, and nothing else;
+#   - in index.txt, one entry per linked module and for Go, and no others;
 #   - Go's license and notice files (LICENSE, PATENTS), as go@<version>/,
 #     identical to those in $(go env GOROOT);
 #   - every license and notice file of the linked packages, byte for byte.
@@ -179,14 +181,6 @@ sort -u "$tmp/entries.got" | comm -13 "$tmp/entries.want" - | while read -r path
 done | tee -a "$tmp/index.problems"
 [ -s "$tmp/index.problems" ] && fail=1
 
-# MPL-2.0 and EPL-2.0 section 3.2: say where the source of the linked version
-# is.
-awk -F '\t' '!/^#/ && ($3 ~ /MPL-2\.0|EPL-2\.0/) && $4 == "" { print $1 " " $2 }' "$index" | while read -r path version; do
-  echo "$base: index.txt has no source URL for $path $version, whose license requires one"
-  echo fail >"$tmp/srcfail"
-done
-[ -f "$tmp/srcfail" ] && fail=1
-
 # "<module>@<version>|<module dir>|<dir>" for each linked package's directory
 # and its parents up to the module root, once each.
 golist '{{with .Module}}{{if not .Main}}{{.Path}}|{{with .Replace}}{{if .Version}}{{.Path}}@{{.Version}}{{else}}{{$.Module.Path}}@local{{end}}|{{.Dir}}{{else}}{{.Path}}@{{.Version}}|{{.Dir}}{{end}}|{{$.Dir}}{{end}}{{end}}' "$tmp/dirs.list"
@@ -206,11 +200,14 @@ printf 'go@%s|%s|%s\n' "$gover" "$goroot" "$goroot" >>"$tmp/dirs"
 # license and notice file in those directories.
 while IFS='|' read -r key moddir d; do
   [ -n "$key" ] || continue
-  for f in "$d"/*; do
+  # os.ReadDir in thirdpartynotices sees dotfiles too.
+  for f in "$d"/* "$d"/.*; do
     n=${f##*/}
+    case "$n" in . | ..) continue ;; esac
     if [ -d "$f" ]; then
+      # Exactly LICENSES: a Go package named licenses is not one.
       case "$n" in
-        [Ll][Ii][Cc][Ee][Nn][Ss][Ee][Ss])
+        LICENSES)
           for g in "$f"/*; do
             [ -f "$g" ] && printf '%s|%s|%s\n' "$key" "$moddir" "${g#"$moddir"/}"
           done
@@ -267,27 +264,24 @@ comm -23 "$tmp/keys" "$tmp/haslicense" | while read -r key; do
 done
 [ -f "$tmp/genfail" ] && fail=1
 
-# Nothing else: THIRD_PARTY_NOTICES/ holds exactly index.txt,
-# generated.sha256, the expected files and the generated ones.
-{
-  echo index.txt
-  echo generated.sha256
-  awk -F '|' '{ print $1 "/" $3 }' "$tmp/expected"
-  awk '{ print $2 }' "$want"
-} | sort -u >"$tmp/files.want"
-(cd "$notices" && find . ! -type d) | sed 's|^\./||' | sort >"$tmp/files.got"
-comm -13 "$tmp/files.want" "$tmp/files.got" | while IFS= read -r f; do
-  echo "$base: unexpected THIRD_PARTY_NOTICES/$f"
-  echo fail >"$tmp/extrafail"
-done
-# and only the directories those files are in, so no empty ones.
-awk -F / '{ d = $1; for (i = 2; i <= NF; i++) { print d; d = d "/" $i } }' "$tmp/files.want" | sort -u >"$tmp/dirs.want"
-(cd "$notices" && find . -type d ! -name .) | sed 's|^\./||' | sort >"$tmp/dirs.got"
-comm -13 "$tmp/dirs.want" "$tmp/dirs.got" | while IFS= read -r d; do
-  echo "$base: unexpected directory THIRD_PARTY_NOTICES/$d/"
-  echo fail >"$tmp/extrafail"
-done
-[ -f "$tmp/extrafail" ] && fail=1
+# THIRD_PARTY_NOTICES/ is exactly what thirdpartynotices writes for this
+# source: every file byte for byte, index.txt's license and source columns
+# included, and nothing missing or extra. The title comes from the tarball's
+# name, <name>_<version>_<goos>_<goarch>.tar.gz, as package-dists.sh sets it.
+stem=${base%.tar.gz}
+goarch=${stem##*_}
+rest=${stem%_*}
+goos=${rest##*_}
+rest=${rest%_*}
+version=${rest#"${name}_"}
+regen=$tmp/regen
+if ! (cd "$src" && "$tool" -dir . -tags "$tags" -first-party "$first_party" \
+  -out "$regen" -title "$name $version $goos/$goarch") >/dev/null; then
+  problem "thirdpartynotices failed to write the notices for $src"
+elif ! diff -r "$notices" "$regen" >"$tmp/notices.diff"; then
+  problem "THIRD_PARTY_NOTICES/ differs from what thirdpartynotices writes for $src:"
+  sed -e "s|$notices|THIRD_PARTY_NOTICES|g" -e "s|$regen|expected|g" -e 's/^/  /' "$tmp/notices.diff" | head -n 60
+fi
 
 [ "$fail" -eq 0 ] && echo "$base: ok"
 exit $fail

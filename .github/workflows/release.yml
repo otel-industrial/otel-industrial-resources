@@ -53,16 +53,10 @@ jobs:
           GOOS: ${{ matrix.goos }}
           GOARCH: ${{ matrix.goarch }}
         run: bash "$GITHUB_WORKSPACE/.github/scripts/retry.sh" make OCB=builder
-      # Fails if any module linked into a distribution has no license file, an
-      # unidentified license, or a license outside the allow-list. See
-      # docs/release.md.
-      - name: Check licenses
-        env:
-          CGO_ENABLED: '0'
-          PLATFORMS: ${{ matrix.goos }}/${{ matrix.goarch }}
-        run: bash "$GITHUB_WORKSPACE/.github/scripts/retry.sh" sh "$GITHUB_WORKSPACE/.github/scripts/license-check.sh"
-      # Each tarball carries the binary, LICENSE and THIRD_PARTY_NOTICES/, and
-      # is checked after it is written.
+      # Each tarball carries the binary, LICENSE and THIRD_PARTY_NOTICES/.
+      # package-dists.sh fails if any module linked into a distribution has no
+      # license file, an unidentified license, or a license outside the
+      # allow-list (see docs/release.md), and checks each tarball it writes.
       - name: Package binaries
         env:
           CGO_ENABLED: '0'

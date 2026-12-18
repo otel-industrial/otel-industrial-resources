@@ -128,8 +128,9 @@ type entry struct {
 func (e *entry) key() string { return e.Path + "@" + e.Version }
 
 // isLicensesDir reports whether a directory name is a REUSE-style LICENSES
-// directory, every file of which is a license file.
-func isLicensesDir(name string) bool { return strings.EqualFold(name, "LICENSES") }
+// directory, every file of which is a license file. The match is exact:
+// a Go package named licenses is not one.
+func isLicensesDir(name string) bool { return name == "LICENSES" }
 
 type fileKind int
 
@@ -361,22 +362,31 @@ func wordsIn(data []byte, from, to int) [][2]int {
 	return words
 }
 
+// probeScan is the scan keeps uses; a test replaces it to see what each probe
+// scans.
+var probeScan = licensecheck.Scan
+
 // keeps reports whether license m still matches all of its text once
 // data[a:b] is replaced by a space: a match of m's license runs from at most
 // the first word after the cut, or m's start if that is earlier, to m's end.
+// The cut lies inside m, so only m's own text is scanned again, not the whole
+// file; scanning the whole file for every probe made the gate's time grow
+// with the square of the file's size.
 func keeps(data []byte, m licensecheck.Match, a, b int) bool {
-	without := append(append(append([]byte(nil), data[:a]...), ' '), data[b:]...)
+	s := m.Start
+	window := data[s:m.End]
+	without := append(append(append([]byte(nil), window[:a-s]...), ' '), window[b-s:]...)
 	shift := b - a - 1
 	first := b
-	for first < len(data) && unicode.IsSpace(rune(data[first])) {
+	for first < m.End && unicode.IsSpace(rune(data[first])) {
 		first++
 	}
-	from := m.Start
-	if a <= m.Start {
-		from = first - shift
+	from := 0
+	if a <= s {
+		from = first - shift - s
 	}
-	for _, x := range licensecheck.Scan(without).Match {
-		if x.ID == m.ID && x.Start <= from && x.End >= m.End-shift {
+	for _, x := range probeScan(without).Match {
+		if x.ID == m.ID && x.Start <= from && x.End >= m.End-s-shift {
 			return true
 		}
 	}
