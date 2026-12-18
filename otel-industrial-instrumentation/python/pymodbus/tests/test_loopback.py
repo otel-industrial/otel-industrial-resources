@@ -74,10 +74,22 @@ def test_async_real_tcp():
                 error = await client.read_holding_registers(10, count=1, device_id=1)
                 assert error.isError() and error.exception_code == 2
                 assert (await client.read_holding_registers(20, count=1, device_id=1)).registers == [230]
-                # Only the deliberately unanswered read needs a short timeout.
-                client.comm_params.timeout_connect = 0.2
-                with pytest.raises(ModbusIOException):
-                    await client.read_holding_registers(30, count=1, device_id=1)
+                # Use a separate client for the deliberately unanswered read.
+                timeout_metrics = ClientMetrics(provider.get_meter("test"), include_unit_id=True)
+                timeout_client = AsyncModbusTcpClient(
+                    "127.0.0.1", port=server.sockets[0].getsockname()[1],
+                    timeout=0.2, retries=1, reconnect_delay=0,
+                    **timeout_metrics.hooks(trace_pdu=trace_pdu),
+                )
+                try:
+                    assert await timeout_client.connect()
+                    with pytest.raises(ModbusIOException):
+                        await asyncio.wait_for(
+                            timeout_client.read_holding_registers(30, count=1, device_id=1),
+                            timeout=2.5,
+                        )
+                finally:
+                    timeout_client.close()
                 assert sum(p.value for p in points(reader, "modbus.client.pdu.sent")) == 6
                 assert sum(p.value for p in points(reader, "modbus.client.pdu.received")) == 3
                 pt, = points(reader, "modbus.client.exception.responses")
