@@ -12,6 +12,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/google/licensecheck"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -612,4 +613,54 @@ func TestCopyrightStatementInMidSlot(t *testing.T) {
 	assert.True(t, slices.ContainsFunc(unmatched, func(u string) bool {
 		return strings.HasPrefix(u, "Copyright 2024 Acme, for non-commercial use only,")
 	}), "%q", unmatched)
+}
+
+// A Go package named licenses is not a REUSE LICENSES/ directory: only the
+// exact upper-case name is.
+func TestLicensesPackageDirectory(t *testing.T) {
+	dir := mkfiles(t, t.TempDir(), map[string]string{
+		"LICENSE":                "@mit.txt",
+		"licenses/classifier.go": "package licenses",
+	})
+	pkgs := []pkg{
+		lib("example.com/lic", "v1.0.0", dir, ""),
+		lib("example.com/lic", "v1.0.0", dir, "licenses"),
+	}
+	entries, problems := collect(pkgs, firstParty, nil)
+	assert.Empty(t, problems)
+	require.Len(t, entries, 1)
+	assert.Equal(t, []string{"LICENSE"}, entries[0].Files)
+	assert.Equal(t, licenseFile, fileKindOf("LICENSES/x.go"))
+	assert.NotEqual(t, licenseFile, fileKindOf("licenses/x.go"))
+}
+
+// Each probe that tests whether a license still matches without a span
+// rescans only that license's match, not the whole file, so the gate's time
+// grows with the file's size, not its square.
+func TestProbeScansOnlyTheMatch(t *testing.T) {
+	mit, err := os.ReadFile(filepath.Join("testdata", "mit.txt"))
+	require.NoError(t, err)
+	bsd, err := os.ReadFile(filepath.Join("testdata", "bsd-3-clause.txt"))
+	require.NoError(t, err)
+	var data []byte
+	for range 8 {
+		data = append(append(append(data, mit...), '\n'), bsd...)
+		data = append(data, '\n')
+	}
+	longest := 0
+	for _, m := range licensecheck.Scan(data).Match {
+		longest = max(longest, m.End-m.Start)
+	}
+	most := 0
+	orig := probeScan
+	t.Cleanup(func() { probeScan = orig })
+	probeScan = func(b []byte) licensecheck.Coverage {
+		most = max(most, len(b))
+		return orig(b)
+	}
+	ids, _, ok := classify(data)
+	require.True(t, ok)
+	assert.ElementsMatch(t, []string{"BSD-3-Clause", "MIT"}, ids)
+	require.NotZero(t, most)
+	assert.LessOrEqual(t, most, longest+1)
 }
