@@ -124,16 +124,36 @@ func (rac *ResourceAttributeConfig) Unmarshal(parser *confmap.Conf) error {
 
 // ResourceAttributesConfig provides config for ethernetip resource attributes.
 type ResourceAttributesConfig struct {
-	EthernetipDeviceAddress ResourceAttributeConfig `mapstructure:"ethernetip.device.address"`
-	EthernetipDeviceName    ResourceAttributeConfig `mapstructure:"ethernetip.device.name"`
+	DeviceManufacturer              ResourceAttributeConfig `mapstructure:"device.manufacturer"`
+	DeviceModelIdentifier           ResourceAttributeConfig `mapstructure:"device.model.identifier"`
+	DeviceModelName                 ResourceAttributeConfig `mapstructure:"device.model.name"`
+	EthernetipDeviceAddress         ResourceAttributeConfig `mapstructure:"ethernetip.device.address"`
+	EthernetipDeviceName            ResourceAttributeConfig `mapstructure:"ethernetip.device.name"`
+	IndustrialDeviceFirmwareVersion ResourceAttributeConfig `mapstructure:"industrial.device.firmware.version"`
+	IndustrialDeviceSerialNumber    ResourceAttributeConfig `mapstructure:"industrial.device.serial_number"`
 }
 
 func DefaultResourceAttributesConfig() ResourceAttributesConfig {
 	return ResourceAttributesConfig{
+		DeviceManufacturer: ResourceAttributeConfig{
+			Enabled: true,
+		},
+		DeviceModelIdentifier: ResourceAttributeConfig{
+			Enabled: true,
+		},
+		DeviceModelName: ResourceAttributeConfig{
+			Enabled: true,
+		},
 		EthernetipDeviceAddress: ResourceAttributeConfig{
 			Enabled: true,
 		},
 		EthernetipDeviceName: ResourceAttributeConfig{
+			Enabled: true,
+		},
+		IndustrialDeviceFirmwareVersion: ResourceAttributeConfig{
+			Enabled: true,
+		},
+		IndustrialDeviceSerialNumber: ResourceAttributeConfig{
 			Enabled: true,
 		},
 	}

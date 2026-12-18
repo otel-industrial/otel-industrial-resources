@@ -21,6 +21,27 @@ func NewResourceBuilder(rac ResourceAttributesConfig) *ResourceBuilder {
 	}
 }
 
+// SetDeviceManufacturer sets provided value as "device.manufacturer" attribute.
+func (rb *ResourceBuilder) SetDeviceManufacturer(val string) {
+	if rb.config.DeviceManufacturer.Enabled {
+		rb.res.Attributes().PutStr("device.manufacturer", val)
+	}
+}
+
+// SetDeviceModelIdentifier sets provided value as "device.model.identifier" attribute.
+func (rb *ResourceBuilder) SetDeviceModelIdentifier(val string) {
+	if rb.config.DeviceModelIdentifier.Enabled {
+		rb.res.Attributes().PutStr("device.model.identifier", val)
+	}
+}
+
+// SetDeviceModelName sets provided value as "device.model.name" attribute.
+func (rb *ResourceBuilder) SetDeviceModelName(val string) {
+	if rb.config.DeviceModelName.Enabled {
+		rb.res.Attributes().PutStr("device.model.name", val)
+	}
+}
+
 // SetEthernetipDeviceAddress sets provided value as "ethernetip.device.address" attribute.
 func (rb *ResourceBuilder) SetEthernetipDeviceAddress(val string) {
 	if rb.config.EthernetipDeviceAddress.Enabled {
@@ -32,6 +53,20 @@ func (rb *ResourceBuilder) SetEthernetipDeviceAddress(val string) {
 func (rb *ResourceBuilder) SetEthernetipDeviceName(val string) {
 	if rb.config.EthernetipDeviceName.Enabled {
 		rb.res.Attributes().PutStr("ethernetip.device.name", val)
+	}
+}
+
+// SetIndustrialDeviceFirmwareVersion sets provided value as "industrial.device.firmware.version" attribute.
+func (rb *ResourceBuilder) SetIndustrialDeviceFirmwareVersion(val string) {
+	if rb.config.IndustrialDeviceFirmwareVersion.Enabled {
+		rb.res.Attributes().PutStr("industrial.device.firmware.version", val)
+	}
+}
+
+// SetIndustrialDeviceSerialNumber sets provided value as "industrial.device.serial_number" attribute.
+func (rb *ResourceBuilder) SetIndustrialDeviceSerialNumber(val string) {
+	if rb.config.IndustrialDeviceSerialNumber.Enabled {
+		rb.res.Attributes().PutStr("industrial.device.serial_number", val)
 	}
 }
 

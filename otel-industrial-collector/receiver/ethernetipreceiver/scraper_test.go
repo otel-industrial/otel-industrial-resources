@@ -8,6 +8,8 @@ import (
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+	"go.uber.org/zap"
+	"go.uber.org/zap/zaptest/observer"
 
 	"go.opentelemetry.io/collector/pdata/pmetric"
 	"go.opentelemetry.io/collector/receiver/receivertest"
@@ -28,6 +30,15 @@ type fakeCIPClient struct {
 	connects         int
 	// onRead, if set, runs after each ReadTag call.
 	onRead func(tagName string)
+
+	identity      deviceIdentity
+	identityErr   error
+	identityReads int
+}
+
+func (f *fakeCIPClient) Identity() (deviceIdentity, error) {
+	f.identityReads++
+	return f.identity, f.identityErr
 }
 
 func (f *fakeCIPClient) Connect() error {
@@ -254,6 +265,168 @@ func TestEmitOmitsDeviceNameWhenNotConfigured(t *testing.T) {
 	rm := metrics.ResourceMetrics().At(0)
 	_, ok := rm.Resource().Attributes().Get("ethernetip.device.name")
 	assert.False(t, ok)
+}
+
+var testIdentity = deviceIdentity{
+	Manufacturer: "Rockwell Automation/Allen-Bradley",
+	ProductCode:  "166",
+	ProductName:  "1769-L33ER",
+	Revision:     "33.11",
+	SerialNumber: "00C0FFEE",
+}
+
+// newIdentityScraper returns a scraper with identity enabled, a logger the
+// test can inspect, and a clock the test moves.
+func newIdentityScraper(t *testing.T, client *fakeCIPClient) (*ethernetipScraper, *observer.ObservedLogs, *time.Time) {
+	t.Helper()
+	s := newTestScraper(t, client, []string{"TagA"})
+	s.cfg.Identity = IdentityConfig{Enabled: true, Interval: time.Hour}
+	core, logs := observer.New(zap.WarnLevel)
+	s.settings.Logger = zap.New(core)
+
+	clock := time.Unix(1_000_000, 0)
+	timeNow = func() time.Time { return clock }
+	t.Cleanup(func() { timeNow = time.Now })
+	return s, logs, &clock
+}
+
+func resourceAttr(t *testing.T, md pmetric.Metrics, key string) (string, bool) {
+	t.Helper()
+	v, ok := md.ResourceMetrics().At(0).Resource().Attributes().Get(key)
+	return v.Str(), ok
+}
+
+func TestIdentityOffByDefault(t *testing.T) {
+	client := &fakeCIPClient{connected: true, identity: testIdentity}
+	s := newTestScraper(t, client, []string{"TagA"})
+
+	md, err := s.scrape(context.Background())
+	require.NoError(t, err)
+	assert.Zero(t, client.identityReads)
+	_, ok := resourceAttr(t, md, "device.manufacturer")
+	assert.False(t, ok)
+}
+
+func TestIdentityReadOncePerIntervalAndChangeLogged(t *testing.T) {
+	client := &fakeCIPClient{connected: true, identity: testIdentity}
+	s, logs, clock := newIdentityScraper(t, client)
+
+	md, err := s.scrape(context.Background())
+	require.NoError(t, err)
+	for key, want := range map[string]string{
+		"device.manufacturer":                "Rockwell Automation/Allen-Bradley",
+		"device.model.identifier":            "166",
+		"device.model.name":                  "1769-L33ER",
+		"industrial.device.firmware.version": "33.11",
+		"industrial.device.serial_number":    "00C0FFEE",
+	} {
+		got, ok := resourceAttr(t, md, key)
+		require.True(t, ok, key)
+		assert.Equal(t, want, got, key)
+	}
+
+	// Within the interval the identity is not read again, but still reported.
+	*clock = clock.Add(59 * time.Minute)
+	md, err = s.scrape(context.Background())
+	require.NoError(t, err)
+	assert.Equal(t, 1, client.identityReads)
+	got, _ := resourceAttr(t, md, "industrial.device.firmware.version")
+	assert.Equal(t, "33.11", got)
+	assert.Zero(t, logs.Len(), "the first read sets the baseline")
+
+	// A firmware update shows up on the next read, with a warning.
+	*clock = clock.Add(time.Minute)
+	client.identity.Revision = "34.1"
+	md, err = s.scrape(context.Background())
+	require.NoError(t, err)
+	assert.Equal(t, 2, client.identityReads)
+	got, _ = resourceAttr(t, md, "industrial.device.firmware.version")
+	assert.Equal(t, "34.1", got)
+	require.Equal(t, 1, logs.FilterMessage("EtherNet/IP device identity changed").Len())
+}
+
+func TestIdentityFailureLoggedOnceAndTagsStillRead(t *testing.T) {
+	client := &fakeCIPClient{
+		connected:   true,
+		readValues:  map[string]float64{"TagA": 7},
+		identityErr: errors.New("attribute not supported"),
+		identity:    testIdentity,
+	}
+	s, logs, clock := newIdentityScraper(t, client)
+
+	for i := range 3 {
+		md, err := s.scrape(context.Background())
+		require.NoError(t, err, "an identity failure is not a scrape failure")
+		assert.Equal(t, []float64{7}, gaugePoints(md, "ethernetip.tag.value"))
+		_, ok := resourceAttr(t, md, "device.manufacturer")
+		assert.False(t, ok)
+
+		// A scrape inside the interval does not ask again.
+		*clock = clock.Add(time.Minute)
+		_, err = s.scrape(context.Background())
+		require.NoError(t, err)
+		assert.Equal(t, i+1, client.identityReads, "a failing device is asked once per interval, not per scrape")
+
+		*clock = clock.Add(time.Hour)
+	}
+	assert.Equal(t, 1, logs.Len(), "logged once until a read succeeds")
+
+	// A success clears the failure, so the next failure is logged again.
+	client.identityErr = nil
+	md, err := s.scrape(context.Background())
+	require.NoError(t, err)
+	got, _ := resourceAttr(t, md, "device.manufacturer")
+	assert.Equal(t, testIdentity.Manufacturer, got)
+	client.identityErr = errors.New("timeout")
+	*clock = clock.Add(time.Hour)
+	_, err = s.scrape(context.Background())
+	require.NoError(t, err)
+	assert.Equal(t, 2, logs.Len())
+}
+
+func TestIdentityReadAgainAfterReconnect(t *testing.T) {
+	client := &fakeCIPClient{identity: testIdentity}
+	s, logs, clock := newIdentityScraper(t, client)
+
+	_, err := s.scrape(context.Background())
+	require.NoError(t, err)
+	require.Equal(t, 1, client.identityReads)
+
+	// The device is swapped well inside the interval: the connection drops,
+	// the session redials, and the new identity is read straight away.
+	*clock = clock.Add(5 * time.Minute)
+	client.connected = false
+	client.identity.SerialNumber = "0BADCAFE"
+	md, err := s.scrape(context.Background())
+	require.NoError(t, err)
+	assert.Equal(t, 2, client.identityReads)
+	got, _ := resourceAttr(t, md, "industrial.device.serial_number")
+	assert.Equal(t, "0BADCAFE", got)
+	assert.Equal(t, 1, logs.FilterMessage("EtherNet/IP device identity changed").Len())
+}
+
+func TestIdentityNotReadAfterScrapeDeadline(t *testing.T) {
+	client := &fakeCIPClient{connected: true, identity: testIdentity}
+	s, _, _ := newIdentityScraper(t, client)
+
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+	_, _ = s.scrape(ctx)
+	assert.Zero(t, client.identityReads)
+
+	// Still due on the next scrape that has time for it.
+	_, err := s.scrape(context.Background())
+	require.NoError(t, err)
+	assert.Equal(t, 1, client.identityReads)
+}
+
+func TestIdentityNotReadWhenDeviceDown(t *testing.T) {
+	client := &fakeCIPClient{connectErr: errors.New("refused"), identity: testIdentity}
+	s, _, _ := newIdentityScraper(t, client)
+
+	_, err := s.scrape(context.Background())
+	require.Error(t, err)
+	assert.Zero(t, client.identityReads)
 }
 
 func requirePartial(t *testing.T, err error, failed int) {

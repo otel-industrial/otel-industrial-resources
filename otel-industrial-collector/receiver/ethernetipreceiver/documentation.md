@@ -38,5 +38,10 @@ The current value of a polled EtherNet/IP tag, as a float.
 
 | Name | Description | Values | Enabled | Semantic Convention | Stability |
 | ---- | ----------- | ------ | ------- | ------------------- | --------- |
+| device.manufacturer | The device vendor, from the CIP Identity Object Vendor ID. | Any Str | true | - | - |
+| device.model.identifier | The vendor's product code for the device, from the CIP Identity Object. | Any Str | true | - | - |
+| device.model.name | The product name the device reports, from the CIP Identity Object. | Any Str | true | - | - |
 | ethernetip.device.address | The IP address or hostname of the EtherNet/IP device. | Any Str | true | - | - |
 | ethernetip.device.name | A user-configured name for the device, if provided. | Any Str | true | - | - |
+| industrial.device.firmware.version | The device firmware revision as major.minor, from the CIP Identity Object. | Any Str | true | - | - |
+| industrial.device.serial_number | The device serial number as 8 hex digits, from the CIP Identity Object. | Any Str | true | - | - |

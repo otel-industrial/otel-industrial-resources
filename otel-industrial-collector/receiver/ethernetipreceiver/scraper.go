@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"net"
 	"strconv"
+	"time"
 
 	"go.opentelemetry.io/collector/pdata/pcommon"
 	"go.opentelemetry.io/collector/pdata/pmetric"
@@ -17,11 +18,24 @@ import (
 
 // cipConn adapts a cipClient to industrialscraper.Conn and Pinger, so the
 // shared Session pings the open connection (ListIdentity) before each scrape.
-type cipConn struct{ c cipClient }
+// onConnect runs after every successful connect, first dial and redials alike.
+type cipConn struct {
+	c         cipClient
+	onConnect func()
+}
 
-func (c cipConn) Connect(context.Context) error { return c.c.Connect() }
-func (c cipConn) Close(context.Context) error   { return c.c.Disconnect() }
-func (c cipConn) Ping(context.Context) error    { return c.c.Ping() }
+func (c cipConn) Connect(context.Context) error {
+	if err := c.c.Connect(); err != nil {
+		return err
+	}
+	if c.onConnect != nil {
+		c.onConnect()
+	}
+	return nil
+}
+
+func (c cipConn) Close(context.Context) error { return c.c.Disconnect() }
+func (c cipConn) Ping(context.Context) error  { return c.c.Ping() }
 
 type ethernetipScraper struct {
 	cfg      *Config
@@ -30,6 +44,11 @@ type ethernetipScraper struct {
 	client   cipClient
 	sess     *industrialscraper.Session
 	lim      *industrialscraper.Limiter
+
+	// identity is the last identity read, nil until the first good read.
+	identity       *deviceIdentity
+	identityReadAt time.Time
+	identityFailed bool // a failure was logged; log again only after a success
 }
 
 func newScraper(cfg *Config, settings receiver.Settings) *ethernetipScraper {
@@ -42,8 +61,10 @@ func newScraperWithClient(cfg *Config, settings receiver.Settings, client cipCli
 		settings: settings,
 		mb:       metadata.NewMetricsBuilder(cfg.MetricsBuilderConfig, settings),
 		client:   client,
-		sess:     industrialscraper.NewSession(cipConn{client}, cfg.ReconnectOnFailure),
 	}
+	// A device swap or firmware update drops the connection, so read the
+	// identity again after every reconnect instead of waiting out the interval.
+	s.sess = industrialscraper.NewSession(cipConn{client, func() { s.identityReadAt = time.Time{} }}, cfg.ReconnectOnFailure)
 	s.lim = industrialscraper.DeviceLimiter(s.endpoint())
 	return s
 }
@@ -96,8 +117,44 @@ func (s *ethernetipScraper) scrape(ctx context.Context) (pmetric.Metrics, error)
 		}
 		s.mb.RecordEthernetipTagValueDataPoint(now, value, tagName)
 	}
+	// After the tags, so a slow identity read never costs tag values.
+	s.refreshIdentity(ctx)
 
 	return s.emit(), failures.Err()
+}
+
+// refreshIdentity reads the device identity when it is enabled and due: on
+// the first scrape after each connect, then every interval. A failed read
+// keeps the last identity and waits for the next interval, so a device
+// without the Identity Object is asked once per interval, not per scrape.
+func (s *ethernetipScraper) refreshIdentity(ctx context.Context) {
+	if !s.cfg.Identity.Enabled || ctx.Err() != nil {
+		return
+	}
+	now := timeNow()
+	if !s.identityReadAt.IsZero() && now.Sub(s.identityReadAt) < s.cfg.Identity.Interval {
+		return
+	}
+	s.identityReadAt = now
+
+	id, err := s.client.Identity()
+	if err != nil {
+		if !s.identityFailed {
+			s.settings.Logger.Warn("cannot read EtherNet/IP device identity; polling continues without it",
+				zap.String("device", s.endpoint()), zap.Error(err))
+			s.identityFailed = true
+		}
+		return
+	}
+	s.identityFailed = false
+	// shortcut: the change is a collector log line, not telemetry; upgrade
+	// once #87 settles how the receiver emits the change event.
+	if s.identity != nil && *s.identity != id {
+		s.settings.Logger.Warn("EtherNet/IP device identity changed",
+			zap.String("device", s.endpoint()),
+			zap.Any("previous", *s.identity), zap.Any("current", id))
+	}
+	s.identity = &id
 }
 
 func (s *ethernetipScraper) emit() pmetric.Metrics {
@@ -105,6 +162,13 @@ func (s *ethernetipScraper) emit() pmetric.Metrics {
 	rb.SetEthernetipDeviceAddress(s.cfg.Host)
 	if s.cfg.DeviceName != "" {
 		rb.SetEthernetipDeviceName(s.cfg.DeviceName)
+	}
+	if id := s.identity; id != nil {
+		rb.SetDeviceManufacturer(id.Manufacturer)
+		rb.SetDeviceModelIdentifier(id.ProductCode)
+		rb.SetDeviceModelName(id.ProductName)
+		rb.SetIndustrialDeviceFirmwareVersion(id.Revision)
+		rb.SetIndustrialDeviceSerialNumber(id.SerialNumber)
 	}
 	return s.mb.Emit(metadata.WithResource(rb.Emit()))
 }
