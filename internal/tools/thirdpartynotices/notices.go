@@ -64,8 +64,8 @@ var (
 	// suffix such as LICENSE.txt, LICENSE-MIT or LICENSE.libyaml, and
 	// MIT-LICENSE style names.
 	licenseName = regexp.MustCompile(`(?i)^(((un)?licen[cs]es?|copying)([-._].*)?|.+[-_]licen[cs]es?([-._].*)?)$`)
-	// Notices are copied, and scanned for restrictive terms but not
-	// classified. PATENTS carries Go's patent grant.
+	// Notices are copied, and may hold only licenses, attributions and
+	// reviewed text (noticeText). PATENTS carries Go's patent grant.
 	noticeName = regexp.MustCompile(`(?i)^(notice|patents|copyright|eula|terms)([-._].*)?$`)
 	// Source files whose names happen to match, such as license.go.
 	sourceExt = regexp.MustCompile(`(?i)\.(go|s|c|h|cc|cpp|proto|sh|py|js|ts|json|ya?ml|html|tmpl|tpl)$`)
@@ -73,27 +73,27 @@ var (
 	// Lines of a license file that licensecheck did not match but that are
 	// not terms: separators, copyright lines, and a license's title.
 	blankLine = regexp.MustCompile(`^[\p{P}\p{S}\s]*$`)
-	// A copyright line is "Copyright", "(c)" or "©", then years, holder names,
-	// emails and URLs, and optionally "All rights reserved". termsWord in the
-	// part before that phrase means the line states terms, not a copyright.
-	copyrightLine = regexp.MustCompile(`(?i)^[\p{P}\p{S}\s]*(copyright\b|\(c\)|©)(.*?)([\p{P}\s]*all\s+rights\s+reserved)?[\p{P}\p{S}\s]*$`)
 	// Where a copyright statement starts, at a word boundary: "copyright"
 	// in any case, "(c)", "(C)" or "©". "Copyright (c)" and "Copyright ©"
-	// are one form, not two statements. Lowercase "copyright" in license text
-	// ("copyright notice", "copyright license to reproduce") gives a
-	// statement that ends at the next word the license needs, or that
-	// matches the license's own text. The form is submatch 1.
+	// are one form, not two statements. Text is split at each, so that each
+	// statement is checked on its own. The form is submatch 1.
 	statementStart = regexp.MustCompile(`(?:^|[^\p{L}\p{N}_])((?i:copyright)(?:\s*(?:\([cC]\)|©))?|\([cC]\)|©)`)
 	// License wording that names the holder, as in BSD-3-Clause's "Neither
 	// the name of the copyright holder nor ...". A lowercase "copyright"
 	// that it follows does not start a statement.
 	holderWord   = regexp.MustCompile(`^\s+(holders?|owners?)\b`)
 	reservedLine = regexp.MustCompile(`(?i)^[\p{P}\p{S}\s]*all\s+rights\s+reserved[\p{P}\p{S}\s]*$`)
-	termsWord    = regexp.MustCompile(`(?i)\b(licen[cs](e|ed|es|ing|or|ee)?|use[ds]?|using|commercial(ly)?|non-?commercial|permi(ssion|ssions|tted|ts?)|prohibit(ed|s)?|forbid(s|den)?|may|must|shall|not|no|only|except|grant(ed|s)?|allow(ed|s)?|restrict(ed|ion|ions|s)?|terms?|conditions?|subject|rights?)\b`)
 	// Restrictive terms in a notice file, outside any license licensecheck
-	// matches there.
+	// matches there. They need review even in text that passes.
 	restrictiveTerm = regexp.MustCompile(`(?i)\b(non-?commercial|commercial\s+use|prohibit(ed|s)?|not\s+(be\s+)?permitted|may\s+not\s+be\s+used|field\s+of\s+use|evaluation\s+(only|purposes?|use)|personal\s+use\s+only|internal\s+use\s+only|not\s+for\s+(resale|production)|in\s+production|research\s+(use|purposes?)\s+only)\b`)
-	titleLine       = regexp.MustCompile(`(?i)^[\p{P}\p{S}\s]*(the\s+)?(mit|isc|bsd[\s-]+[234][\s-]clause|apache)\s+licen[cs]e(\s*\((mit|bsd)\))?(,?\s*version\s*2\.0)?[\p{P}\p{S}\s]*$`)
+	// A license's title: "MIT License", "The 3-Clause BSD License", "New
+	// BSD License", "BSD 3-Clause \"New\" or \"Revised\" License", "Apache
+	// License, Version 2.0".
+	titleLine = regexp.MustCompile(`(?i)^[\p{P}\p{S}\s]*(the\s+)?((new|simplified|modified|revised|original|free)\s+)?([234][\s-]clause\s+)?(mit|isc|bsd|apache|zlib|postgresql|openssl|x11|0bsd|upl)([\s-]+[234][\s-]clause)?(\s+"?(new|revised|simplified|modified)"?(\s+or\s+"?(new|revised|simplified|modified)"?)?)?\s+licen[cs]e(\s*\((mit|bsd|isc)\))?(,?\s*(version|v)\s*\d+(\.\d+)*)?[\p{P}\p{S}\s]*$`)
+	// An SPDX identifier line. It passes if it names only licenses the
+	// file holds.
+	spdxLine = regexp.MustCompile(`(?i)^[\p{P}\p{S}\s]*spdx-license-identifier\s*:\s*(.+)$`)
+	spdxSep  = regexp.MustCompile(`[\s()]+`)
 )
 
 type module struct {
@@ -220,25 +220,57 @@ func fileKindOf(rel string) fileKind {
 	return kindOf(parts[len(parts)-1])
 }
 
-// classify returns the SPDX IDs in a license file and the lines licensecheck
-// did not match that are not copyright lines, titles or separators. ok is
-// false if the file is not mostly license text that licensecheck recognizes.
+// classify returns the SPDX IDs in a license file and the text it cannot
+// account for: lines licensecheck did not match that are not copyright
+// lines, titles, SPDX identifiers or separators, and text in its matches
+// that is not the license's own words and not what a wildcard slot may
+// hold. ok is false if the file is not mostly license text that
+// licensecheck recognizes.
 func classify(data []byte) (ids, unmatched []string, ok bool) {
-	data = normalizeSpace(data)
+	data = blankQualifiers(normalizeSpace(data))
 	cov := licensecheck.Scan(data)
 	if cov.Percent < coverageThreshold || len(cov.Match) == 0 {
 		return nil, nil, false
 	}
-	matches := append([]licensecheck.Match(nil), cov.Match...)
+	matches := sortMatches(cov.Match)
+	ids = matchIDs(matches)
+	passes := textRules{ids}.passes
+	// Unmatched text is checked a line at a time.
+	for _, line := range strings.Split(outside(data, matches), "\n") {
+		if t := strings.TrimSpace(line); !passes(t) {
+			unmatched = append(unmatched, t)
+		}
+	}
+	for _, t := range matchedText(data, matches, func(seg string) bool { return passes(joinSpace(seg)) }) {
+		if !slices.Contains(unmatched, t) {
+			unmatched = append(unmatched, t)
+		}
+	}
+	return ids, unmatched, true
+}
+
+// sortMatches returns matches in the order they start.
+func sortMatches(matches []licensecheck.Match) []licensecheck.Match {
+	matches = slices.Clone(matches)
 	sort.Slice(matches, func(i, j int) bool { return matches[i].Start < matches[j].Start })
-	seen := map[string]bool{}
+	return matches
+}
+
+// matchIDs returns the licenses of matches, each once.
+func matchIDs(matches []licensecheck.Match) (ids []string) {
+	for _, m := range matches {
+		if !slices.Contains(ids, m.ID) {
+			ids = append(ids, m.ID)
+		}
+	}
+	return ids
+}
+
+// outside returns the text of data outside matches, which are in order.
+func outside(data []byte, matches []licensecheck.Match) string {
 	var rest strings.Builder
 	last := 0
 	for _, m := range matches {
-		if !seen[m.ID] {
-			seen[m.ID] = true
-			ids = append(ids, m.ID)
-		}
 		if m.Start > last {
 			rest.Write(data[last:m.Start])
 			rest.WriteByte('\n')
@@ -248,55 +280,81 @@ func classify(data []byte) (ids, unmatched []string, ok bool) {
 		}
 	}
 	rest.Write(data[last:])
-	// Text passes if it is blank, a copyright line, a title or the
-	// license's own words, or if it splits at a word into two such parts
-	// ("Copyright 2024 Acme. Apache License").
-	ok1 := func(t string) bool {
-		return t == "" || blankLine.MatchString(t) || isCopyrightLine(t) || titleLine.MatchString(t) || inLicenseText(t, ids)
+	return rest.String()
+}
+
+// joinSpace returns s with each run of white space made one space.
+func joinSpace(s string) string { return strings.Join(strings.Fields(s), " ") }
+
+// textRules says what text beyond a license passes, in a file that holds
+// the licenses ids.
+type textRules struct{ ids []string }
+
+// known reports whether t is blank, a copyright line, a title, or an SPDX
+// identifier for a license the file holds.
+func (r textRules) known(t string) bool {
+	return t == "" || blankLine.MatchString(t) || isCopyrightLine(t) || titleLine.MatchString(t) || isSPDXLine(t, r.ids)
+}
+
+// part reports whether t is known text or the license's own words, at least
+// three of them: one or two, such as "use", can end a restriction.
+func (r textRules) part(t string) bool {
+	return r.known(t) || strings.Count(words(t), " ") >= 2 && inLicenseText(t, r.ids)
+}
+
+// passes reports whether t is known text or the license's own words, or
+// splits at a word into two such parts ("Copyright 2024 Acme. Apache
+// License").
+func (r textRules) passes(t string) bool {
+	if r.known(t) || inLicenseText(t, r.ids) {
+		return true
 	}
-	passes := func(t string) bool {
-		if ok1(t) {
+	for i := 0; i < len(t); i++ {
+		if t[i] == ' ' && r.part(t[:i]) && r.part(t[i+1:]) {
 			return true
 		}
-		for i := 0; i < len(t); i++ {
-			if t[i] == ' ' && ok1(t[:i]) && ok1(t[i+1:]) {
-				return true
-			}
-		}
-		return false
 	}
-	// Unmatched text is checked a line at a time.
-	for _, line := range strings.Split(rest.String(), "\n") {
-		if t := strings.TrimSpace(line); !passes(t) {
-			unmatched = append(unmatched, t)
-		}
-	}
-	// A license's copyright slot matches any text, so text in one would pass
-	// as matched. In each match, the words at its start that the license
-	// does not need (absorbed) are checked like unmatched text, a paragraph
-	// or copyright statement at a time. A copyright statement that starts
-	// later in a match is checked too, up to the first word the license
-	// needs. Text outside the matches was checked above.
-	// Matched text that a slot absorbed is checked a segment at a time,
-	// across line breaks, so a statement wrapped onto a second line is
-	// checked whole.
-	addSegment := func(seg string) {
-		if t := strings.Join(strings.Fields(seg), " "); !passes(t) && !slices.Contains(unmatched, t) {
+	return false
+}
+
+// matchedText returns the text that licensecheck counts as matched but that
+// is not the license's own words and does not pass. Each match is aligned
+// with its license's pattern (spans). Text before or after the pattern, and
+// text the pattern does not have, must pass a paragraph or copyright
+// statement at a time, across line breaks, so a statement wrapped onto a
+// second line is checked whole. Text in a wildcard slot must be what that
+// slot is for (slotRules).
+func matchedText(data []byte, matches []licensecheck.Match, passes func(string) bool) (unmatched []string) {
+	add := func(t string) {
+		if t = joinSpace(t); !slices.Contains(unmatched, t) {
 			unmatched = append(unmatched, t)
 		}
 	}
 	for _, m := range matches {
-		from, end := absorbed(data, m)
-		for _, seg := range segments(data[from:end]) {
-			addSegment(seg)
+		sps, _, err := spans(data, m)
+		if err != nil {
+			panic(err)
 		}
-		for _, loc := range forms(data[end:m.End]) {
-			for _, seg := range segments([]byte(statement(data, end+loc[2], m))) {
-				addSegment(seg)
+		for _, sp := range sps {
+			if sp.role == roleSlot {
+				if rule := slotRule(sp.slot); rule != nil {
+					if !rule(sp.text) {
+						add(sp.text)
+					}
+					continue
+				}
+				if listMarker.MatchString(sp.text) {
+					continue
+				}
+			}
+			for _, seg := range segments([]byte(sp.text)) {
+				if !passes(seg) {
+					add(seg)
+				}
 			}
 		}
 	}
-	return ids, unmatched, true
+	return unmatched
 }
 
 var (
@@ -335,81 +393,8 @@ func inLicenseText(line string, ids []string) bool {
 	return false
 }
 
-// maxSlotWords bounds how many words absorbed and statement look at, and so
-// how many times they scan the file.
-const maxSlotWords = 400
-
 // paragraphBreak separates paragraphs.
 var paragraphBreak = regexp.MustCompile(`\n[ \t\r]*\n`)
-
-// wordsIn returns the [start, end) offsets of the words in data[from:to], at
-// most maxSlotWords of them.
-func wordsIn(data []byte, from, to int) [][2]int {
-	var words [][2]int
-	for i := from; i < to && len(words) < maxSlotWords; {
-		for i < to && unicode.IsSpace(rune(data[i])) {
-			i++
-		}
-		j := i
-		for j < to && !unicode.IsSpace(rune(data[j])) {
-			j++
-		}
-		if j > i {
-			words = append(words, [2]int{i, j})
-		}
-		i = j
-	}
-	return words
-}
-
-// probeScan is the scan keeps uses; a test replaces it to see what each probe
-// scans.
-var probeScan = licensecheck.Scan
-
-// keeps reports whether license m still matches all of its text once
-// data[a:b] is replaced by a space: a match of m's license runs from at most
-// the first word after the cut, or m's start if that is earlier, to m's end.
-// The cut lies inside m, so only m's own text is scanned again, not the whole
-// file; scanning the whole file for every probe made the gate's time grow
-// with the square of the file's size.
-func keeps(data []byte, m licensecheck.Match, a, b int) bool {
-	s := m.Start
-	window := data[s:m.End]
-	without := append(append(append([]byte(nil), window[:a-s]...), ' '), window[b-s:]...)
-	shift := b - a - 1
-	first := b
-	for first < m.End && unicode.IsSpace(rune(data[first])) {
-		first++
-	}
-	from := 0
-	if a <= s {
-		from = first - shift - s
-	}
-	for _, x := range probeScan(without).Match {
-		if x.ID == m.ID && x.Start <= from && x.End >= m.End-s-shift {
-			return true
-		}
-	}
-	return false
-}
-
-// absorbed returns where the text at the start of match m that the license
-// does not need begins and ends. It begins at m's start, and ends at the
-// start of the first word, after the first, that m's license needs: without
-// it, the license no longer matches all of its text. The first word is kept,
-// since a license may need it to start. What lies between is what a
-// copyright slot absorbed. A slot after a needed title ("ISC License") is
-// not in that span; the statements in it are checked by statement.
-func absorbed(data []byte, m licensecheck.Match) (from, to int) {
-	from = m.Start
-	words := wordsIn(data, from, m.End)
-	for _, w := range words[min(1, len(words)):] {
-		if !keeps(data, m, w[0], w[1]) {
-			return from, w[0]
-		}
-	}
-	return from, from
-}
 
 // forms returns where each copyright statement form in b starts and ends,
 // as submatch 1 of statementStart, without a lowercase "copyright" that
@@ -440,38 +425,6 @@ func segments(text []byte) []string {
 	return out
 }
 
-// statement returns the copyright statement that starts at data[start],
-// inside match m: the first word, and each next word up to the first one
-// license m needs or the next statement. It runs across paragraphs, since a
-// slot can absorb a paragraph of terms after the statement. License text
-// cannot go, so "COPYRIGHT HOLDERS AND CONTRIBUTORS" in a BSD disclaimer
-// gives a short statement.
-func statement(data []byte, start int, m licensecheck.Match) string {
-	words := wordsIn(data, start, m.End)
-	if len(words) == 0 {
-		return ""
-	}
-	// Where the next statements start: "Copyright (c)" is one form, so its
-	// "(c)" does not start another.
-	next := map[int]bool{}
-	for _, loc := range forms(data[start:m.End]) {
-		if start+loc[2] > start {
-			next[start+loc[2]] = true
-		}
-	}
-	last := 0
-	for k := 1; k < len(words); k++ {
-		if next[words[k][0]] {
-			break
-		}
-		if !keeps(data, m, words[0][1], words[k][1]) {
-			break
-		}
-		last = k
-	}
-	return string(data[start:words[last][1]])
-}
-
 // normalizeSpace returns data with Unicode spaces, such as a no-break
 // space, made plain spaces, and zero-width characters removed, so that
 // neither hides a copyright statement.
@@ -494,39 +447,141 @@ func isZeroWidth(r rune) bool {
 	return r == '\u200b' || r == '\u200c' || r == '\u200d' || r == '\u2060' || r == '\ufeff'
 }
 
-// isCopyrightLine reports whether a line is only a copyright statement or
-// "All rights reserved", with no terms in it.
-func isCopyrightLine(line string) bool {
-	if reservedLine.MatchString(line) {
-		return true
+// isSPDXLine reports whether line is an SPDX-License-Identifier line that
+// names only licenses in ids.
+func isSPDXLine(line string, ids []string) bool {
+	m := spdxLine.FindStringSubmatch(line)
+	if m == nil {
+		return false
 	}
-	m := copyrightLine.FindStringSubmatch(line)
-	return m != nil && !termsWord.MatchString(m[2])
+	found := false
+	for _, id := range spdxSep.Split(m[1], -1) {
+		switch strings.ToUpper(id) {
+		case "", "AND", "OR", "WITH":
+			continue
+		}
+		if !slices.ContainsFunc(ids, func(x string) bool { return strings.EqualFold(x, id) }) {
+			return false
+		}
+		found = true
+	}
+	return found
 }
 
-// restrictive returns the first line of a notice file, outside any license
-// licensecheck matches in it, that has a restrictive term, or "".
-func restrictive(data []byte) string {
-	matches := append([]licensecheck.Match(nil), licensecheck.Scan(data).Match...)
-	sort.Slice(matches, func(i, j int) bool { return matches[i].Start < matches[j].Start })
-	var rest strings.Builder
-	last := 0
-	for _, m := range matches {
-		if m.Start > last {
-			rest.Write(data[last:m.Start])
-			rest.WriteByte('\n')
-		}
-		if m.End > last {
-			last = m.End
+// Attribution text a notice file may hold, a sentence at a time.
+var (
+	// "This product includes software developed at SoundCloud Ltd.
+	// (http://soundcloud.com/)." Submatch 1 is the name.
+	developedBy = regexp.MustCompile(`(?i)^this (?:product|software) (?:includes|contains) software (?:developed|written) (?:at|by) (.+?)(?: [(<]?https?://[^\s()<>]+[)>]?)?\.?$`)
+	// "Licensed under the MIT License." Submatch 1 must be a title.
+	licensedUnder = regexp.MustCompile(`(?i)^licensed under (.+)$`)
+	seeLicense    = regexp.MustCompile(`(?i)^(?:see (?:the )?license(?: file)?|use of this source code is governed by an? (?:bsd|mit|apache)-style license that can be found in the license file)\.?$`)
+	// Where a sentence ends.
+	sentenceEnd = regexp.MustCompile(`[.!?;:][)"']?\s+`)
+)
+
+// noticeText returns what in a notice file needs review, or "". The file
+// may hold licenses that are on the allow-list or allowed by ex, the text
+// that passes beyond a license in a license file, the name of the project
+// above its copyright line, and attributions. Anything else needs review,
+// whatever words it uses, and so does a restrictive term, since a
+// restriction can be shaped like a name.
+func noticeText(data []byte, ex *exception) string {
+	data = blankQualifiers(normalizeSpace(data))
+	matches := sortMatches(licensecheck.Scan(data).Match)
+	ids := matchIDs(matches)
+	for _, id := range ids {
+		if !allowed[id] && !ex.allows(id) {
+			return id + " is not on the license allow-list"
 		}
 	}
-	rest.Write(data[last:])
-	for _, line := range strings.Split(rest.String(), "\n") {
+	const review = "text beyond licenses, copyright lines and attributions needs review: %q"
+	rest := outside(data, matches)
+	for _, line := range strings.Split(rest, "\n") {
 		if restrictiveTerm.MatchString(line) {
-			return strings.TrimSpace(line)
+			return fmt.Sprintf(review, strings.TrimSpace(line))
 		}
+	}
+	title := projectName(string(data))
+	passes := func(para string) bool { return attributions(para, title, textRules{ids}) }
+	for _, para := range paragraphBreak.Split(rest, -1) {
+		if !passes(para) {
+			return fmt.Sprintf(review, joinSpace(para))
+		}
+	}
+	if un := matchedText(data, matches, passes); len(un) > 0 {
+		return fmt.Sprintf(review, un[0])
 	}
 	return ""
+}
+
+// projectName returns the first line of a notice file if it is a name and a
+// copyright line is the next text, as in Apache's NOTICE files, or "".
+func projectName(text string) string {
+	name, rest, _ := strings.Cut(strings.TrimSpace(text), "\n")
+	next, _, _ := strings.Cut(strings.TrimSpace(rest), "\n")
+	if name = strings.TrimSpace(name); !isName(name) || next == "" || !isCopyrightLine(strings.TrimSpace(next)) {
+		return ""
+	}
+	return name
+}
+
+// attributions reports whether para is made only of the project's name,
+// text that passes in a license file, and attribution sentences. Each may
+// take up several lines, or part of one.
+func attributions(para, title string, r textRules) bool {
+	type piece struct {
+		text string
+		line bool // starts a line
+	}
+	var pieces []piece
+	for _, line := range strings.Split(para, "\n") {
+		line, start := joinSpace(line), true
+		for line != "" {
+			end := len(line)
+			if loc := sentenceEnd.FindStringIndex(line); loc != nil {
+				end = loc[1]
+			}
+			pieces = append(pieces, piece{strings.TrimSpace(line[:end]), start})
+			line, start = line[end:], false
+		}
+	}
+	// ok[i] is whether the pieces before i pass.
+	ok := make([]bool, len(pieces)+1)
+	ok[0] = true
+	const longest = 12 // pieces in one sentence
+	for i := range pieces {
+		if !ok[i] {
+			continue
+		}
+		text, wrapped := "", false
+		for j := i; j < len(pieces) && j < i+longest; j++ {
+			if j > i {
+				// A copyright line goes on to the next line only after a
+				// comma or "and".
+				if pieces[j].line && !strings.HasSuffix(text, ",") && !strings.HasSuffix(text, " and") {
+					wrapped = true
+				}
+				text += " "
+			}
+			text += pieces[j].text
+			if attribution(text) || !wrapped && r.known(text) || strings.Count(words(text), " ") >= 2 && inLicenseText(text, r.ids) || i == 0 && title != "" && text == title {
+				ok[j+1] = true
+			}
+		}
+	}
+	return ok[len(pieces)]
+}
+
+// attribution reports whether t is an attribution sentence.
+func attribution(t string) bool {
+	if m := developedBy.FindStringSubmatch(t); m != nil {
+		return isName(m[1])
+	}
+	if m := licensedUnder.FindStringSubmatch(t); m != nil {
+		return titleLine.MatchString(m[1])
+	}
+	return seeLicense.MatchString(t)
 }
 
 // finish sorts an entry's files, classifies its license files and fills in
@@ -542,8 +597,10 @@ func finish(e *entry, ex *exception) (problems []string) {
 			continue
 		}
 		if kind == noticeFile {
-			if line := restrictive(data); line != "" && !ex.reviewed(f, data) {
-				problems = append(problems, fmt.Sprintf("%s: %s: restrictive terms need review: %q", e.key(), f, line))
+			if !ex.reviewed(f, data) && reviewedNotices[digest(data)] == "" {
+				if problem := noticeText(data, ex); problem != "" {
+					problems = append(problems, fmt.Sprintf("%s: %s: %s", e.key(), f, problem))
+				}
 			}
 			continue
 		}
@@ -590,8 +647,13 @@ func (ex *exception) reviewed(file string, data []byte) bool {
 	if ex == nil {
 		return false
 	}
+	return ex.ReviewedText[file] == digest(data)
+}
+
+// digest returns the SHA-256 of data in hex.
+func digest(data []byte) string {
 	sum := sha256.Sum256(data)
-	return ex.ReviewedText[file] == hex.EncodeToString(sum[:])
+	return hex.EncodeToString(sum[:])
 }
 
 // findException returns the exception for a module version, or nil.

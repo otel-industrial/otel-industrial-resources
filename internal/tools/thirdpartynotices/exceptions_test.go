@@ -722,3 +722,30 @@ func TestLicensesPackageDirectory(t *testing.T) {
 	assert.Equal(t, licenseFile, fileKindOf("LICENSES/x.go"))
 	assert.NotEqual(t, licenseFile, fileKindOf("licenses/x.go"))
 }
+
+// Checking concatenated licenses takes time linear in the file's size:
+// each match is aligned with its own pattern, a bounded number of pattern
+// states at each word. Checking the file once rescanned it for every probe,
+// so the time grew with the square of its size.
+func TestClassifyWorkIsLinear(t *testing.T) {
+	mit, err := os.ReadFile(filepath.Join("testdata", "mit.txt"))
+	require.NoError(t, err)
+	bsd, err := os.ReadFile(filepath.Join("testdata", "bsd-3-clause.txt"))
+	require.NoError(t, err)
+	work := func(copies int) int64 {
+		var data []byte
+		for range copies {
+			data = append(append(append(data, mit...), '\n'), bsd...)
+			data = append(data, '\n')
+		}
+		before := alignWork.Load()
+		ids, unmatched, ok := classify(data)
+		require.True(t, ok)
+		assert.ElementsMatch(t, []string{"BSD-3-Clause", "MIT"}, ids)
+		assert.Empty(t, unmatched)
+		return alignWork.Load() - before
+	}
+	small, large := work(4), work(16)
+	require.NotZero(t, small)
+	assert.LessOrEqual(t, large, 5*small, "4 copies: %d states, 16 copies: %d states", small, large)
+}
