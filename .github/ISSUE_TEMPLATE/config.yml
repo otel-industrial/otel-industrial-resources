@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: OpenTelemetry Industrial community
+    url: https://github.com/otel-industrial/otel-industrial-community
+    about: Meetings, notes, and how to reach us on CNCF Slack in #otel-industrial. Please ask questions there.
+  - name: CNCF Slack
+    url: https://slack.cncf.io/
+    about: Join the CNCF Slack and find us in the #otel-industrial channel.
