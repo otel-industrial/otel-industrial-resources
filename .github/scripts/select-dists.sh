@@ -1,9 +1,9 @@
 #!/bin/sh
 # Prints a JSON array of the manifests (without .yaml) to build for the changes
-# between BASE and HEAD: every manifest when the build or license-check
-# tooling or versions.yaml changed, a manifest whose yaml changed, and every
-# manifest that uses a changed in-repo module, directly or through another
-# in-repo module.
+# between BASE and HEAD: every manifest when the build, license-check or
+# packaging tooling, release.yml or versions.yaml changed, a manifest whose
+# yaml changed, and every manifest that uses a changed in-repo module,
+# directly or through another in-repo module.
 #
 #   select-dists.sh <base-ref>     # changed files from <base-ref>...HEAD
 #   select-dists.sh --all          # every manifest
@@ -25,7 +25,7 @@ if [ "$1" = "--all" ]; then
 fi
 
 changed=$(git diff --name-only --diff-filter=d "$1...HEAD")
-if printf '%s\n' "$changed" | grep -qE '^otel-industrial-collector/manifests/Makefile$|^\.github/workflows/build\.yml$|^\.github/scripts/(retry|select-dists|license-check|notices-common)\.sh$|^versions\.yaml$|^internal/tools/(go\.(mod|sum)$|thirdpartynotices/)'; then
+if printf '%s\n' "$changed" | grep -qE '^otel-industrial-collector/manifests/Makefile$|^\.github/workflows/build\.yml$|^\.github/scripts/(retry|select-dists|license-check|notices-common|package-dists|check-dist-tarball|sbom)\.sh$|^\.github/workflows/release\.yml$|^versions\.yaml$|^internal/tools/(go\.(mod|sum)$|thirdpartynotices/)'; then
   printf '%s\n' "$all" | emit
   exit 0
 fi

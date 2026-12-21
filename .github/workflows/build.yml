@@ -10,6 +10,10 @@ on:
       - '.github/scripts/select-dists.sh'
       - '.github/scripts/license-check.sh'
       - '.github/scripts/notices-common.sh'
+      - '.github/scripts/package-dists.sh'
+      - '.github/scripts/check-dist-tarball.sh'
+      - '.github/scripts/sbom.sh'
+      - '.github/workflows/release.yml'
       - 'internal/tools/go.mod'
       - 'internal/tools/go.sum'
       - 'internal/tools/thirdpartynotices/**'
@@ -22,6 +26,10 @@ on:
       - '.github/scripts/select-dists.sh'
       - '.github/scripts/license-check.sh'
       - '.github/scripts/notices-common.sh'
+      - '.github/scripts/package-dists.sh'
+      - '.github/scripts/check-dist-tarball.sh'
+      - '.github/scripts/sbom.sh'
+      - '.github/workflows/release.yml'
       - 'internal/tools/go.mod'
       - 'internal/tools/go.sum'
       - 'internal/tools/thirdpartynotices/**'
@@ -34,10 +42,11 @@ jobs:
   # Select which manifests to build. On a PR, build the manifests whose yaml
   # changed and every manifest that uses a changed in-repo module; a shared
   # input (Makefile, this workflow, the build and license-check scripts, the
-  # license tool) rebuilds all. On push to main, build all. Builds use
-  # `make LOCAL=1`, so they compile the in-repo modules from the checkout.
-  # A PR that changes versions.yaml is a release PR, so it also runs the
-  # package job.
+  # license tool, the packaging scripts, release.yml) rebuilds all. On push to
+  # main, build all. Builds use `make LOCAL=1`, so they compile the in-repo
+  # modules from the checkout. A PR that changes versions.yaml is a release
+  # PR, so it also runs the package job, as does a PR that changes the
+  # packaging scripts or release.yml.
   detect:
     runs-on: ubuntu-latest
     outputs:
@@ -59,7 +68,9 @@ jobs:
           fi
           git fetch --no-tags origin "$BASE_REF"
           echo "dists=$(sh .github/scripts/select-dists.sh FETCH_HEAD)" >> "$GITHUB_OUTPUT"
-          if [ -n "$(git diff --name-only FETCH_HEAD...HEAD -- versions.yaml)" ]; then
+          if [ -n "$(git diff --name-only FETCH_HEAD...HEAD -- versions.yaml \
+              .github/scripts/package-dists.sh .github/scripts/check-dist-tarball.sh \
+              .github/scripts/sbom.sh .github/workflows/release.yml)" ]; then
             echo "release=true" >> "$GITHUB_OUTPUT"
           fi
 

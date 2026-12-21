@@ -258,10 +258,14 @@ The gate has these limits:
 - The restrictive-term scan of notice files is a word list, so a
   restriction phrased in other words passes.
 
+The wildcard-slot and word-list limits are tracked in
+[#103](https://github.com/otel-industrial/otel-industrial-resources/issues/103).
+
 The gate runs in the `build` workflow for every distribution a PR builds,
 for linux/amd64 and linux/arm64. Packaging runs it too, in the `build`
-workflow's `package` job on a release PR and in the `release` workflow on
-the tag, and then checks each tarball with
+workflow's `package` job on a release PR or a PR that changes the
+packaging scripts or `release.yml`, and in the `release` workflow on the
+tag, and then checks each tarball with
 `.github/scripts/check-dist-tarball.sh`. The check requires the tarball to
 hold exactly the binary, `LICENSE` and `THIRD_PARTY_NOTICES/`, and
 `THIRD_PARTY_NOTICES/` to be exactly what the tool writes for the source,
