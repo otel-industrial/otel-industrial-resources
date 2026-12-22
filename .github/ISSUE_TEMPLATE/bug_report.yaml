@@ -83,7 +83,7 @@ body:
     id: config
     attributes:
       label: OpenTelemetry Collector configuration
-      description: If this concerns the collector, please provide the configuration you are using (e.g. the YAML config file). Remove passwords and other secrets first.
+      description: If this concerns the collector, please provide the configuration you are using (e.g. the YAML config file). Redact sensitive data first, such as passwords, tokens, internal IP addresses, hostnames, and site or tag names.
       placeholder: | # Empty Collector config
         receivers:
         exporters:
@@ -105,7 +105,7 @@ body:
     attributes:
       label: Log output
       description: |
-        Please copy and paste any relevant log output.
+        Please copy and paste any relevant log output. Redact sensitive data here too.
       render: shell
   - type: textarea
     id: additional-context
