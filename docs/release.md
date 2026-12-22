@@ -321,8 +321,8 @@ The gate has these limits:
 The gate runs in the `build` workflow for every distribution a PR builds,
 for linux/amd64 and linux/arm64. Packaging runs it too, in the `build`
 workflow's `package` job on a release PR or a PR that changes the
-packaging scripts or `release.yml`, and in the `release` workflow on the
-tag, and then checks each tarball with
+packaging scripts, the license tool or `release.yml`, and in the `release`
+workflow on the tag, and then checks each tarball with
 `.github/scripts/check-dist-tarball.sh`. The check requires the tarball to
 hold exactly the binary, `LICENSE` and `THIRD_PARTY_NOTICES/`, and
 `THIRD_PARTY_NOTICES/` to be exactly what the tool writes for the source,
