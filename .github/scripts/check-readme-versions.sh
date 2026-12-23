@@ -9,7 +9,7 @@ cd "$(git rev-parse --show-toplevel)" || exit 1
 
 repo=github.com/otel-industrial/otel-industrial-resources
 version=v$(sed -n 's/^    version: v//p' versions.yaml)
-semver='v[0-9]+\.[0-9]+\.[0-9]+'
+semver='v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z-]+(\.[0-9A-Za-z-]+)*)?'
 fail=0
 
 for f in "$@"; do
@@ -24,7 +24,7 @@ for f in "$@"; do
     echo "$f:$line: points to $found, but versions.yaml is at $version"
     fail=1
   done <<EOF
-$(grep -noE "$repo/releases/tag/$semver|gomod: $repo/[^ ]+ $semver|otel-industrial-collector/[a-z]+/$semver" "$f")
+$(grep -noE "$repo/releases/tag/$semver|gomod: $repo/[^ ]+ $semver|otel-industrial-collector/([a-z0-9]+/)+$semver" "$f")
 EOF
 done
 
