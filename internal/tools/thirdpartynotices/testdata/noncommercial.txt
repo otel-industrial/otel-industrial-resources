@@ -1,0 +1,4 @@
+
+Additional condition: the Software may not be used, in whole or in part, for
+any commercial purpose, including selling it or offering it as a hosted service,
+without prior written permission from the copyright holder.
