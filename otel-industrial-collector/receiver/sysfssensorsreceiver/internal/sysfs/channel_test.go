@@ -77,3 +77,36 @@ func TestPickErrors(t *testing.T) {
 	_, err = single.Pick([]float64{1})
 	require.Error(t, err)
 }
+
+// Convert applies the channel's offset and scale to a raw value from a
+// buffer scan, as Read does to a raw value from sysfs.
+func TestConvert(t *testing.T) {
+	c := Channel{Scale: 0.5, Offset: -10}
+	require.Equal(t, 45.0, c.Convert(100))
+	require.Equal(t, -5.0, c.Convert(0))
+}
+
+// ScanKey matches the keys iiobuf.Layout.Decode gives: the element name for
+// an ordinary channel, element#i for a quaternion component in x y z w order.
+func TestScanKey(t *testing.T) {
+	require.Equal(t, "accel_x", Channel{Key: "accel_x", Axis: "x"}.ScanKey())
+	require.Equal(t, "voltage1-voltage2", Channel{Key: "voltage1-voltage2"}.ScanKey())
+
+	root := t.TempDir()
+	dir := filepath.Join(root, "bus", "iio", "devices", "iio"+":device0")
+	require.NoError(t, os.MkdirAll(dir, 0o755))
+	require.NoError(t, os.WriteFile(filepath.Join(dir, "in_rot_quaternion_raw"), []byte("1 2 3 4\n"), 0o600))
+	require.NoError(t, os.WriteFile(filepath.Join(dir, "in_rot_quaternionaxis_raw"), []byte("1 2 3\n"), 0o600))
+	chs, err := Discover(root, false, true)
+	require.NoError(t, err)
+	got := map[string]string{}
+	for _, c := range chs {
+		got[c.Key] = c.ScanKey()
+	}
+	require.Equal(t, map[string]string{
+		"rot_quaternion_x": "rot_quaternion#0", "rot_quaternion_y": "rot_quaternion#1",
+		"rot_quaternion_z": "rot_quaternion#2", "rot_quaternion_w": "rot_quaternion#3",
+		"rot_quaternionaxis_x": "rot_quaternionaxis#0", "rot_quaternionaxis_y": "rot_quaternionaxis#1",
+		"rot_quaternionaxis_z": "rot_quaternionaxis#2",
+	}, got)
+}

@@ -183,3 +183,22 @@ func (c Channel) Pick(vals []float64) (float64, error) {
 	}
 	return c.apply(vals[c.Position]), nil
 }
+
+// Convert returns a raw value of the channel, such as one decoded from a
+// buffer scan, converted as Read converts the value it reads:
+// (raw + Offset) * Scale. It only applies to channels read from _raw, since
+// a processed (_input) value has no raw form.
+func (c Channel) Convert(raw float64) float64 { return c.apply(raw) }
+
+// ScanKey is the channel's key in a decoded buffer scan
+// (iiobuf.Layout.Decode). For an ordinary channel it is Key, which is the
+// scan element's name (the scan_elements/in_<name>_en file). A component of a
+// multi-value file (a quaternion) is one value of a repeated element, so its
+// key is the element, Key without the axis, then "#" and Position, which
+// follows iioQuaternion's x y z w order.
+func (c Channel) ScanKey() string {
+	if c.Values > 1 {
+		return strings.TrimSuffix(c.Key, "_"+c.Axis) + "#" + strconv.Itoa(c.Position)
+	}
+	return c.Key
+}
