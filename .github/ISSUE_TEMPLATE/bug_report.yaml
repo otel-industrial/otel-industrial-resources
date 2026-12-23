@@ -1,0 +1,114 @@
+name: Bug report
+description: Create a report to help us improve
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to fill out this bug report! Please fill out the entire form below, with as much context as you can, to help us triage and track down your bug.
+
+        Before filing a bug, please search the [existing bugs](https://github.com/otel-industrial/otel-industrial-resources/issues?q=is%3Aissue+is%3Aopen+sort%3Aupdated-desc+label%3Abug) to see if an issue already covers it.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area(s)
+      description: Which part(s) of the repository does this concern?
+      multiple: true
+      options:
+        - Collector receivers
+        - Collector processors
+        - Collector exporters
+        - Collector extensions
+        - Collector connectors
+        - industrialscraper
+        - Collector distributions (OCB manifests)
+        - Python instrumentation
+        - Semantic conventions
+        - Documentation
+        - Projects catalog
+        - Release and CI tooling
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: component
+    attributes:
+      label: Component
+      description: The specific component, if you know it.
+      placeholder: e.g. modbusreceiver, iiot-sparkplug, opentelemetry-instrumentation-asyncua
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: Please provide as much detail as you reasonably can.
+      value: |
+        ## Description
+
+        ## Steps to Reproduce
+
+        ## Expected Result
+
+        ## Actual Result
+
+    validations:
+      required: true
+  - type: input
+    id: distribution
+    attributes:
+      label: Distribution or package
+      description: Which OpenTelemetry Industrial Collector distribution, custom collector build, or package did you use?
+      placeholder: e.g. industrial-gateway-full, a custom OCB build with modbusreceiver, opentelemetry-instrumentation-asyncua
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Which version of it did you use? (e.g., `v0.1.0`, `1eb551b`, etc)
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment information
+      description: Please provide any additional information about your installation and the devices involved.
+      value: |
+        ## Environment
+        OS: (e.g., "Ubuntu 24.04")
+        Architecture: (e.g., "amd64", "arm64")
+        Compiler(if manually compiled): (e.g., "go 1.26.2")
+        Device or simulator: (e.g., PLC make and model, or the receiver's built-in simulator)
+
+  - type: textarea
+    id: config
+    attributes:
+      label: OpenTelemetry Collector configuration
+      description: If this concerns the collector, please provide the configuration you are using (e.g. the YAML config file). Redact sensitive data first, such as passwords, tokens, internal IP addresses, hostnames, and site or tag names.
+      placeholder: | # Empty Collector config
+        receivers:
+        exporters:
+        processors:
+        extensions:
+        service:
+          pipelines:
+            metrics:
+              receivers: []
+              exporters: []
+              processors: []
+            logs:
+              receivers: []
+              exporters: []
+              processors: []
+      render: yaml
+  - type: textarea
+    id: logs
+    attributes:
+      label: Log output
+      description: |
+        Please copy and paste any relevant log output. Redact sensitive data here too.
+      render: shell
+  - type: textarea
+    id: additional-context
+    attributes:
+      label: Additional context
+      description: Any additional information you think may be relevant to this issue.

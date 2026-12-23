@@ -1,0 +1,56 @@
+name: Feature request
+description: Suggest an idea for this project
+labels: ["enhancement"]
+body:
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area(s)
+      description: Which part(s) of the repository does this concern?
+      multiple: true
+      options:
+        - Collector receivers
+        - Collector processors
+        - Collector exporters
+        - Collector extensions
+        - Collector connectors
+        - industrialscraper
+        - Collector distributions (OCB manifests)
+        - Python instrumentation
+        - Semantic conventions
+        - Documentation
+        - Projects catalog
+        - Release and CI tooling
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: component
+    attributes:
+      label: Component
+      description: The specific component, if you know it.
+      placeholder: e.g. modbusreceiver, iiot-sparkplug, opentelemetry-instrumentation-asyncua
+  - type: textarea
+    id: problem
+    attributes:
+      label: Is your feature request related to a problem? Please describe.
+      description: A clear and concise description of what the problem is. Ex. I'm always frustrated when [...]
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: Describe the solution you'd like
+      description: A clear and concise description of what you want to happen.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Describe alternatives you've considered
+      description: A clear and concise description of any alternative solutions or features you've considered.
+  - type: textarea
+    id: additional-context
+    attributes:
+      label: Additional context
+      description: Add any other context or screenshots about the feature request here.

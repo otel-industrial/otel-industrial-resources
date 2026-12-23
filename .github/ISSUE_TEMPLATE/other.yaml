@@ -1,0 +1,38 @@
+name: Other issue
+description: Create a new issue to help us improve OpenTelemetry Industrial
+body:
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area(s)
+      description: Which part(s) of the repository does this concern?
+      multiple: true
+      options:
+        - Collector receivers
+        - Collector processors
+        - Collector exporters
+        - Collector extensions
+        - Collector connectors
+        - industrialscraper
+        - Collector distributions (OCB manifests)
+        - Python instrumentation
+        - Semantic conventions
+        - Documentation
+        - Projects catalog
+        - Release and CI tooling
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: component
+    attributes:
+      label: Component
+      description: The specific component, if you know it.
+      placeholder: e.g. modbusreceiver, iiot-sparkplug, opentelemetry-instrumentation-asyncua
+  - type: textarea
+    id: issue
+    attributes:
+      label: Describe the issue you're reporting
+      description: A clear and concise description of what the issue is.
+    validations:
+      required: true
