@@ -1,0 +1,67 @@
+groups:
+  - id: registry.industrial.sensor
+    type: attribute_group
+    display_name: Industrial sensor attributes
+    brief: >
+      Attributes of a sensor channel read from the Linux kernel (IIO or
+      hwmon), and of the statistic a data point summarizes.
+    attributes:
+      - id: industrial.sensor.subsystem
+        type:
+          members:
+            - id: iio
+              value: iio
+              brief: Linux Industrial I/O (IIO) subsystem.
+              stability: development
+            - id: hwmon
+              value: hwmon
+              brief: Linux hardware monitoring (hwmon) subsystem.
+              stability: development
+        stability: development
+        brief: The Linux kernel subsystem the sensor channel was read from.
+      - id: industrial.sensor.statistic
+        type:
+          members:
+            - id: min
+              value: min
+              brief: Lowest sample in the collection interval.
+              stability: development
+            - id: max
+              value: max
+              brief: Highest sample in the collection interval.
+              stability: development
+            - id: mean
+              value: mean
+              brief: Arithmetic mean of the samples in the collection interval.
+              stability: development
+            - id: rms
+              value: rms
+              brief: Root mean square of the samples in the collection interval.
+              stability: development
+            - id: peak_to_peak
+              value: peak_to_peak
+              brief: Highest sample minus lowest sample in the collection interval.
+              stability: development
+        stability: development
+        brief: The statistic the data point summarizes over the collection interval.
+        note: >
+          One metric carries one data point per statistic, distinguished by
+          this attribute, the same way `hw.limit_type` qualifies
+          `hw.<type>.limit`.
+      - id: industrial.sensor.axis
+        type: string
+        stability: development
+        brief: The axis or quaternion component of a multi-axis sensor channel.
+        note: >
+          The IIO axis modifiers `x`, `y` and `z`, and the quaternion
+          components `x`, `y`, `z` and `w`.
+        examples: ['x', 'y', 'z', 'w']
+      - id: industrial.sensor.modifier
+        type: string
+        stability: development
+        brief: The IIO channel modifier other than an axis.
+        note: >
+          The modifier string from the kernel's `iio_modifier_names`,
+          verbatim, for example the light band, the gas or the particle
+          size.
+        examples: ['ir', 'clear', 'co2', 'uv', 'apparent']
