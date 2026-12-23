@@ -22,6 +22,11 @@ ethernetip/all_settings:
     initial_interval: 15s
     max_interval: 2m
     max_elapsed_time: 10m
+  # Read the device identity (CIP Identity Object) every 6 hours and report it
+  # as resource attributes.
+  identity:
+    enabled: true
+    interval: 6h
   tags:
     - temperature
     - pumpstatus
@@ -31,4 +36,6 @@ ethernetip/all_settings:
       enabled: true
   resource_attributes:
     ethernetip.device.name:
+      enabled: false
+    industrial.device.serial_number:
       enabled: false

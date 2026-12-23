@@ -90,8 +90,13 @@ func TestMetricsBuilder(t *testing.T) {
 			}
 
 			rb := mb.NewResourceBuilder()
+			rb.SetDeviceManufacturer("device.manufacturer-val")
+			rb.SetDeviceModelIdentifier("device.model.identifier-val")
+			rb.SetDeviceModelName("device.model.name-val")
 			rb.SetEthernetipDeviceAddress("ethernetip.device.address-val")
 			rb.SetEthernetipDeviceName("ethernetip.device.name-val")
+			rb.SetIndustrialDeviceFirmwareVersion("industrial.device.firmware.version-val")
+			rb.SetIndustrialDeviceSerialNumber("industrial.device.serial_number-val")
 			res := rb.Emit()
 			metrics := mb.Emit(WithResource(res))
 			if tt.name == "reaggregate_set" {
