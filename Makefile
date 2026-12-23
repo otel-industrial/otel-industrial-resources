@@ -124,19 +124,13 @@ update-otel:
 
 # Moves an out-of-OTel receiver's manifest pin to its latest commit, or to
 # VERSION (a tag, branch, or commit).
-#   make update-sparkplug [VERSION=<ref>]
-.PHONY: update-sparkplug
-update-sparkplug:
-	sh .github/scripts/update-module.sh github.com/jmacd/opentelemetry-mqtt-sparkplug $(VERSION)
-
+#   make update-opcua [VERSION=<ref>]
 .PHONY: update-opcua
 update-opcua:
 	sh .github/scripts/update-module.sh github.com/bruegth/opentelemetry-collector-opcua-receiver/receiver/opcua $(VERSION)
 
-# Runs update-otel, then moves the OPC UA and Sparkplug receivers to their
-# latest commits.
+# Runs update-otel, then moves the OPC UA receiver to its latest commit.
 #   make update-deps OTEL_VERSION=0.164.0 OTEL_STABLE_VERSION=1.70.0 OTEL_CONTRIB_VERSION=0.164.1
 .PHONY: update-deps
 update-deps: update-otel
 	$(MAKE) update-opcua VERSION=
-	$(MAKE) update-sparkplug VERSION=
