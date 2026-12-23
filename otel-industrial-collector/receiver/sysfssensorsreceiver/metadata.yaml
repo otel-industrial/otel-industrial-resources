@@ -1,0 +1,1025 @@
+type: sysfssensors
+display_name: Linux sysfs Sensors Receiver
+description: This receiver reads Linux Industrial I/O (IIO) and hardware monitoring (hwmon) sensors through sysfs, samples them between collections, and reports each channel as a metric with statistics over the collection interval.
+github_project: otel-industrial/otel-industrial-resources
+scope_name: otelcol/sysfssensorsreceiver
+
+status:
+  class: receiver
+  stability:
+    development: [metrics]
+  distributions: []
+  disable_codecov_badge: true
+  codeowners:
+    active: [Dylan-M]
+
+resource_attributes: {}
+
+attributes:
+  hw.id:
+    description: An identifier for the hardware component, unique within the monitored host.
+    type: string
+    requirement_level: required
+  hw.limit_type:
+    description: Type of limit for hardware components.
+    type: string
+    enum:
+      - critical
+      - degraded
+      - high.critical
+      - high.degraded
+      - low.critical
+      - low.degraded
+      - max
+      - throttled
+      - turbo
+  hw.name:
+    description: An easily-recognizable name for the hardware component.
+    type: string
+  hw.sensor_location:
+    description: Location of the sensor, from the kernel's label for the channel.
+    type: string
+    requirement_level: conditionally_required
+  hw.state:
+    description: The current state of the component.
+    type: string
+    requirement_level: required
+    enum:
+      - degraded
+      - failed
+      - needs_cleaning
+      - ok
+      - predicted_failure
+  hw.type:
+    description: Type of the component.
+    type: string
+    requirement_level: conditionally_required
+  industrial.sensor.axis:
+    description: The axis or quaternion component of a multi-axis sensor channel.
+    type: string
+    requirement_level: conditionally_required
+  industrial.sensor.modifier:
+    description: The IIO channel modifier other than an axis, verbatim from the kernel.
+    type: string
+    requirement_level: conditionally_required
+  industrial.sensor.statistic:
+    description: The statistic the data point summarizes over the collection interval.
+    type: string
+    requirement_level: conditionally_required
+    enum:
+      - min
+      - max
+      - mean
+      - rms
+      - peak_to_peak
+  industrial.sensor.subsystem:
+    description: The Linux kernel subsystem the sensor channel was read from.
+    type: string
+    requirement_level: required
+    enum:
+      - iio
+      - hwmon
+
+metrics:
+  hw.energy:
+    enabled: true
+    description: "Energy consumed by the component."
+    unit: "J"
+    stability: development
+    sum:
+      value_type: double
+      monotonic: true
+      aggregation_temporality: cumulative
+    attributes:
+      - hw.id
+      - hw.name
+      - hw.sensor_location
+      - hw.type
+      - industrial.sensor.subsystem
+
+  hw.fan.speed:
+    enabled: true
+    description: "Fan speed in revolutions per minute."
+    # Semconv unit is rpm, which is not UCUM, and mdatagen only accepts UCUM.
+    # The scraper rewrites the emitted unit to rpm.
+    unit: "{rpm}"
+    stability: development
+    gauge:
+      value_type: double
+    attributes:
+      - hw.id
+      - hw.name
+      - hw.sensor_location
+      - hw.type
+      - industrial.sensor.axis
+      - industrial.sensor.modifier
+      - industrial.sensor.statistic
+      - industrial.sensor.subsystem
+
+  hw.fan.speed.limit:
+    enabled: true
+    description: "Speed limit in rpm."
+    # Semconv unit is rpm, which is not UCUM, and mdatagen only accepts UCUM.
+    # The scraper rewrites the emitted unit to rpm.
+    unit: "{rpm}"
+    stability: development
+    gauge:
+      value_type: double
+    attributes:
+      - hw.id
+      - hw.limit_type
+      - hw.name
+      - hw.sensor_location
+      - hw.type
+      - industrial.sensor.subsystem
+
+  hw.power:
+    enabled: true
+    description: "Instantaneous power consumed by the component."
+    unit: "W"
+    stability: development
+    gauge:
+      value_type: double
+    attributes:
+      - hw.id
+      - hw.name
+      - hw.sensor_location
+      - hw.type
+      - industrial.sensor.axis
+      - industrial.sensor.modifier
+      - industrial.sensor.statistic
+      - industrial.sensor.subsystem
+
+  hw.status:
+    enabled: true
+    description: "Operational status: `1` (true) or `0` (false) for each of the possible states."
+    unit: "1"
+    stability: development
+    sum:
+      value_type: int
+      monotonic: false
+      aggregation_temporality: cumulative
+    attributes:
+      - hw.id
+      - hw.name
+      - hw.sensor_location
+      - hw.state
+      - hw.type
+      - industrial.sensor.subsystem
+
+  hw.temperature:
+    enabled: true
+    description: "Temperature in degrees Celsius."
+    unit: "Cel"
+    stability: development
+    gauge:
+      value_type: double
+    attributes:
+      - hw.id
+      - hw.name
+      - hw.sensor_location
+      - hw.type
+      - industrial.sensor.axis
+      - industrial.sensor.modifier
+      - industrial.sensor.statistic
+      - industrial.sensor.subsystem
+
+  hw.temperature.limit:
+    enabled: true
+    description: "Temperature limit in degrees Celsius."
+    unit: "Cel"
+    stability: development
+    gauge:
+      value_type: double
+    attributes:
+      - hw.id
+      - hw.limit_type
+      - hw.name
+      - hw.sensor_location
+      - hw.type
+      - industrial.sensor.subsystem
+
+  hw.voltage:
+    enabled: true
+    description: "Voltage measured by the sensor."
+    unit: "V"
+    stability: development
+    gauge:
+      value_type: double
+    attributes:
+      - hw.id
+      - hw.name
+      - hw.sensor_location
+      - hw.type
+      - industrial.sensor.axis
+      - industrial.sensor.modifier
+      - industrial.sensor.statistic
+      - industrial.sensor.subsystem
+
+  hw.voltage.limit:
+    enabled: true
+    description: "Voltage limit in Volts."
+    unit: "V"
+    stability: development
+    gauge:
+      value_type: double
+    attributes:
+      - hw.id
+      - hw.limit_type
+      - hw.name
+      - hw.sensor_location
+      - hw.type
+      - industrial.sensor.subsystem
+
+  hw.voltage.nominal:
+    enabled: true
+    description: "Nominal (expected) voltage."
+    unit: "V"
+    stability: development
+    gauge:
+      value_type: double
+    attributes:
+      - hw.id
+      - hw.name
+      - hw.sensor_location
+      - hw.type
+      - industrial.sensor.subsystem
+
+  industrial.sensor.acceleration:
+    enabled: true
+    description: "Linear acceleration."
+    unit: "m/s2"
+    stability: development
+    gauge:
+      value_type: double
+    attributes:
+      - hw.id
+      - hw.name
+      - hw.sensor_location
+      - hw.type
+      - industrial.sensor.axis
+      - industrial.sensor.modifier
+      - industrial.sensor.statistic
+      - industrial.sensor.subsystem
+
+  industrial.sensor.activity:
+    enabled: true
+    description: "Confidence that an activity is taking place, from 0 to 1."
+    unit: "1"
+    stability: development
+    gauge:
+      value_type: double
+    attributes:
+      - hw.id
+      - hw.name
+      - hw.sensor_location
+      - hw.type
+      - industrial.sensor.axis
+      - industrial.sensor.modifier
+      - industrial.sensor.statistic
+      - industrial.sensor.subsystem
+
+  industrial.sensor.altcurrent:
+    enabled: true
+    description: "Alternating (AC) current."
+    unit: "A"
+    stability: development
+    gauge:
+      value_type: double
+    attributes:
+      - hw.id
+      - hw.name
+      - hw.sensor_location
+      - hw.type
+      - industrial.sensor.axis
+      - industrial.sensor.modifier
+      - industrial.sensor.statistic
+      - industrial.sensor.subsystem
+
+  industrial.sensor.altvoltage:
+    enabled: true
+    description: "Alternating (AC) voltage."
+    unit: "V"
+    stability: development
+    gauge:
+      value_type: double
+    attributes:
+      - hw.id
+      - hw.name
+      - hw.sensor_location
+      - hw.type
+      - industrial.sensor.axis
+      - industrial.sensor.modifier
+      - industrial.sensor.statistic
+      - industrial.sensor.subsystem
+
+  industrial.sensor.angle:
+    enabled: true
+    description: "Angle of rotation."
+    unit: "rad"
+    stability: development
+    gauge:
+      value_type: double
+    attributes:
+      - hw.id
+      - hw.name
+      - hw.sensor_location
+      - hw.type
+      - industrial.sensor.axis
+      - industrial.sensor.modifier
+      - industrial.sensor.statistic
+      - industrial.sensor.subsystem
+
+  industrial.sensor.angular_velocity:
+    enabled: true
+    description: "Angular velocity."
+    unit: "rad/s"
+    stability: development
+    gauge:
+      value_type: double
+    attributes:
+      - hw.id
+      - hw.name
+      - hw.sensor_location
+      - hw.type
+      - industrial.sensor.axis
+      - industrial.sensor.modifier
+      - industrial.sensor.statistic
+      - industrial.sensor.subsystem
+
+  industrial.sensor.attention:
+    enabled: true
+    description: "Attention of the user to the system, from 0 to 1."
+    unit: "1"
+    stability: development
+    gauge:
+      value_type: double
+    attributes:
+      - hw.id
+      - hw.name
+      - hw.sensor_location
+      - hw.type
+      - industrial.sensor.axis
+      - industrial.sensor.modifier
+      - industrial.sensor.statistic
+      - industrial.sensor.subsystem
+
+  industrial.sensor.capacitance:
+    enabled: true
+    description: "Capacitance."
+    unit: "F"
+    stability: development
+    gauge:
+      value_type: double
+    attributes:
+      - hw.id
+      - hw.name
+      - hw.sensor_location
+      - hw.type
+      - industrial.sensor.axis
+      - industrial.sensor.modifier
+      - industrial.sensor.statistic
+      - industrial.sensor.subsystem
+
+  industrial.sensor.chromaticity:
+    enabled: true
+    description: "CIE 1931 chromaticity coordinate."
+    unit: "1"
+    stability: development
+    gauge:
+      value_type: double
+    attributes:
+      - hw.id
+      - hw.name
+      - hw.sensor_location
+      - hw.type
+      - industrial.sensor.axis
+      - industrial.sensor.modifier
+      - industrial.sensor.statistic
+      - industrial.sensor.subsystem
+
+  industrial.sensor.color_temperature:
+    enabled: true
+    description: "Color temperature of light."
+    unit: "K"
+    stability: development
+    gauge:
+      value_type: double
+    attributes:
+      - hw.id
+      - hw.name
+      - hw.sensor_location
+      - hw.type
+      - industrial.sensor.axis
+      - industrial.sensor.modifier
+      - industrial.sensor.statistic
+      - industrial.sensor.subsystem
+
+  industrial.sensor.concentration:
+    enabled: true
+    description: "Concentration of a substance, as a fraction from 0 to 1."
+    unit: "1"
+    stability: development
+    gauge:
+      value_type: double
+    attributes:
+      - hw.id
+      - hw.name
+      - hw.sensor_location
+      - hw.type
+      - industrial.sensor.axis
+      - industrial.sensor.modifier
+      - industrial.sensor.statistic
+      - industrial.sensor.subsystem
+
+  industrial.sensor.correlated_color_temperature:
+    enabled: true
+    description: "Correlated color temperature of light."
+    unit: "K"
+    stability: development
+    gauge:
+      value_type: double
+    attributes:
+      - hw.id
+      - hw.name
+      - hw.sensor_location
+      - hw.type
+      - industrial.sensor.axis
+      - industrial.sensor.modifier
+      - industrial.sensor.statistic
+      - industrial.sensor.subsystem
+
+  industrial.sensor.count:
+    enabled: true
+    description: "Counter device count."
+    unit: "{count}"
+    stability: development
+    sum:
+      value_type: double
+      monotonic: false
+      aggregation_temporality: cumulative
+    attributes:
+      - hw.id
+      - hw.name
+      - hw.sensor_location
+      - hw.type
+      - industrial.sensor.axis
+      - industrial.sensor.modifier
+      - industrial.sensor.subsystem
+
+  industrial.sensor.coverage:
+    enabled: true
+    description: "Fraction of the sensing element covered, from 0 to 1."
+    unit: "1"
+    stability: development
+    gauge:
+      value_type: double
+    attributes:
+      - hw.id
+      - hw.name
+      - hw.sensor_location
+      - hw.type
+      - industrial.sensor.axis
+      - industrial.sensor.modifier
+      - industrial.sensor.statistic
+      - industrial.sensor.subsystem
+
+  industrial.sensor.current:
+    enabled: true
+    description: "Electric current."
+    unit: "A"
+    stability: development
+    gauge:
+      value_type: double
+    attributes:
+      - hw.id
+      - hw.name
+      - hw.sensor_location
+      - hw.type
+      - industrial.sensor.axis
+      - industrial.sensor.modifier
+      - industrial.sensor.statistic
+      - industrial.sensor.subsystem
+
+  industrial.sensor.current.limit:
+    enabled: true
+    description: "Current limit."
+    unit: "A"
+    stability: development
+    gauge:
+      value_type: double
+    attributes:
+      - hw.id
+      - hw.limit_type
+      - hw.name
+      - hw.sensor_location
+      - hw.type
+      - industrial.sensor.subsystem
+
+  industrial.sensor.delta_angle:
+    enabled: true
+    description: "Angular displacement between two consecutive device samples."
+    unit: "rad"
+    stability: development
+    gauge:
+      value_type: double
+    attributes:
+      - hw.id
+      - hw.name
+      - hw.sensor_location
+      - hw.type
+      - industrial.sensor.axis
+      - industrial.sensor.modifier
+      - industrial.sensor.statistic
+      - industrial.sensor.subsystem
+
+  industrial.sensor.delta_velocity:
+    enabled: true
+    description: "Change in linear velocity between two consecutive device samples."
+    unit: "m/s"
+    stability: development
+    gauge:
+      value_type: double
+    attributes:
+      - hw.id
+      - hw.name
+      - hw.sensor_location
+      - hw.type
+      - industrial.sensor.axis
+      - industrial.sensor.modifier
+      - industrial.sensor.statistic
+      - industrial.sensor.subsystem
+
+  industrial.sensor.distance:
+    enabled: true
+    description: "Distance."
+    unit: "m"
+    stability: development
+    gauge:
+      value_type: double
+    attributes:
+      - hw.id
+      - hw.name
+      - hw.sensor_location
+      - hw.type
+      - industrial.sensor.axis
+      - industrial.sensor.modifier
+      - industrial.sensor.statistic
+      - industrial.sensor.subsystem
+
+  industrial.sensor.electrical_conductivity:
+    enabled: true
+    description: "Electrical conductivity."
+    unit: "S/m"
+    stability: development
+    gauge:
+      value_type: double
+    attributes:
+      - hw.id
+      - hw.name
+      - hw.sensor_location
+      - hw.type
+      - industrial.sensor.axis
+      - industrial.sensor.modifier
+      - industrial.sensor.statistic
+      - industrial.sensor.subsystem
+
+  industrial.sensor.fan.target:
+    enabled: true
+    description: "Target fan speed."
+    # Semconv unit is rpm, which is not UCUM, and mdatagen only accepts UCUM.
+    # The scraper rewrites the emitted unit to rpm.
+    unit: "{rpm}"
+    stability: development
+    gauge:
+      value_type: double
+    attributes:
+      - hw.id
+      - hw.name
+      - hw.sensor_location
+      - hw.type
+      - industrial.sensor.axis
+      - industrial.sensor.modifier
+      - industrial.sensor.subsystem
+
+  industrial.sensor.frequency:
+    enabled: true
+    description: "Frequency."
+    unit: "Hz"
+    stability: development
+    gauge:
+      value_type: double
+    attributes:
+      - hw.id
+      - hw.name
+      - hw.sensor_location
+      - hw.type
+      - industrial.sensor.axis
+      - industrial.sensor.modifier
+      - industrial.sensor.statistic
+      - industrial.sensor.subsystem
+
+  industrial.sensor.gravity:
+    enabled: true
+    description: "Gravitational acceleration."
+    unit: "m/s2"
+    stability: development
+    gauge:
+      value_type: double
+    attributes:
+      - hw.id
+      - hw.name
+      - hw.sensor_location
+      - hw.type
+      - industrial.sensor.axis
+      - industrial.sensor.modifier
+      - industrial.sensor.statistic
+      - industrial.sensor.subsystem
+
+  industrial.sensor.humidity:
+    enabled: true
+    description: "Relative humidity, as a fraction from 0 to 1."
+    unit: "1"
+    stability: development
+    gauge:
+      value_type: double
+    attributes:
+      - hw.id
+      - hw.name
+      - hw.sensor_location
+      - hw.type
+      - industrial.sensor.axis
+      - industrial.sensor.modifier
+      - industrial.sensor.statistic
+      - industrial.sensor.subsystem
+
+  industrial.sensor.humidity.limit:
+    enabled: true
+    description: "Relative humidity limit, as a fraction from 0 to 1."
+    unit: "1"
+    stability: development
+    gauge:
+      value_type: double
+    attributes:
+      - hw.id
+      - hw.limit_type
+      - hw.name
+      - hw.sensor_location
+      - hw.type
+      - industrial.sensor.subsystem
+
+  industrial.sensor.illuminance:
+    enabled: true
+    description: "Illuminance."
+    unit: "lx"
+    stability: development
+    gauge:
+      value_type: double
+    attributes:
+      - hw.id
+      - hw.name
+      - hw.sensor_location
+      - hw.type
+      - industrial.sensor.axis
+      - industrial.sensor.modifier
+      - industrial.sensor.statistic
+      - industrial.sensor.subsystem
+
+  industrial.sensor.inclination:
+    enabled: true
+    description: "Inclination about an axis."
+    unit: "rad"
+    stability: development
+    gauge:
+      value_type: double
+    attributes:
+      - hw.id
+      - hw.name
+      - hw.sensor_location
+      - hw.type
+      - industrial.sensor.axis
+      - industrial.sensor.modifier
+      - industrial.sensor.statistic
+      - industrial.sensor.subsystem
+
+  industrial.sensor.intensity:
+    enabled: true
+    description: "Light intensity, in the device's own scale."
+    unit: "1"
+    stability: development
+    gauge:
+      value_type: double
+    attributes:
+      - hw.id
+      - hw.name
+      - hw.sensor_location
+      - hw.type
+      - industrial.sensor.axis
+      - industrial.sensor.modifier
+      - industrial.sensor.statistic
+      - industrial.sensor.subsystem
+
+  industrial.sensor.magnetic_field:
+    enabled: true
+    description: "Magnetic flux density."
+    unit: "T"
+    stability: development
+    gauge:
+      value_type: double
+    attributes:
+      - hw.id
+      - hw.name
+      - hw.sensor_location
+      - hw.type
+      - industrial.sensor.axis
+      - industrial.sensor.modifier
+      - industrial.sensor.statistic
+      - industrial.sensor.subsystem
+
+  industrial.sensor.mass_concentration:
+    enabled: true
+    description: "Mass concentration, for example of particulate matter."
+    unit: "g/m3"
+    stability: development
+    gauge:
+      value_type: double
+    attributes:
+      - hw.id
+      - hw.name
+      - hw.sensor_location
+      - hw.type
+      - industrial.sensor.axis
+      - industrial.sensor.modifier
+      - industrial.sensor.statistic
+      - industrial.sensor.subsystem
+
+  industrial.sensor.ph:
+    enabled: true
+    description: "Acidity or basicity (pH)."
+    unit: "[pH]"
+    stability: development
+    gauge:
+      value_type: double
+    attributes:
+      - hw.id
+      - hw.name
+      - hw.sensor_location
+      - hw.type
+      - industrial.sensor.axis
+      - industrial.sensor.modifier
+      - industrial.sensor.statistic
+      - industrial.sensor.subsystem
+
+  industrial.sensor.phase:
+    enabled: true
+    description: "Phase difference."
+    unit: "rad"
+    stability: development
+    gauge:
+      value_type: double
+    attributes:
+      - hw.id
+      - hw.name
+      - hw.sensor_location
+      - hw.type
+      - industrial.sensor.axis
+      - industrial.sensor.modifier
+      - industrial.sensor.statistic
+      - industrial.sensor.subsystem
+
+  industrial.sensor.position_relative:
+    enabled: true
+    description: "Position relative to the size of the sensing surface, from 0 to 1."
+    unit: "1"
+    stability: development
+    gauge:
+      value_type: double
+    attributes:
+      - hw.id
+      - hw.name
+      - hw.sensor_location
+      - hw.type
+      - industrial.sensor.axis
+      - industrial.sensor.modifier
+      - industrial.sensor.statistic
+      - industrial.sensor.subsystem
+
+  industrial.sensor.power.limit:
+    enabled: true
+    description: "Power limit."
+    unit: "W"
+    stability: development
+    gauge:
+      value_type: double
+    attributes:
+      - hw.id
+      - hw.limit_type
+      - hw.name
+      - hw.sensor_location
+      - hw.type
+      - industrial.sensor.subsystem
+
+  industrial.sensor.pressure:
+    enabled: true
+    description: "Pressure."
+    unit: "Pa"
+    stability: development
+    gauge:
+      value_type: double
+    attributes:
+      - hw.id
+      - hw.name
+      - hw.sensor_location
+      - hw.type
+      - industrial.sensor.axis
+      - industrial.sensor.modifier
+      - industrial.sensor.statistic
+      - industrial.sensor.subsystem
+
+  industrial.sensor.proximity:
+    enabled: true
+    description: "Proximity of an object to the sensor."
+    unit: "m"
+    stability: development
+    gauge:
+      value_type: double
+    attributes:
+      - hw.id
+      - hw.name
+      - hw.sensor_location
+      - hw.type
+      - industrial.sensor.axis
+      - industrial.sensor.modifier
+      - industrial.sensor.statistic
+      - industrial.sensor.subsystem
+
+  industrial.sensor.pwm:
+    enabled: true
+    description: "Pulse width modulation duty cycle, from 0 to 1."
+    unit: "1"
+    stability: development
+    gauge:
+      value_type: double
+    attributes:
+      - hw.id
+      - hw.name
+      - hw.sensor_location
+      - hw.type
+      - industrial.sensor.axis
+      - industrial.sensor.modifier
+      - industrial.sensor.statistic
+      - industrial.sensor.subsystem
+
+  industrial.sensor.resistance:
+    enabled: true
+    description: "Electrical resistance."
+    unit: "Ohm"
+    stability: development
+    gauge:
+      value_type: double
+    attributes:
+      - hw.id
+      - hw.name
+      - hw.sensor_location
+      - hw.type
+      - industrial.sensor.axis
+      - industrial.sensor.modifier
+      - industrial.sensor.statistic
+      - industrial.sensor.subsystem
+
+  industrial.sensor.rotation:
+    enabled: true
+    description: "Rotation as an angle: Euler angle, or rotation from north."
+    unit: "rad"
+    stability: development
+    gauge:
+      value_type: double
+    attributes:
+      - hw.id
+      - hw.name
+      - hw.sensor_location
+      - hw.type
+      - industrial.sensor.axis
+      - industrial.sensor.modifier
+      - industrial.sensor.statistic
+      - industrial.sensor.subsystem
+
+  industrial.sensor.rotation.quaternion:
+    enabled: true
+    description: "Rotation as a component of a unit quaternion."
+    unit: "1"
+    stability: development
+    gauge:
+      value_type: double
+    attributes:
+      - hw.id
+      - hw.name
+      - hw.sensor_location
+      - hw.type
+      - industrial.sensor.axis
+      - industrial.sensor.modifier
+      - industrial.sensor.statistic
+      - industrial.sensor.subsystem
+
+  industrial.sensor.samples:
+    enabled: true
+    description: "Number of samples taken from a sensor channel in the collection interval."
+    unit: "{sample}"
+    stability: development
+    gauge:
+      value_type: double
+    attributes:
+      - hw.id
+      - hw.name
+      - hw.sensor_location
+      - hw.type
+      - industrial.sensor.axis
+      - industrial.sensor.modifier
+      - industrial.sensor.subsystem
+
+  industrial.sensor.samples.dropped:
+    enabled: true
+    description: "Number of samples lost to buffer overruns."
+    unit: "{sample}"
+    stability: development
+    sum:
+      value_type: double
+      monotonic: true
+      aggregation_temporality: cumulative
+    attributes:
+      - hw.id
+      - hw.name
+      - hw.sensor_location
+      - hw.type
+      - industrial.sensor.axis
+      - industrial.sensor.modifier
+      - industrial.sensor.subsystem
+
+  industrial.sensor.steps:
+    enabled: true
+    description: "Steps counted since the counter was last reset."
+    unit: "{step}"
+    stability: development
+    sum:
+      value_type: double
+      monotonic: true
+      aggregation_temporality: cumulative
+    attributes:
+      - hw.id
+      - hw.name
+      - hw.sensor_location
+      - hw.type
+      - industrial.sensor.axis
+      - industrial.sensor.modifier
+      - industrial.sensor.subsystem
+
+  industrial.sensor.uv_index:
+    enabled: true
+    description: "UV index."
+    unit: "1"
+    stability: development
+    gauge:
+      value_type: double
+    attributes:
+      - hw.id
+      - hw.name
+      - hw.sensor_location
+      - hw.type
+      - industrial.sensor.axis
+      - industrial.sensor.modifier
+      - industrial.sensor.statistic
+      - industrial.sensor.subsystem
+
+  industrial.sensor.velocity:
+    enabled: true
+    description: "Linear velocity."
+    unit: "m/s"
+    stability: development
+    gauge:
+      value_type: double
+    attributes:
+      - hw.id
+      - hw.name
+      - hw.sensor_location
+      - hw.type
+      - industrial.sensor.axis
+      - industrial.sensor.modifier
+      - industrial.sensor.statistic
+      - industrial.sensor.subsystem
+
+  industrial.sensor.volume_flow:
+    enabled: true
+    description: "Volumetric flow rate."
+    unit: "m3/s"
+    stability: development
+    gauge:
+      value_type: double
+    attributes:
+      - hw.id
+      - hw.name
+      - hw.sensor_location
+      - hw.type
+      - industrial.sensor.axis
+      - industrial.sensor.modifier
+      - industrial.sensor.statistic
+      - industrial.sensor.subsystem

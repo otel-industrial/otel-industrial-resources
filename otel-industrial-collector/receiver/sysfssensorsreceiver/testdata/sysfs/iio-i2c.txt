@@ -1,0 +1,29 @@
+# Synthetic values per the drivers' formulas, not a hardware capture.
+# Two I2C IIO devices, hand-transcribed from the channel specs of
+# drivers/iio/humidity/hts221_core.c (hts221) and
+# drivers/iio/pressure/st_pressure_core.c (lps25h, st_press_1_channels).
+# Attribute names come from the drivers' info masks. Values are samples that
+# follow the drivers' formulas:
+#   hts221 in_humidityrelative_scale is milli-percent per LSB, in_temp_scale is
+#   millidegrees per LSB; humidity = (7500 - 1000) * 7.8125 = 50781.25 m%.
+#   lps25h in_pressure_scale is kPa per LSB (ST_PRESS_KPASCAL_NANO_SCALE with
+#   the 4096 LSB/hPa full scale), in_temp_scale is 1000/480 mC per LSB and
+#   in_temp_offset is 42.5 C * 480 LSB/C = 20400 (ST_PRESS_MILLI_CELSIUS_OFFSET).
+l bus/iio/devices/iio:device0 ../../../devices/pci0000:00/0000:00:15.0/i2c_designware.0/i2c-1/1-005d/iio:device0
+l bus/iio/devices/iio:device1 ../../../devices/pci0000:00/0000:00:15.0/i2c_designware.0/i2c-1/1-005f/iio:device1
+f devices/pci0000:00/0000:00:15.0/i2c_designware.0/i2c-1/1-005d/iio:device0/name lps25h
+f devices/pci0000:00/0000:00:15.0/i2c_designware.0/i2c-1/1-005d/iio:device0/in_pressure_raw 4096000
+f devices/pci0000:00/0000:00:15.0/i2c_designware.0/i2c-1/1-005d/iio:device0/in_pressure_scale 0.000024414
+f devices/pci0000:00/0000:00:15.0/i2c_designware.0/i2c-1/1-005d/iio:device0/in_temp_raw 100
+f devices/pci0000:00/0000:00:15.0/i2c_designware.0/i2c-1/1-005d/iio:device0/in_temp_scale 2.083333333
+f devices/pci0000:00/0000:00:15.0/i2c_designware.0/i2c-1/1-005d/iio:device0/in_temp_offset 20400
+f devices/pci0000:00/0000:00:15.0/i2c_designware.0/i2c-1/1-005d/iio:device0/sampling_frequency 25
+f devices/pci0000:00/0000:00:15.0/i2c_designware.0/i2c-1/1-005f/iio:device1/name hts221
+f devices/pci0000:00/0000:00:15.0/i2c_designware.0/i2c-1/1-005f/iio:device1/in_humidityrelative_raw 7500
+f devices/pci0000:00/0000:00:15.0/i2c_designware.0/i2c-1/1-005f/iio:device1/in_humidityrelative_offset -1000
+f devices/pci0000:00/0000:00:15.0/i2c_designware.0/i2c-1/1-005f/iio:device1/in_humidityrelative_scale 7.812500000
+f devices/pci0000:00/0000:00:15.0/i2c_designware.0/i2c-1/1-005f/iio:device1/in_humidityrelative_oversampling_ratio 64
+f devices/pci0000:00/0000:00:15.0/i2c_designware.0/i2c-1/1-005f/iio:device1/in_temp_raw 2024
+f devices/pci0000:00/0000:00:15.0/i2c_designware.0/i2c-1/1-005f/iio:device1/in_temp_offset -24
+f devices/pci0000:00/0000:00:15.0/i2c_designware.0/i2c-1/1-005f/iio:device1/in_temp_scale 11.750000000
+f devices/pci0000:00/0000:00:15.0/i2c_designware.0/i2c-1/1-005f/iio:device1/in_temp_oversampling_ratio 16
