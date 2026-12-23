@@ -2,7 +2,7 @@
 // of the ethernetipreceiver without requiring real PLC hardware.
 //
 // It listens on the standard EtherNet/IP ports (0.0.0.0:44818 TCP,
-// 0.0.0.0:2222 UDP), matching gologix.Server's fixed bind behavior.
+// 0.0.0.0:2222 UDP) through gologix.Server.ListenAndServe.
 package main
 
 import (
@@ -38,7 +38,7 @@ func main() {
 
 	go func() {
 		log.Println("EtherNet/IP simulator listening on 0.0.0.0:44818 (TCP) / 0.0.0.0:2222 (UDP)")
-		if err := server.Serve(); err != nil {
+		if err := server.ListenAndServe(); err != nil {
 			log.Fatalf("server error: %v", err)
 		}
 	}()
