@@ -1,8 +1,8 @@
 #!/bin/sh
 # Bumps the OTel collector core and contrib modules to one upstream release:
 # the in-repo go.mod files, the manifests and builder configs, the OCB version,
-# the docs that name the release, and the mdatagen code. Modules from outside
-# OTel are left alone; bump those by hand.
+# the docs that name the release, the scraperinttest copy, and the mdatagen
+# code. Modules from outside OTel are left alone; bump those by hand.
 #
 # The go.mod files are moved with `multimod sync`, one core module set at a
 # time with a commit after each, as contrib's update-otel does. Contrib syncs
@@ -62,10 +62,27 @@ $multimod sync -s=true -o "$core" -m beta --commit-hash "v$beta"
 git diff --quiet || git commit -qam "multimod update beta modules to v$beta"
 make -s gotidy
 
+# Contrib modules in go.mod files. multimod syncs core only, so move every
+# direct contrib require to the contrib release with go get. Indirect lines are
+# dropped first, since the rewrite removes the "// indirect" marker.
+for mod in $(git ls-files '*go.mod'); do
+  deps=$(grep -v '// indirect' "$mod" | sed -n "s#^[[:space:]]*\(require[[:space:]]*\)\{0,1\}\($contrib_path/[^ ]*\) v.*#\2@v$contrib#p")
+  [ -n "$deps" ] || continue
+  # shellcheck disable=SC2086
+  (cd "$(dirname "$mod")" && go get $deps)
+done
+
+# Refresh the scraperinttest copy from contrib at the new release.
+copy=$col/internal/scraperinttest
+src=$(cd "$copy" && go mod download -json "$contrib_path/internal/coreinternal@v$contrib" | sed -n 's/^[[:space:]]*"Dir": "\(.*\)",$/\1/p')
+test -n "$src" || { echo "could not download contrib's internal/coreinternal@v$contrib" >&2; exit 1; }
+cp "$src/scraperinttest/scraperint.go" "$src/scraperinttest/README.md" "$copy/"
+chmod 644 "$copy/scraperint.go" "$copy/README.md"
+
 # Everything else that names the release. Contrib lines first, since contrib
 # and core can share a version number.
 esc() { printf '%s\n' "$1" | sed 's/\./\\./g'; }
-files=$(git grep -lE "$(esc "$old_beta")|$(esc "$old_stable")|$(esc "$old_contrib")" -- ':!*go.mod' ':!*go.sum' ':!.github/scripts/update-otel.sh')
+files=$(git grep -lE "$(esc "$old_beta")|$(esc "$old_stable")|$(esc "$old_contrib")" -- ':!*go.mod' ':!*go.sum' ':!.github/scripts/update-otel.sh' ":!$col/internal/scraperinttest")
 # shellcheck disable=SC2086
 sed -i.bak -E \
   -e "/opentelemetry-collector-contrib/ s/(^|[^0-9.])$(esc "$old_contrib")([^0-9]|$)/\1$contrib\2/g" \
