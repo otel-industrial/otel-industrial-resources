@@ -59,7 +59,7 @@ func TestCollect(t *testing.T) {
 		"internal/x/x.go":        "package x",
 		"notlinked/LICENSE":      "@unlicense.txt",
 		"notlinked/notlinked.go": "package notlinked",
-		"internal/x/sub/PATENTS": "patent grant",
+		"internal/x/sub/PATENTS": "Copyright 2020 Example Authors\n",
 		"internal/x/sub/sub.go":  "package sub",
 		"internal/x/sub/AUTHORS": "not a license file name",
 	})
@@ -170,7 +170,7 @@ func TestCollectProblems(t *testing.T) {
 func TestGoEntry(t *testing.T) {
 	goroot := mkfiles(t, t.TempDir(), map[string]string{
 		"LICENSE":   "@bsd-3-clause.txt",
-		"PATENTS":   "patent grant",
+		"PATENTS":   "Copyright 2020 Example Authors\n",
 		"README.md": "readme",
 	})
 	e, problems := goEntry(goroot, "go1.27.3")

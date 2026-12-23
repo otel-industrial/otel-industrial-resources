@@ -12,7 +12,6 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/google/licensecheck"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -337,19 +336,18 @@ func TestCopyrightLines(t *testing.T) {
 	}
 }
 
-// NOTICE, PATENTS, COPYRIGHT, EULA and TERMS files are copied, and their text
-// outside any license licensecheck recognizes is scanned for restrictive
-// terms.
+// NOTICE, PATENTS, COPYRIGHT, EULA and TERMS files are copied. They may hold
+// only allowed licenses, copyright lines and known attribution text, or
+// reviewed content.
 func TestNoticeTerms(t *testing.T) {
 	root := t.TempDir()
 	ok := mkfiles(t, filepath.Join(root, "ok"), map[string]string{
 		"LICENSE":       "@mit.txt",
-		"NOTICE":        "This product includes software developed at Example (https://example.com/).\n\n" + readTestdata(t, "bsd-3-clause.txt") + "\n" + readTestdata(t, "unlicense.txt"),
+		"NOTICE":        "This product includes software developed at Example (https://example.com/).\n\n" + readTestdata(t, "bsd-3-clause.txt"),
 		"COPYRIGHT":     "Copyright 2020 Example Authors\n",
-		"EULA.md":       "Use of this software is subject to the LICENSE file.\n",
+		"EULA.md":       "See the LICENSE file.\n",
 		"TERMS":         "See LICENSE.\n",
 		"copyright.go":  "package ok\n",
-		"PATENTS":       "Additional IP Rights Grant (Patents)\n",
 		"terms_test.go": "package ok\n",
 	})
 	bad := map[string]string{
@@ -372,13 +370,13 @@ func TestNoticeTerms(t *testing.T) {
 		}
 	}
 	require.NotNil(t, okEntry)
-	assert.Equal(t, []string{"COPYRIGHT", "EULA.md", "LICENSE", "NOTICE", "PATENTS", "TERMS"}, okEntry.Files)
+	assert.Equal(t, []string{"COPYRIGHT", "EULA.md", "LICENSE", "NOTICE", "TERMS"}, okEntry.Files)
 	assert.Empty(t, problemsFor(problems, "example.com/ok@v1.0.0"))
 	for name, text := range bad {
 		key := "example.com/bad/" + name + "@v1.0.0"
 		got := problemsFor(problems, key)
 		if assert.Len(t, got, 1, name) {
-			assert.Equal(t, key+": "+name+": restrictive terms need review: "+strconv.Quote(strings.TrimSpace(text)), got[0])
+			assert.Equal(t, key+": "+name+": text beyond licenses, copyright lines and attributions needs review: "+strconv.Quote(strings.TrimSpace(text)), got[0])
 		}
 	}
 
@@ -387,6 +385,100 @@ func TestNoticeTerms(t *testing.T) {
 	p := []pkg{lib("example.com/reviewed", "v1.0.0", dir, "")}
 	_, problems = collect(p, firstParty, []exception{{Module: "example.com/reviewed", ReviewedText: map[string]string{"NOTICE": sha(bad["NOTICE"])}}})
 	assert.Empty(t, problems)
+}
+
+// Attribution text real notice files hold passes. Any other text needs
+// review, whatever words it uses, and so does a license outside the
+// allow-list.
+func TestNoticeText(t *testing.T) {
+	const header = "Acme Widget\nCopyright 2020 Acme, Inc.\n\n"
+	apache := `Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+`
+	pass := map[string]string{
+		"title and copyright": header,
+		"developed at":        header + "This product includes software developed at\nSoundCloud Ltd. (http://soundcloud.com/).\n",
+		"developed by":        header + "This product includes software developed by The Apache Software\nFoundation (http://www.apache.org/).\n",
+		"apache header":       "Copyright 2014 gRPC authors.\n\n" + apache,
+		"mit text":            header + readTestdata(t, "mit.txt"),
+		"licensed under":      "Copyright (c) Acme Corporation. All rights reserved.\nLicensed under the MIT License.\n",
+		"go style":            "Copyright 2009 The Go Authors. All rights reserved. Use of this source code\nis governed by a BSD-style license that can be found in the LICENSE file.\n",
+	}
+	for name, text := range pass {
+		t.Run("pass/"+name, func(t *testing.T) {
+			assert.Empty(t, noticeProblem(t, text))
+		})
+	}
+	fail := map[string]string{
+		"issue 103 example":    "Free for personal projects; businesses need to purchase a seat.",
+		"seat":                 "Companies with more than ten employees must buy a subscription.",
+		"named":                "Personal Use",
+		"capitals":             "FOR EVALUATION ONLY",
+		"attribution and more": "This product includes software developed at Acme (http://acme.example/), free for hobbyists.",
+		"after attribution":    "This product includes software developed at Acme (http://acme.example/). Hobbyists only.",
+		"attribution holder":   "This product includes software developed by Acme for hobbyists only.",
+		"on copyright line":    "Copyright 2020 Acme. Hobbyists only, please.",
+		"known restriction":    "This software is not for commercial use.",
+	}
+	for name, text := range fail {
+		for where, whole := range map[string]string{
+			"alone":  text + "\n",
+			"after":  header + text + "\n",
+			"joined": strings.TrimSpace(header) + "\n" + text + "\n",
+			"apache": "Copyright 2020 Acme, Inc.\n\n" + apache + "\n" + text + "\n",
+			"mit":    readTestdata(t, "mit.txt") + "\n" + text + "\n",
+		} {
+			if where == "alone" && name == "named" {
+				continue // reads as the name of the project
+			}
+			t.Run("fail/"+name+"/"+where, func(t *testing.T) {
+				assert.NotEmpty(t, noticeProblem(t, whole))
+			})
+		}
+	}
+	t.Run("license off the allow-list", func(t *testing.T) {
+		text := header + readTestdata(t, "unlicense.txt")
+		assert.Contains(t, noticeProblem(t, text), "Unlicense")
+		assert.Empty(t, noticeProblem(t, text, "Unlicense"))
+	})
+	t.Run("terms in a license", func(t *testing.T) {
+		text := strings.Replace(readTestdata(t, "mit.txt"), "of this software and associated", "of this software for hobby purposes only and associated", 1)
+		assert.Contains(t, noticeProblem(t, header+text), "for hobby purposes only")
+	})
+}
+
+// A reviewed notice file passes in any module, and a changed copy does not.
+func TestReviewedNotices(t *testing.T) {
+	// The NOTICE file of github.com/prometheus/client_model.
+	text := `Data model artifacts for Prometheus.
+Copyright 2012-2015 The Prometheus Authors
+
+This product includes software developed at
+SoundCloud Ltd. (http://soundcloud.com/).
+`
+	assert.Empty(t, noticeProblem(t, text))
+	assert.NotEmpty(t, noticeProblem(t, text+"Pay us.\n"))
+}
+
+// noticeProblem returns what the gate reports for a module under MIT with
+// text as its NOTICE file, or "". The module may use licenses.
+func noticeProblem(t *testing.T, text string, licenses ...string) string {
+	dir := mkfiles(t, t.TempDir(), map[string]string{"LICENSE": "@mit.txt", "NOTICE": text})
+	var exceptions []exception
+	if len(licenses) > 0 {
+		exceptions = []exception{{Module: "example.com/a", Licenses: licenses}}
+	}
+	_, problems := collect([]pkg{lib("example.com/a", "v1.0.0", dir, "")}, firstParty, exceptions)
+	return strings.Join(problems, "\n")
 }
 
 // The real Sparkplug exception covers its pinned version only.
@@ -599,7 +691,7 @@ func TestLicenseTextsHaveNoStatements(t *testing.T) {
 }
 
 // A statement that starts after the license text has begun, in a slot in the
-// middle of a license, is checked up to the first word the license needs.
+// middle of a license, is checked with the rest of the slot's text.
 func TestCopyrightStatementInMidSlot(t *testing.T) {
 	bsd := readTestdata(t, "bsd-3-clause.txt")
 	text := strings.Replace(bsd, "Neither the name of Google LLC nor", "Neither the name of Google LLC, Copyright 2024 Acme, for non-commercial use only, nor", 1)
@@ -607,11 +699,8 @@ func TestCopyrightStatementInMidSlot(t *testing.T) {
 	ids, unmatched, ok := classify([]byte(text))
 	require.True(t, ok)
 	assert.Equal(t, []string{"BSD-3-Clause"}, ids)
-	// The slot can also absorb the license words after it ("nor the names
-	// of its contributors may be"), so the statement can run into them.
-	// Other segments of the slot may be reported too.
 	assert.True(t, slices.ContainsFunc(unmatched, func(u string) bool {
-		return strings.HasPrefix(u, "Copyright 2024 Acme, for non-commercial use only,")
+		return strings.Contains(u, "Copyright 2024 Acme, for non-commercial use only,")
 	}), "%q", unmatched)
 }
 
@@ -634,33 +723,29 @@ func TestLicensesPackageDirectory(t *testing.T) {
 	assert.NotEqual(t, licenseFile, fileKindOf("licenses/x.go"))
 }
 
-// Each probe that tests whether a license still matches without a span
-// rescans only that license's match, not the whole file, so the gate's time
-// grows with the file's size, not its square.
-func TestProbeScansOnlyTheMatch(t *testing.T) {
+// Checking concatenated licenses takes time linear in the file's size:
+// each match is aligned with its own pattern, a bounded number of pattern
+// states at each word. Checking the file once rescanned it for every probe,
+// so the time grew with the square of its size.
+func TestClassifyWorkIsLinear(t *testing.T) {
 	mit, err := os.ReadFile(filepath.Join("testdata", "mit.txt"))
 	require.NoError(t, err)
 	bsd, err := os.ReadFile(filepath.Join("testdata", "bsd-3-clause.txt"))
 	require.NoError(t, err)
-	var data []byte
-	for range 8 {
-		data = append(append(append(data, mit...), '\n'), bsd...)
-		data = append(data, '\n')
+	work := func(copies int) int64 {
+		var data []byte
+		for range copies {
+			data = append(append(append(data, mit...), '\n'), bsd...)
+			data = append(data, '\n')
+		}
+		before := alignWork.Load()
+		ids, unmatched, ok := classify(data)
+		require.True(t, ok)
+		assert.ElementsMatch(t, []string{"BSD-3-Clause", "MIT"}, ids)
+		assert.Empty(t, unmatched)
+		return alignWork.Load() - before
 	}
-	longest := 0
-	for _, m := range licensecheck.Scan(data).Match {
-		longest = max(longest, m.End-m.Start)
-	}
-	most := 0
-	orig := probeScan
-	t.Cleanup(func() { probeScan = orig })
-	probeScan = func(b []byte) licensecheck.Coverage {
-		most = max(most, len(b))
-		return orig(b)
-	}
-	ids, _, ok := classify(data)
-	require.True(t, ok)
-	assert.ElementsMatch(t, []string{"BSD-3-Clause", "MIT"}, ids)
-	require.NotZero(t, most)
-	assert.LessOrEqual(t, most, longest+1)
+	small, large := work(4), work(16)
+	require.NotZero(t, small)
+	assert.LessOrEqual(t, large, 5*small, "4 copies: %d states, 16 copies: %d states", small, large)
 }

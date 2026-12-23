@@ -8,8 +8,8 @@ package main
 // allowed only for the modules an exception below names.
 //
 // The CNCF list also names the Google patent license for Go
-// (https://golang.org/PATENTS). It has no SPDX ID: a PATENTS file is copied as
-// a notice and not classified, so it needs no entry here.
+// (https://golang.org/PATENTS). It has no SPDX ID, so Go's PATENTS file is
+// accepted through reviewedNotices instead.
 var allowed = map[string]bool{
 	"Apache-2.0": true,
 
@@ -38,6 +38,21 @@ var allowed = map[string]bool{
 var sourceRequired = map[string]bool{
 	"MPL-2.0": true,
 	"EPL-2.0": true,
+}
+
+// reviewedNotices are the notice files (NOTICE, PATENTS and the like) that a
+// person reviewed because they hold text noticeText does not know, by the
+// SHA-256 of their content, with what that text is. An entry covers every
+// module that ships the same content. A changed file needs a new review.
+var reviewedNotices = map[string]string{
+	"96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc": "Go and golang.org/x PATENTS: Google's patent grant for Go",
+	"497fcdb9fae55924c12f55f05cbe83a096662e5c591d79b74e4a8f23bab5ffee": "github.com/prometheus/procfs: what the project is, SoundCloud attribution",
+	"600244c8052c8c1d307043fafacbc83b429c171dd8e08f5a537c0a54014585ee": "github.com/prometheus/common: what the project is, SoundCloud attribution",
+	"6c79faa15168885fb88a316ae0df18f486deafddefdc16826cdc56dfbd421e24": "github.com/prometheus/client_model: what the project is, SoundCloud attribution",
+	"8548bfb2bc1913396df38c548a6ec60b8dbcac3b0800485a40569c8bdd184471": "github.com/prometheus/client_golang: what the project is, attributions for SoundCloud, perks and Go protobuf",
+	"69b2d8ca988fc62b41cd6217562c7804aed88826c393f40512e22e4aaa5ea38f": "sigs.k8s.io/randfill: contributors who had not signed the CNCF CLA",
+	"63fcd8c8fade93c400833989fd31142ac277c4c1318cbd87b2ab4511c882b9a0": "github.com/elastic/go-grok v0.3.1: license texts of its dependencies",
+	"eba7a80272b39a1711fc86e0c962f05c81eabf187e477d657163ca4445177de5": "github.com/elastic/lunes v0.2.2: license texts of its dependencies",
 }
 
 // exception widens the gate for one module, after a person reviewed it. Each

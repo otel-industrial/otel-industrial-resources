@@ -46,7 +46,7 @@ jobs:
   # main, build all. Builds use `make LOCAL=1`, so they compile the in-repo
   # modules from the checkout. A PR that changes versions.yaml is a release
   # PR, so it also runs the package job, as does a PR that changes the
-  # packaging scripts or release.yml.
+  # packaging scripts, the license tool or release.yml.
   detect:
     runs-on: ubuntu-latest
     outputs:
@@ -70,7 +70,8 @@ jobs:
           echo "dists=$(sh .github/scripts/select-dists.sh FETCH_HEAD)" >> "$GITHUB_OUTPUT"
           if [ -n "$(git diff --name-only FETCH_HEAD...HEAD -- versions.yaml \
               .github/scripts/package-dists.sh .github/scripts/check-dist-tarball.sh \
-              .github/scripts/sbom.sh .github/workflows/release.yml)" ]; then
+              .github/scripts/sbom.sh .github/scripts/notices-common.sh \
+              .github/workflows/release.yml internal/tools/thirdpartynotices)" ]; then
             echo "release=true" >> "$GITHUB_OUTPUT"
           fi
 
