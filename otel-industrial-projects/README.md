@@ -18,6 +18,10 @@ The goal is to help practitioners discover existing work, identify collaboration
 | [OpenTelemetry MQTT Sparkplug](https://github.com/jmacd/opentelemetry-mqtt-sparkplug) | MQTT Sparkplug protocol support for OpenTelemetry Collector. | 🔵 Active Development | [jmacd](https://github.com/jmacd) |
 | [mqtt2otel](https://github.com/OSgAgA/mqtt2otel) | MQTT-to-OpenTelemetry bridge that transforms MQTT messages into OpenTelemetry metrics and logs. | 🟡 Experimental | [OSgAgA](https://github.com/OSgAgA) |
 
+## Related resources
+
+[PLC manufacturer documentation](PLC-MANUFACTURER-DOCS.md) indexes vendor manuals for industrial interfaces.
+
 ## Contributing
 
 Are you working on an industrial OpenTelemetry project that is not listed here?
