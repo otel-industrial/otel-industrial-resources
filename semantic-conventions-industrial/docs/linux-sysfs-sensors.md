@@ -235,21 +235,22 @@ current channel has `hw.type` `current` on `industrial.sensor.current`,
 
 ### Core metrics that carry industrial attributes
 
-Core metric definitions can't be extended from this registry, so this is
-recorded here. When the receiver emits `hw.voltage`, `hw.temperature`,
-`hw.fan.speed` and `hw.power`, it adds `industrial.sensor.subsystem`,
-`industrial.sensor.statistic`, and, for IIO, `industrial.sensor.axis` and
-`industrial.sensor.modifier` when the channel has one. `hw.energy`,
-`hw.voltage.nominal`, the `hw.*.limit` metrics and `hw.status` get
-`industrial.sensor.subsystem` only. The industrial `.limit` metrics
-(`industrial.sensor.current.limit`, `industrial.sensor.humidity.limit`,
-`industrial.sensor.power.limit`) come only from hwmon, which has no axis or
-modifier, so they carry `hw.id`, `hw.name`, `hw.type`, `hw.sensor_location`,
-`hw.limit_type` and `industrial.sensor.subsystem`, and never
-`industrial.sensor.axis`, `industrial.sensor.modifier` or
-`industrial.sensor.statistic`. This follows the core pattern of
-qualifying one metric name with an attribute, as `hw.<type>.limit` does with
-`hw.limit_type`.
+Defined in
+[`model/sensor/refinements.yaml`](../model/sensor/refinements.yaml), which
+refines the core metrics with the attributes the receiver adds. When the
+receiver emits `hw.voltage`, `hw.temperature`, `hw.fan.speed` and `hw.power`,
+it adds `industrial.sensor.subsystem`, `industrial.sensor.statistic`, and, for
+IIO, `industrial.sensor.axis` and `industrial.sensor.modifier` when the
+channel has one. `hw.energy`, `hw.voltage.nominal`, the `hw.*.limit` metrics
+and `hw.status` get `industrial.sensor.subsystem` only. The industrial
+`.limit` metrics (`industrial.sensor.current.limit`,
+`industrial.sensor.humidity.limit`, `industrial.sensor.power.limit`) come only
+from hwmon, which has no axis or modifier, so they carry `hw.id`, `hw.name`,
+`hw.type`, `hw.sensor_location`, `hw.limit_type` and
+`industrial.sensor.subsystem`, and never `industrial.sensor.axis`,
+`industrial.sensor.modifier` or `industrial.sensor.statistic`. This follows
+the core pattern of qualifying one metric name with an attribute, as
+`hw.<type>.limit` does with `hw.limit_type`.
 
 ## Sample counts
 
