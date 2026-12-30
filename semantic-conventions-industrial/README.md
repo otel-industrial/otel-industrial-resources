@@ -39,7 +39,14 @@ From the discussion in
     model/                    Weaver registry: YAML definitions (source of truth)
       manifest.yaml           Registry name, version and its dependency on
                               the core semantic conventions
+      sensor/                 Linux sensor metrics and attributes, mapped
+                              in docs/linux-sysfs-sensors.md
+    docs/                     Hand-written pages
+      registry/               Attribute and metric pages generated from model/
     check.sh                  Validates the registry with OpenTelemetry Weaver
+    generate.sh               Generates the docs from the registry with Weaver
+    versions.env              Weaver and docs template versions for both scripts
+    .weaver.toml              Link targets for core attributes in generated docs
 
 What goes where, as content arrives:
 
@@ -48,12 +55,15 @@ What goes where, as content arrives:
   conventions, such as `device.id` or `host.name`, are referenced, not
   redefined.
 - **`docs/`**: Markdown for people. Explanations and the mapping to source
-  standards (OPC UA, Sparkplug B, Modbus, CIP) are hand-written; attribute
-  tables will be generated from `model/` by Weaver.
+  standards (OPC UA, Sparkplug B, Modbus, CIP) are hand-written. The pages in
+  `docs/registry/`, and the text between `weaver` markers in the other pages,
+  are generated from `model/` by Weaver.
 
-Other folders used by the domain registries, such as `templates/` for doc
-generation, `policies/` for extra checks and `reference/` for reference
-implementations, will be added when they're needed.
+The docs templates come from
+[opentelemetry-weaver-packages](https://github.com/open-telemetry/opentelemetry-weaver-packages).
+Other folders used by the domain registries, such as `policies/` for extra
+checks and `reference/` for reference implementations, will be added when
+they're needed.
 
 The first definitions, common attributes (location, asset, device) and data
 quality, are planned as separate pull requests. See
@@ -71,9 +81,19 @@ This runs `weaver registry check` from the
 image against `model/`, with the core semantic conventions as a dependency.
 It needs network access to download them.
 
+## Generate the docs
+
+After changing `model/`, regenerate the docs and commit the result:
+
+    bash generate.sh                     # Docker
+    CONTAINER=podman bash generate.sh    # Podman
+
+When you bump the core semantic conventions in `model/manifest.yaml`, change the
+version in `.weaver.toml` too. Otherwise core attributes lose their links.
+
 ## Contributing
 
 Discuss proposals in
 [#11](https://github.com/otel-industrial/otel-industrial-resources/issues/11)
 or in `#otel-industrial` on CNCF Slack. Please keep one area per pull request,
-and run `check.sh` before opening it.
+and run `check.sh` and `generate.sh` before opening it.

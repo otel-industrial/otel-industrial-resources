@@ -1,0 +1,106 @@
+file_format: definition/2
+
+# Core metrics that carry industrial attributes, as mapped in
+# docs/linux-sysfs-sensors.md. Each refinement keeps the core metric's name,
+# instrument, unit and attributes, and adds the industrial attributes, plus
+# hw.type where the core metric doesn't have it.
+imports:
+  metrics:
+    - hw.energy
+    - hw.fan.speed
+    - hw.fan.speed.limit
+    - hw.power
+    - hw.status
+    - hw.temperature
+    - hw.temperature.limit
+    - hw.voltage
+    - hw.voltage.limit
+    - hw.voltage.nominal
+
+attribute_groups:
+  # Industrial attributes of a core metric that summarizes samples.
+  - id: metric_attributes.industrial.sensor.core_measurement
+    visibility: internal
+    attributes:
+      - ref: industrial.sensor.subsystem
+        requirement_level: required
+      - ref: industrial.sensor.axis
+        requirement_level:
+          conditionally_required: If the channel has an axis or quaternion component modifier.
+      - ref: industrial.sensor.modifier
+        requirement_level:
+          conditionally_required: If the channel has a modifier that is not an axis.
+      - ref: industrial.sensor.statistic
+        requirement_level:
+          conditionally_required: If the value summarizes samples taken in the collection interval.
+
+metric_refinements:
+  - id: industrial.sensor.hw.voltage
+    ref: hw.voltage
+    attributes:
+      - ref: hw.type
+        requirement_level: recommended
+      - ref_group: metric_attributes.industrial.sensor.core_measurement
+
+  - id: industrial.sensor.hw.temperature
+    ref: hw.temperature
+    attributes:
+      - ref: hw.type
+        requirement_level: recommended
+      - ref_group: metric_attributes.industrial.sensor.core_measurement
+
+  - id: industrial.sensor.hw.fan.speed
+    ref: hw.fan.speed
+    attributes:
+      - ref: hw.type
+        requirement_level: recommended
+      - ref_group: metric_attributes.industrial.sensor.core_measurement
+
+  - id: industrial.sensor.hw.power
+    ref: hw.power
+    attributes:
+      - ref_group: metric_attributes.industrial.sensor.core_measurement
+
+  - id: industrial.sensor.hw.energy
+    ref: hw.energy
+    attributes:
+      - ref: industrial.sensor.subsystem
+        requirement_level: required
+
+  - id: industrial.sensor.hw.voltage.nominal
+    ref: hw.voltage.nominal
+    attributes:
+      - ref: hw.type
+        requirement_level: recommended
+      - ref: industrial.sensor.subsystem
+        requirement_level: required
+
+  - id: industrial.sensor.hw.voltage.limit
+    ref: hw.voltage.limit
+    attributes:
+      - ref: hw.type
+        requirement_level: recommended
+      - ref: industrial.sensor.subsystem
+        requirement_level: required
+
+  - id: industrial.sensor.hw.fan.speed.limit
+    ref: hw.fan.speed.limit
+    attributes:
+      - ref: hw.type
+        requirement_level: recommended
+      - ref: industrial.sensor.subsystem
+        requirement_level: required
+
+  - id: industrial.sensor.hw.temperature.limit
+    ref: hw.temperature.limit
+    attributes:
+      - ref: hw.type
+        requirement_level: recommended
+      - ref: industrial.sensor.subsystem
+        requirement_level: required
+
+  - id: industrial.sensor.hw.status
+    ref: hw.status
+    attributes:
+      - ref: industrial.sensor.subsystem
+        requirement_level: required

@@ -1,0 +1,5 @@
+# Where the generated docs link for attributes defined by a dependency. The
+# version matches the core dependency in model/manifest.yaml. The hw.*
+# attributes are the only core ones this registry uses.
+[template.text_maps.upstream_docs]
+"https://opentelemetry.io/schemas/1.42.0" = "https://github.com/open-telemetry/semantic-conventions/blob/v1.42.0/docs/registry/attributes/hardware.md"

@@ -1,0 +1,427 @@
+file_format: definition/2
+
+attribute_groups:
+  # Attributes common to industrial sensor metrics.
+  - id: metric_attributes.industrial.sensor.common
+    visibility: internal
+    attributes:
+      - ref: hw.id
+        requirement_level: required
+      - ref: hw.name
+        requirement_level: recommended
+      - ref: hw.type
+        requirement_level:
+          recommended: When the core semantic conventions define a value for the component.
+      - ref: hw.sensor_location
+        requirement_level:
+          recommended: When the kernel exposes a label for the channel.
+      - ref: industrial.sensor.subsystem
+        requirement_level: required
+      - ref: industrial.sensor.axis
+        requirement_level:
+          conditionally_required: If the channel has an axis or quaternion component modifier.
+      - ref: industrial.sensor.modifier
+        requirement_level:
+          conditionally_required: If the channel has a modifier that is not an axis.
+
+  # Attributes of an industrial sensor metric that summarizes samples.
+  - id: metric_attributes.industrial.sensor.measurement
+    visibility: internal
+    attributes:
+      - ref_group: metric_attributes.industrial.sensor.common
+      - ref: industrial.sensor.statistic
+        requirement_level:
+          conditionally_required: If the value summarizes samples taken in the collection interval.
+
+  # Attributes of an industrial sensor limit metric. Limits come only from
+  # hwmon, which has no axis or modifier, so this group does not include the
+  # common group.
+  - id: metric_attributes.industrial.sensor.limit
+    visibility: internal
+    attributes:
+      - ref: hw.id
+        requirement_level: required
+      - ref: hw.name
+        requirement_level: recommended
+      - ref: hw.type
+        requirement_level:
+          recommended: When the core semantic conventions define a value for the component.
+      - ref: hw.sensor_location
+        requirement_level:
+          recommended: When the kernel exposes a label for the channel.
+      - ref: hw.limit_type
+        requirement_level: recommended
+      - ref: industrial.sensor.subsystem
+        requirement_level: required
+
+metrics:
+  - name: industrial.sensor.current
+    stability: development
+    brief: "Electric current."
+    instrument: gauge
+    unit: "A"
+    attributes:
+      - ref_group: metric_attributes.industrial.sensor.measurement
+
+  - name: industrial.sensor.altcurrent
+    stability: development
+    brief: "Alternating (AC) current."
+    instrument: gauge
+    unit: "A"
+    attributes:
+      - ref_group: metric_attributes.industrial.sensor.measurement
+
+  - name: industrial.sensor.altvoltage
+    stability: development
+    brief: "Alternating (AC) voltage."
+    instrument: gauge
+    unit: "V"
+    attributes:
+      - ref_group: metric_attributes.industrial.sensor.measurement
+
+  - name: industrial.sensor.acceleration
+    stability: development
+    brief: "Linear acceleration."
+    instrument: gauge
+    unit: "m/s2"
+    attributes:
+      - ref_group: metric_attributes.industrial.sensor.measurement
+
+  - name: industrial.sensor.angular_velocity
+    stability: development
+    brief: "Angular velocity."
+    instrument: gauge
+    unit: "rad/s"
+    attributes:
+      - ref_group: metric_attributes.industrial.sensor.measurement
+
+  - name: industrial.sensor.magnetic_field
+    stability: development
+    brief: "Magnetic flux density."
+    instrument: gauge
+    unit: "T"
+    attributes:
+      - ref_group: metric_attributes.industrial.sensor.measurement
+
+  - name: industrial.sensor.illuminance
+    stability: development
+    brief: "Illuminance."
+    instrument: gauge
+    unit: "lx"
+    attributes:
+      - ref_group: metric_attributes.industrial.sensor.measurement
+
+  - name: industrial.sensor.intensity
+    stability: development
+    brief: "Light intensity, in the device's own scale."
+    instrument: gauge
+    unit: "1"
+    attributes:
+      - ref_group: metric_attributes.industrial.sensor.measurement
+
+  - name: industrial.sensor.proximity
+    stability: development
+    brief: "Proximity of an object to the sensor."
+    instrument: gauge
+    unit: "m"
+    attributes:
+      - ref_group: metric_attributes.industrial.sensor.measurement
+
+  - name: industrial.sensor.inclination
+    stability: development
+    brief: "Inclination about an axis."
+    instrument: gauge
+    unit: "rad"
+    attributes:
+      - ref_group: metric_attributes.industrial.sensor.measurement
+
+  - name: industrial.sensor.rotation
+    stability: development
+    brief: "Rotation as an angle: Euler angle, or rotation from north."
+    instrument: gauge
+    unit: "rad"
+    attributes:
+      - ref_group: metric_attributes.industrial.sensor.measurement
+
+  - name: industrial.sensor.rotation.quaternion
+    stability: development
+    brief: "Rotation as a component of a unit quaternion."
+    instrument: gauge
+    unit: "1"
+    attributes:
+      - ref_group: metric_attributes.industrial.sensor.measurement
+
+  - name: industrial.sensor.angle
+    stability: development
+    brief: "Angle of rotation."
+    instrument: gauge
+    unit: "rad"
+    attributes:
+      - ref_group: metric_attributes.industrial.sensor.measurement
+
+  - name: industrial.sensor.capacitance
+    stability: development
+    brief: "Capacitance."
+    instrument: gauge
+    unit: "F"
+    attributes:
+      - ref_group: metric_attributes.industrial.sensor.measurement
+
+  - name: industrial.sensor.correlated_color_temperature
+    stability: development
+    brief: "Correlated color temperature of light."
+    instrument: gauge
+    unit: "K"
+    attributes:
+      - ref_group: metric_attributes.industrial.sensor.measurement
+
+  - name: industrial.sensor.color_temperature
+    stability: development
+    brief: "Color temperature of light."
+    instrument: gauge
+    unit: "K"
+    attributes:
+      - ref_group: metric_attributes.industrial.sensor.measurement
+
+  - name: industrial.sensor.pressure
+    stability: development
+    brief: "Pressure."
+    instrument: gauge
+    unit: "Pa"
+    attributes:
+      - ref_group: metric_attributes.industrial.sensor.measurement
+
+  - name: industrial.sensor.humidity
+    stability: development
+    brief: "Relative humidity, as a fraction from 0 to 1."
+    instrument: gauge
+    unit: "1"
+    attributes:
+      - ref_group: metric_attributes.industrial.sensor.measurement
+
+  - name: industrial.sensor.activity
+    stability: development
+    brief: "Confidence that an activity is taking place, from 0 to 1."
+    instrument: gauge
+    unit: "1"
+    attributes:
+      - ref_group: metric_attributes.industrial.sensor.measurement
+
+  - name: industrial.sensor.steps
+    stability: development
+    brief: "Steps counted since the counter was last reset."
+    instrument: counter
+    unit: "{step}"
+    attributes:
+      - ref_group: metric_attributes.industrial.sensor.common
+
+  - name: industrial.sensor.distance
+    stability: development
+    brief: "Distance."
+    instrument: gauge
+    unit: "m"
+    attributes:
+      - ref_group: metric_attributes.industrial.sensor.measurement
+
+  - name: industrial.sensor.velocity
+    stability: development
+    brief: "Linear velocity."
+    instrument: gauge
+    unit: "m/s"
+    attributes:
+      - ref_group: metric_attributes.industrial.sensor.measurement
+
+  - name: industrial.sensor.concentration
+    stability: development
+    brief: "Concentration of a substance, as a fraction from 0 to 1."
+    instrument: gauge
+    unit: "1"
+    attributes:
+      - ref_group: metric_attributes.industrial.sensor.measurement
+
+  - name: industrial.sensor.resistance
+    stability: development
+    brief: "Electrical resistance."
+    instrument: gauge
+    unit: "Ohm"
+    attributes:
+      - ref_group: metric_attributes.industrial.sensor.measurement
+
+  - name: industrial.sensor.ph
+    stability: development
+    brief: "Acidity or basicity (pH)."
+    instrument: gauge
+    unit: "[pH]"
+    attributes:
+      - ref_group: metric_attributes.industrial.sensor.measurement
+
+  - name: industrial.sensor.uv_index
+    stability: development
+    brief: "UV index."
+    instrument: gauge
+    unit: "1"
+    attributes:
+      - ref_group: metric_attributes.industrial.sensor.measurement
+
+  - name: industrial.sensor.electrical_conductivity
+    stability: development
+    brief: "Electrical conductivity."
+    instrument: gauge
+    unit: "S/m"
+    attributes:
+      - ref_group: metric_attributes.industrial.sensor.measurement
+
+  - name: industrial.sensor.count
+    stability: development
+    brief: "Counter device count."
+    instrument: updowncounter
+    unit: "{count}"
+    attributes:
+      - ref_group: metric_attributes.industrial.sensor.common
+
+  - name: industrial.sensor.gravity
+    stability: development
+    brief: "Gravitational acceleration."
+    instrument: gauge
+    unit: "m/s2"
+    attributes:
+      - ref_group: metric_attributes.industrial.sensor.measurement
+
+  - name: industrial.sensor.position_relative
+    stability: development
+    brief: "Position relative to the size of the sensing surface, from 0 to 1."
+    instrument: gauge
+    unit: "1"
+    attributes:
+      - ref_group: metric_attributes.industrial.sensor.measurement
+
+  - name: industrial.sensor.phase
+    stability: development
+    brief: "Phase difference."
+    instrument: gauge
+    unit: "rad"
+    attributes:
+      - ref_group: metric_attributes.industrial.sensor.measurement
+
+  - name: industrial.sensor.mass_concentration
+    stability: development
+    brief: "Mass concentration, for example of particulate matter."
+    instrument: gauge
+    unit: "g/m3"
+    attributes:
+      - ref_group: metric_attributes.industrial.sensor.measurement
+
+  - name: industrial.sensor.delta_angle
+    stability: development
+    brief: "Angular displacement between two consecutive device samples."
+    instrument: gauge
+    unit: "rad"
+    attributes:
+      - ref_group: metric_attributes.industrial.sensor.measurement
+
+  - name: industrial.sensor.delta_velocity
+    stability: development
+    brief: "Change in linear velocity between two consecutive device samples."
+    instrument: gauge
+    unit: "m/s"
+    attributes:
+      - ref_group: metric_attributes.industrial.sensor.measurement
+
+  - name: industrial.sensor.chromaticity
+    stability: development
+    brief: "CIE 1931 chromaticity coordinate."
+    instrument: gauge
+    unit: "1"
+    attributes:
+      - ref_group: metric_attributes.industrial.sensor.measurement
+
+  - name: industrial.sensor.attention
+    stability: development
+    brief: "Attention of the user to the system, from 0 to 1."
+    instrument: gauge
+    unit: "1"
+    attributes:
+      - ref_group: metric_attributes.industrial.sensor.measurement
+
+  - name: industrial.sensor.coverage
+    stability: development
+    brief: "Fraction of the sensing element covered, from 0 to 1."
+    instrument: gauge
+    unit: "1"
+    attributes:
+      - ref_group: metric_attributes.industrial.sensor.measurement
+
+  - name: industrial.sensor.volume_flow
+    stability: development
+    brief: "Volumetric flow rate."
+    instrument: gauge
+    unit: "m3/s"
+    attributes:
+      - ref_group: metric_attributes.industrial.sensor.measurement
+
+  - name: industrial.sensor.frequency
+    stability: development
+    brief: "Frequency."
+    instrument: gauge
+    unit: "Hz"
+    attributes:
+      - ref_group: metric_attributes.industrial.sensor.measurement
+
+  - name: industrial.sensor.pwm
+    stability: development
+    brief: "Pulse width modulation duty cycle, from 0 to 1."
+    instrument: gauge
+    unit: "1"
+    attributes:
+      - ref_group: metric_attributes.industrial.sensor.measurement
+
+  - name: industrial.sensor.fan.target
+    stability: development
+    brief: "Target fan speed."
+    instrument: gauge
+    unit: "rpm"
+    attributes:
+      - ref_group: metric_attributes.industrial.sensor.common
+
+  - name: industrial.sensor.current.limit
+    stability: development
+    brief: "Current limit."
+    instrument: gauge
+    unit: "A"
+    attributes:
+      - ref_group: metric_attributes.industrial.sensor.limit
+
+  - name: industrial.sensor.humidity.limit
+    stability: development
+    brief: "Relative humidity limit, as a fraction from 0 to 1."
+    instrument: gauge
+    unit: "1"
+    attributes:
+      - ref_group: metric_attributes.industrial.sensor.limit
+
+  - name: industrial.sensor.power.limit
+    stability: development
+    brief: "Power limit."
+    instrument: gauge
+    unit: "W"
+    attributes:
+      - ref_group: metric_attributes.industrial.sensor.limit
+
+  - name: industrial.sensor.samples
+    stability: development
+    brief: "Number of samples taken from a sensor channel in the collection interval."
+    note: >
+      The population behind each `industrial.sensor.statistic` value of the
+      channel.
+    instrument: gauge
+    unit: "{sample}"
+    attributes:
+      - ref_group: metric_attributes.industrial.sensor.common
+
+  - name: industrial.sensor.samples.dropped
+    stability: development
+    brief: "Number of samples lost to buffer overruns."
+    instrument: counter
+    unit: "{sample}"
+    attributes:
+      - ref_group: metric_attributes.industrial.sensor.common
