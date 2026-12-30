@@ -8,7 +8,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
-WEAVER_VERSION=v0.24.2
+. ./versions.env
 ENGINE="${CONTAINER:-docker}"
 
 "$ENGINE" run --rm \
