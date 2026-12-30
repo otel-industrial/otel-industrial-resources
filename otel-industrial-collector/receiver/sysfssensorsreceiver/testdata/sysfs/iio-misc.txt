@@ -1,0 +1,23 @@
+# Synthetic values per the drivers' formulas, not a hardware capture.
+# Synthetic IIO devices for the cases the drivers above lack. Attribute names
+# follow Documentation/ABI/testing/sysfs-bus-iio; values are made up.
+#   iio:device3  an orientation sensor: in_rot_quaternion_raw holds "x y z w"
+#                (sysfs-bus-iio) with a scale of 1e-6, so a 90 degree turn
+#                about z is (0, 0, 0.707107, 0.707107); plus Euler yaw in
+#                degrees.
+#   iio:device4  a light sensor: in_intensity_ir_raw and a processed
+#                in_illuminance_input.
+#   iio:device5  a device with no name file and no parent device (a plain
+#                directory, not a link into /sys/devices).
+l bus/iio/devices/iio:device3 ../../../devices/platform/orient/iio:device3
+f devices/platform/orient/iio:device3/name orient
+f devices/platform/orient/iio:device3/in_rot_quaternion_raw 0 0 707107 707107
+f devices/platform/orient/iio:device3/in_rot_quaternion_scale 0.000001
+f devices/platform/orient/iio:device3/in_rot_yaw_raw 90
+l bus/iio/devices/iio:device4 ../../../devices/platform/light/iio:device4
+f devices/platform/light/iio:device4/name light
+f devices/platform/light/iio:device4/in_intensity_ir_raw 321
+f devices/platform/light/iio:device4/in_illuminance_input 250
+f devices/platform/light/iio:device4/in_illuminance_scale 99
+f bus/iio/devices/iio:device5/in_temp_raw 21500
+f bus/iio/devices/iio:device5/in_temp_scale 1

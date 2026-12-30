@@ -1,0 +1,200 @@
+f devices/LNXSYSTM:00/LNXSYBUS:00/PNP0C0A:00/power_supply/BAT0/hwmon1/curr1_input 3997
+f devices/LNXSYSTM:00/LNXSYBUS:00/PNP0C0A:00/power_supply/BAT0/hwmon1/in0_input 12695
+f devices/LNXSYSTM:00/LNXSYBUS:00/PNP0C0A:00/power_supply/BAT0/hwmon1/name BAT0
+f devices/LNXSYSTM:00/LNXSYBUS:00/PNP0C0A:00/power_supply/BAT0/hwmon1/temp1_input 30100
+f devices/LNXSYSTM:00/LNXSYBUS:00/PNP0C0A:00/power_supply/BAT0/hwmon1/temp1_label temp
+f devices/pci0000:00/0000:00:06.0/0000:01:00.0/nvme/nvme0/hwmon2/name nvme
+f devices/pci0000:00/0000:00:06.0/0000:01:00.0/nvme/nvme0/hwmon2/temp1_alarm 0
+f devices/pci0000:00/0000:00:06.0/0000:01:00.0/nvme/nvme0/hwmon2/temp1_crit 84850
+f devices/pci0000:00/0000:00:06.0/0000:01:00.0/nvme/nvme0/hwmon2/temp1_input 35850
+f devices/pci0000:00/0000:00:06.0/0000:01:00.0/nvme/nvme0/hwmon2/temp1_label Composite
+f devices/pci0000:00/0000:00:06.0/0000:01:00.0/nvme/nvme0/hwmon2/temp1_max 82850
+f devices/pci0000:00/0000:00:06.0/0000:01:00.0/nvme/nvme0/hwmon2/temp1_min -150
+f devices/pci0000:00/0000:00:06.0/0000:01:00.0/nvme/nvme0/hwmon2/temp2_input 30850
+f devices/pci0000:00/0000:00:06.0/0000:01:00.0/nvme/nvme0/hwmon2/temp2_label Sensor 1
+f devices/pci0000:00/0000:00:06.0/0000:01:00.0/nvme/nvme0/hwmon2/temp2_max 65261850
+f devices/pci0000:00/0000:00:06.0/0000:01:00.0/nvme/nvme0/hwmon2/temp2_min -273150
+f devices/pci0000:00/0000:00:06.0/0000:01:00.0/nvme/nvme0/hwmon2/temp3_input 31850
+f devices/pci0000:00/0000:00:06.0/0000:01:00.0/nvme/nvme0/hwmon2/temp3_label Sensor 2
+f devices/pci0000:00/0000:00:06.0/0000:01:00.0/nvme/nvme0/hwmon2/temp3_max 65261850
+f devices/pci0000:00/0000:00:06.0/0000:01:00.0/nvme/nvme0/hwmon2/temp3_min -273150
+f devices/platform/ACPI0003:00/power_supply/AC/hwmon0/name AC
+f devices/platform/PNP0C14:06/wmi_bus/wmi_bus-PNP0C14:06/F1DDEE52-063C-4784-A11E-8A06684B9B01/hwmon/hwmon6/fan1_input 1437
+f devices/platform/PNP0C14:06/wmi_bus/wmi_bus-PNP0C14:06/F1DDEE52-063C-4784-A11E-8A06684B9B01/hwmon/hwmon6/fan1_max 4200
+f devices/platform/PNP0C14:06/wmi_bus/wmi_bus-PNP0C14:06/F1DDEE52-063C-4784-A11E-8A06684B9B01/hwmon/hwmon6/fan1_min 0
+f devices/platform/PNP0C14:06/wmi_bus/wmi_bus-PNP0C14:06/F1DDEE52-063C-4784-A11E-8A06684B9B01/hwmon/hwmon6/fan1_target 2400
+f devices/platform/PNP0C14:06/wmi_bus/wmi_bus-PNP0C14:06/F1DDEE52-063C-4784-A11E-8A06684B9B01/hwmon/hwmon6/fan2_input 1438
+f devices/platform/PNP0C14:06/wmi_bus/wmi_bus-PNP0C14:06/F1DDEE52-063C-4784-A11E-8A06684B9B01/hwmon/hwmon6/fan2_max 4200
+f devices/platform/PNP0C14:06/wmi_bus/wmi_bus-PNP0C14:06/F1DDEE52-063C-4784-A11E-8A06684B9B01/hwmon/hwmon6/fan2_min 0
+f devices/platform/PNP0C14:06/wmi_bus/wmi_bus-PNP0C14:06/F1DDEE52-063C-4784-A11E-8A06684B9B01/hwmon/hwmon6/fan2_target 2400
+f devices/platform/PNP0C14:06/wmi_bus/wmi_bus-PNP0C14:06/F1DDEE52-063C-4784-A11E-8A06684B9B01/hwmon/hwmon6/name dell_smm
+f devices/platform/PNP0C14:06/wmi_bus/wmi_bus-PNP0C14:06/F1DDEE52-063C-4784-A11E-8A06684B9B01/hwmon/hwmon6/pwm1 128
+f devices/platform/PNP0C14:06/wmi_bus/wmi_bus-PNP0C14:06/F1DDEE52-063C-4784-A11E-8A06684B9B01/hwmon/hwmon6/pwm2 128
+f devices/platform/PNP0C14:06/wmi_bus/wmi_bus-PNP0C14:06/F1DDEE52-063C-4784-A11E-8A06684B9B01/hwmon/hwmon6/temp1_input 37000
+f devices/platform/PNP0C14:06/wmi_bus/wmi_bus-PNP0C14:06/F1DDEE52-063C-4784-A11E-8A06684B9B01/hwmon/hwmon6/temp2_input 31000
+f devices/platform/PNP0C14:06/wmi_bus/wmi_bus-PNP0C14:06/F1DDEE52-063C-4784-A11E-8A06684B9B01/hwmon/hwmon6/temp3_input 32000
+f devices/platform/PNP0C14:06/wmi_bus/wmi_bus-PNP0C14:06/F1DDEE52-063C-4784-A11E-8A06684B9B01/hwmon/hwmon6/temp4_input 44000
+f devices/platform/PNP0C14:06/wmi_bus/wmi_bus-PNP0C14:06/F1DDEE52-063C-4784-A11E-8A06684B9B01/hwmon/hwmon6/temp5_input 0
+f devices/platform/PNP0C14:06/wmi_bus/wmi_bus-PNP0C14:06/F1DDEE52-063C-4784-A11E-8A06684B9B01/hwmon/hwmon6/temp6_input 0
+f devices/platform/PNP0C14:06/wmi_bus/wmi_bus-PNP0C14:06/F1DDEE52-063C-4784-A11E-8A06684B9B01/hwmon/hwmon6/temp7_input 25000
+f devices/platform/PNP0C14:06/wmi_bus/wmi_bus-PNP0C14:06/F1DDEE52-063C-4784-A11E-8A06684B9B01/hwmon/hwmon6/temp8_input 0
+f devices/platform/PNP0C14:06/wmi_bus/wmi_bus-PNP0C14:06/F1DDEE52-063C-4784-A11E-8A06684B9B01/hwmon/hwmon6/temp9_input 30000
+f devices/platform/PNP0C14:07/wmi_bus/wmi_bus-PNP0C14:07/8A42EA14-4F2A-FD45-6422-0087F7A7E608/hwmon/hwmon5/fan1_input 1420
+f devices/platform/PNP0C14:07/wmi_bus/wmi_bus-PNP0C14:07/8A42EA14-4F2A-FD45-6422-0087F7A7E608/hwmon/hwmon5/fan1_label CPU Fan
+f devices/platform/PNP0C14:07/wmi_bus/wmi_bus-PNP0C14:07/8A42EA14-4F2A-FD45-6422-0087F7A7E608/hwmon/hwmon5/fan2_input 1424
+f devices/platform/PNP0C14:07/wmi_bus/wmi_bus-PNP0C14:07/8A42EA14-4F2A-FD45-6422-0087F7A7E608/hwmon/hwmon5/fan2_label Video Fan
+f devices/platform/PNP0C14:07/wmi_bus/wmi_bus-PNP0C14:07/8A42EA14-4F2A-FD45-6422-0087F7A7E608/hwmon/hwmon5/name dell_ddv
+f devices/platform/PNP0C14:07/wmi_bus/wmi_bus-PNP0C14:07/8A42EA14-4F2A-FD45-6422-0087F7A7E608/hwmon/hwmon5/temp1_input 37000
+f devices/platform/PNP0C14:07/wmi_bus/wmi_bus-PNP0C14:07/8A42EA14-4F2A-FD45-6422-0087F7A7E608/hwmon/hwmon5/temp1_label CPU
+f devices/platform/PNP0C14:07/wmi_bus/wmi_bus-PNP0C14:07/8A42EA14-4F2A-FD45-6422-0087F7A7E608/hwmon/hwmon5/temp1_max 0
+f devices/platform/PNP0C14:07/wmi_bus/wmi_bus-PNP0C14:07/8A42EA14-4F2A-FD45-6422-0087F7A7E608/hwmon/hwmon5/temp1_min 0
+f devices/platform/PNP0C14:07/wmi_bus/wmi_bus-PNP0C14:07/8A42EA14-4F2A-FD45-6422-0087F7A7E608/hwmon/hwmon5/temp2_input 31000
+f devices/platform/PNP0C14:07/wmi_bus/wmi_bus-PNP0C14:07/8A42EA14-4F2A-FD45-6422-0087F7A7E608/hwmon/hwmon5/temp2_label Other
+f devices/platform/PNP0C14:07/wmi_bus/wmi_bus-PNP0C14:07/8A42EA14-4F2A-FD45-6422-0087F7A7E608/hwmon/hwmon5/temp2_max 0
+f devices/platform/PNP0C14:07/wmi_bus/wmi_bus-PNP0C14:07/8A42EA14-4F2A-FD45-6422-0087F7A7E608/hwmon/hwmon5/temp2_min 0
+f devices/platform/PNP0C14:07/wmi_bus/wmi_bus-PNP0C14:07/8A42EA14-4F2A-FD45-6422-0087F7A7E608/hwmon/hwmon5/temp3_input 33000
+f devices/platform/PNP0C14:07/wmi_bus/wmi_bus-PNP0C14:07/8A42EA14-4F2A-FD45-6422-0087F7A7E608/hwmon/hwmon5/temp3_label Ambient
+f devices/platform/PNP0C14:07/wmi_bus/wmi_bus-PNP0C14:07/8A42EA14-4F2A-FD45-6422-0087F7A7E608/hwmon/hwmon5/temp3_max 0
+f devices/platform/PNP0C14:07/wmi_bus/wmi_bus-PNP0C14:07/8A42EA14-4F2A-FD45-6422-0087F7A7E608/hwmon/hwmon5/temp3_min 0
+f devices/platform/PNP0C14:07/wmi_bus/wmi_bus-PNP0C14:07/8A42EA14-4F2A-FD45-6422-0087F7A7E608/hwmon/hwmon5/temp4_input 44000
+f devices/platform/PNP0C14:07/wmi_bus/wmi_bus-PNP0C14:07/8A42EA14-4F2A-FD45-6422-0087F7A7E608/hwmon/hwmon5/temp4_label Other
+f devices/platform/PNP0C14:07/wmi_bus/wmi_bus-PNP0C14:07/8A42EA14-4F2A-FD45-6422-0087F7A7E608/hwmon/hwmon5/temp4_max 0
+f devices/platform/PNP0C14:07/wmi_bus/wmi_bus-PNP0C14:07/8A42EA14-4F2A-FD45-6422-0087F7A7E608/hwmon/hwmon5/temp4_min 0
+f devices/platform/PNP0C14:07/wmi_bus/wmi_bus-PNP0C14:07/8A42EA14-4F2A-FD45-6422-0087F7A7E608/hwmon/hwmon5/temp5_input 0
+f devices/platform/PNP0C14:07/wmi_bus/wmi_bus-PNP0C14:07/8A42EA14-4F2A-FD45-6422-0087F7A7E608/hwmon/hwmon5/temp5_label Unknown
+f devices/platform/PNP0C14:07/wmi_bus/wmi_bus-PNP0C14:07/8A42EA14-4F2A-FD45-6422-0087F7A7E608/hwmon/hwmon5/temp5_max 0
+f devices/platform/PNP0C14:07/wmi_bus/wmi_bus-PNP0C14:07/8A42EA14-4F2A-FD45-6422-0087F7A7E608/hwmon/hwmon5/temp5_min 0
+f devices/platform/PNP0C14:07/wmi_bus/wmi_bus-PNP0C14:07/8A42EA14-4F2A-FD45-6422-0087F7A7E608/hwmon/hwmon5/temp6_input 0
+f devices/platform/PNP0C14:07/wmi_bus/wmi_bus-PNP0C14:07/8A42EA14-4F2A-FD45-6422-0087F7A7E608/hwmon/hwmon5/temp6_label Unknown
+f devices/platform/PNP0C14:07/wmi_bus/wmi_bus-PNP0C14:07/8A42EA14-4F2A-FD45-6422-0087F7A7E608/hwmon/hwmon5/temp6_max 0
+f devices/platform/PNP0C14:07/wmi_bus/wmi_bus-PNP0C14:07/8A42EA14-4F2A-FD45-6422-0087F7A7E608/hwmon/hwmon5/temp6_min 0
+f devices/platform/PNP0C14:07/wmi_bus/wmi_bus-PNP0C14:07/8A42EA14-4F2A-FD45-6422-0087F7A7E608/hwmon/hwmon5/temp7_input 25000
+f devices/platform/PNP0C14:07/wmi_bus/wmi_bus-PNP0C14:07/8A42EA14-4F2A-FD45-6422-0087F7A7E608/hwmon/hwmon5/temp7_label Other
+f devices/platform/PNP0C14:07/wmi_bus/wmi_bus-PNP0C14:07/8A42EA14-4F2A-FD45-6422-0087F7A7E608/hwmon/hwmon5/temp7_max 0
+f devices/platform/PNP0C14:07/wmi_bus/wmi_bus-PNP0C14:07/8A42EA14-4F2A-FD45-6422-0087F7A7E608/hwmon/hwmon5/temp7_min 0
+f devices/platform/PNP0C14:07/wmi_bus/wmi_bus-PNP0C14:07/8A42EA14-4F2A-FD45-6422-0087F7A7E608/hwmon/hwmon5/temp8_input 0
+f devices/platform/PNP0C14:07/wmi_bus/wmi_bus-PNP0C14:07/8A42EA14-4F2A-FD45-6422-0087F7A7E608/hwmon/hwmon5/temp8_label Unknown
+f devices/platform/PNP0C14:07/wmi_bus/wmi_bus-PNP0C14:07/8A42EA14-4F2A-FD45-6422-0087F7A7E608/hwmon/hwmon5/temp8_max 0
+f devices/platform/PNP0C14:07/wmi_bus/wmi_bus-PNP0C14:07/8A42EA14-4F2A-FD45-6422-0087F7A7E608/hwmon/hwmon5/temp8_min 0
+f devices/platform/PNP0C14:07/wmi_bus/wmi_bus-PNP0C14:07/8A42EA14-4F2A-FD45-6422-0087F7A7E608/hwmon/hwmon5/temp9_input 30000
+f devices/platform/PNP0C14:07/wmi_bus/wmi_bus-PNP0C14:07/8A42EA14-4F2A-FD45-6422-0087F7A7E608/hwmon/hwmon5/temp9_label Unknown
+f devices/platform/PNP0C14:07/wmi_bus/wmi_bus-PNP0C14:07/8A42EA14-4F2A-FD45-6422-0087F7A7E608/hwmon/hwmon5/temp9_max 0
+f devices/platform/PNP0C14:07/wmi_bus/wmi_bus-PNP0C14:07/8A42EA14-4F2A-FD45-6422-0087F7A7E608/hwmon/hwmon5/temp9_min 0
+f devices/platform/USBC000:00/power_supply/ucsi-source-psy-USBC000:001/hwmon3/curr1_input 0
+f devices/platform/USBC000:00/power_supply/ucsi-source-psy-USBC000:001/hwmon3/curr1_max 0
+f devices/platform/USBC000:00/power_supply/ucsi-source-psy-USBC000:001/hwmon3/in0_input 5000
+f devices/platform/USBC000:00/power_supply/ucsi-source-psy-USBC000:001/hwmon3/in0_max 5000
+f devices/platform/USBC000:00/power_supply/ucsi-source-psy-USBC000:001/hwmon3/in0_min 5000
+f devices/platform/USBC000:00/power_supply/ucsi-source-psy-USBC000:001/hwmon3/name ucsi_source_psy_USBC000:001
+f devices/platform/USBC000:00/power_supply/ucsi-source-psy-USBC000:002/hwmon4/curr1_input 6500
+f devices/platform/USBC000:00/power_supply/ucsi-source-psy-USBC000:002/hwmon4/curr1_max 6500
+f devices/platform/USBC000:00/power_supply/ucsi-source-psy-USBC000:002/hwmon4/in0_input 20000
+f devices/platform/USBC000:00/power_supply/ucsi-source-psy-USBC000:002/hwmon4/in0_max 20000
+f devices/platform/USBC000:00/power_supply/ucsi-source-psy-USBC000:002/hwmon4/in0_min 5000
+f devices/platform/USBC000:00/power_supply/ucsi-source-psy-USBC000:002/hwmon4/name ucsi_source_psy_USBC000:002
+f devices/platform/coretemp.0/hwmon/hwmon7/name coretemp
+f devices/platform/coretemp.0/hwmon/hwmon7/temp10_crit 105000
+f devices/platform/coretemp.0/hwmon/hwmon7/temp10_crit_alarm 0
+f devices/platform/coretemp.0/hwmon/hwmon7/temp10_input 34000
+f devices/platform/coretemp.0/hwmon/hwmon7/temp10_label Core 8
+f devices/platform/coretemp.0/hwmon/hwmon7/temp10_max 105000
+f devices/platform/coretemp.0/hwmon/hwmon7/temp11_crit 105000
+f devices/platform/coretemp.0/hwmon/hwmon7/temp11_crit_alarm 0
+f devices/platform/coretemp.0/hwmon/hwmon7/temp11_input 36000
+f devices/platform/coretemp.0/hwmon/hwmon7/temp11_label Core 9
+f devices/platform/coretemp.0/hwmon/hwmon7/temp11_max 105000
+f devices/platform/coretemp.0/hwmon/hwmon7/temp12_crit 105000
+f devices/platform/coretemp.0/hwmon/hwmon7/temp12_crit_alarm 0
+f devices/platform/coretemp.0/hwmon/hwmon7/temp12_input 36000
+f devices/platform/coretemp.0/hwmon/hwmon7/temp12_label Core 10
+f devices/platform/coretemp.0/hwmon/hwmon7/temp12_max 105000
+f devices/platform/coretemp.0/hwmon/hwmon7/temp13_crit 105000
+f devices/platform/coretemp.0/hwmon/hwmon7/temp13_crit_alarm 0
+f devices/platform/coretemp.0/hwmon/hwmon7/temp13_input 36000
+f devices/platform/coretemp.0/hwmon/hwmon7/temp13_label Core 11
+f devices/platform/coretemp.0/hwmon/hwmon7/temp13_max 105000
+f devices/platform/coretemp.0/hwmon/hwmon7/temp14_crit 105000
+f devices/platform/coretemp.0/hwmon/hwmon7/temp14_crit_alarm 0
+f devices/platform/coretemp.0/hwmon/hwmon7/temp14_input 32000
+f devices/platform/coretemp.0/hwmon/hwmon7/temp14_label Core 12
+f devices/platform/coretemp.0/hwmon/hwmon7/temp14_max 105000
+f devices/platform/coretemp.0/hwmon/hwmon7/temp15_crit 105000
+f devices/platform/coretemp.0/hwmon/hwmon7/temp15_crit_alarm 0
+f devices/platform/coretemp.0/hwmon/hwmon7/temp15_input 32000
+f devices/platform/coretemp.0/hwmon/hwmon7/temp15_label Core 13
+f devices/platform/coretemp.0/hwmon/hwmon7/temp15_max 105000
+f devices/platform/coretemp.0/hwmon/hwmon7/temp16_crit 105000
+f devices/platform/coretemp.0/hwmon/hwmon7/temp16_crit_alarm 0
+f devices/platform/coretemp.0/hwmon/hwmon7/temp16_input 32000
+f devices/platform/coretemp.0/hwmon/hwmon7/temp16_label Core 14
+f devices/platform/coretemp.0/hwmon/hwmon7/temp16_max 105000
+f devices/platform/coretemp.0/hwmon/hwmon7/temp17_crit 105000
+f devices/platform/coretemp.0/hwmon/hwmon7/temp17_crit_alarm 0
+f devices/platform/coretemp.0/hwmon/hwmon7/temp17_input 32000
+f devices/platform/coretemp.0/hwmon/hwmon7/temp17_label Core 15
+f devices/platform/coretemp.0/hwmon/hwmon7/temp17_max 105000
+f devices/platform/coretemp.0/hwmon/hwmon7/temp18_crit 105000
+f devices/platform/coretemp.0/hwmon/hwmon7/temp18_crit_alarm 0
+f devices/platform/coretemp.0/hwmon/hwmon7/temp18_input 36000
+f devices/platform/coretemp.0/hwmon/hwmon7/temp18_label Core 16
+f devices/platform/coretemp.0/hwmon/hwmon7/temp18_max 105000
+f devices/platform/coretemp.0/hwmon/hwmon7/temp1_crit 105000
+f devices/platform/coretemp.0/hwmon/hwmon7/temp1_crit_alarm 0
+f devices/platform/coretemp.0/hwmon/hwmon7/temp1_input 38000
+f devices/platform/coretemp.0/hwmon/hwmon7/temp1_label Package id 0
+f devices/platform/coretemp.0/hwmon/hwmon7/temp1_max 105000
+f devices/platform/coretemp.0/hwmon/hwmon7/temp22_crit 105000
+f devices/platform/coretemp.0/hwmon/hwmon7/temp22_crit_alarm 0
+f devices/platform/coretemp.0/hwmon/hwmon7/temp22_input 36000
+f devices/platform/coretemp.0/hwmon/hwmon7/temp22_label Core 20
+f devices/platform/coretemp.0/hwmon/hwmon7/temp22_max 105000
+f devices/platform/coretemp.0/hwmon/hwmon7/temp26_crit 105000
+f devices/platform/coretemp.0/hwmon/hwmon7/temp26_crit_alarm 0
+f devices/platform/coretemp.0/hwmon/hwmon7/temp26_input 36000
+f devices/platform/coretemp.0/hwmon/hwmon7/temp26_label Core 24
+f devices/platform/coretemp.0/hwmon/hwmon7/temp26_max 105000
+f devices/platform/coretemp.0/hwmon/hwmon7/temp2_crit 105000
+f devices/platform/coretemp.0/hwmon/hwmon7/temp2_crit_alarm 0
+f devices/platform/coretemp.0/hwmon/hwmon7/temp2_input 36000
+f devices/platform/coretemp.0/hwmon/hwmon7/temp2_label Core 0
+f devices/platform/coretemp.0/hwmon/hwmon7/temp2_max 105000
+f devices/platform/coretemp.0/hwmon/hwmon7/temp30_crit 105000
+f devices/platform/coretemp.0/hwmon/hwmon7/temp30_crit_alarm 0
+f devices/platform/coretemp.0/hwmon/hwmon7/temp30_input 36000
+f devices/platform/coretemp.0/hwmon/hwmon7/temp30_label Core 28
+f devices/platform/coretemp.0/hwmon/hwmon7/temp30_max 105000
+f devices/platform/coretemp.0/hwmon/hwmon7/temp34_crit 105000
+f devices/platform/coretemp.0/hwmon/hwmon7/temp34_crit_alarm 0
+f devices/platform/coretemp.0/hwmon/hwmon7/temp34_input 31000
+f devices/platform/coretemp.0/hwmon/hwmon7/temp34_label Core 32
+f devices/platform/coretemp.0/hwmon/hwmon7/temp34_max 105000
+f devices/platform/coretemp.0/hwmon/hwmon7/temp35_crit 105000
+f devices/platform/coretemp.0/hwmon/hwmon7/temp35_crit_alarm 0
+f devices/platform/coretemp.0/hwmon/hwmon7/temp35_input 31000
+f devices/platform/coretemp.0/hwmon/hwmon7/temp35_label Core 33
+f devices/platform/coretemp.0/hwmon/hwmon7/temp35_max 105000
+f devices/platform/coretemp.0/hwmon/hwmon7/temp6_crit 105000
+f devices/platform/coretemp.0/hwmon/hwmon7/temp6_crit_alarm 0
+f devices/platform/coretemp.0/hwmon/hwmon7/temp6_input 36000
+f devices/platform/coretemp.0/hwmon/hwmon7/temp6_label Core 4
+f devices/platform/coretemp.0/hwmon/hwmon7/temp6_max 105000
+f devices/virtual/thermal/thermal_zone8/hwmon8/name iwlwifi_1
+f devices/virtual/thermal/thermal_zone8/hwmon8/temp1_input 41000
+l class/hwmon/hwmon0 ../../devices/platform/ACPI0003:00/power_supply/AC/hwmon0
+l class/hwmon/hwmon1 ../../devices/LNXSYSTM:00/LNXSYBUS:00/PNP0C0A:00/power_supply/BAT0/hwmon1
+l class/hwmon/hwmon2 ../../devices/pci0000:00/0000:00:06.0/0000:01:00.0/nvme/nvme0/hwmon2
+l class/hwmon/hwmon3 ../../devices/platform/USBC000:00/power_supply/ucsi-source-psy-USBC000:001/hwmon3
+l class/hwmon/hwmon4 ../../devices/platform/USBC000:00/power_supply/ucsi-source-psy-USBC000:002/hwmon4
+l class/hwmon/hwmon5 ../../devices/platform/PNP0C14:07/wmi_bus/wmi_bus-PNP0C14:07/8A42EA14-4F2A-FD45-6422-0087F7A7E608/hwmon/hwmon5
+l class/hwmon/hwmon6 ../../devices/platform/PNP0C14:06/wmi_bus/wmi_bus-PNP0C14:06/F1DDEE52-063C-4784-A11E-8A06684B9B01/hwmon/hwmon6
+l class/hwmon/hwmon7 ../../devices/platform/coretemp.0/hwmon/hwmon7
+l class/hwmon/hwmon8 ../../devices/virtual/thermal/thermal_zone8/hwmon8
+l devices/LNXSYSTM:00/LNXSYBUS:00/PNP0C0A:00/power_supply/BAT0/hwmon1/device ../../BAT0
+l devices/pci0000:00/0000:00:06.0/0000:01:00.0/nvme/nvme0/hwmon2/device ../../nvme0
+l devices/platform/ACPI0003:00/power_supply/AC/hwmon0/device ../../AC
+l devices/platform/PNP0C14:06/wmi_bus/wmi_bus-PNP0C14:06/F1DDEE52-063C-4784-A11E-8A06684B9B01/hwmon/hwmon6/device ../../../F1DDEE52-063C-4784-A11E-8A06684B9B01
+l devices/platform/PNP0C14:07/wmi_bus/wmi_bus-PNP0C14:07/8A42EA14-4F2A-FD45-6422-0087F7A7E608/hwmon/hwmon5/device ../../../8A42EA14-4F2A-FD45-6422-0087F7A7E608
+l devices/platform/USBC000:00/power_supply/ucsi-source-psy-USBC000:001/hwmon3/device ../../ucsi-source-psy-USBC000:001
+l devices/platform/USBC000:00/power_supply/ucsi-source-psy-USBC000:002/hwmon4/device ../../ucsi-source-psy-USBC000:002
+l devices/platform/coretemp.0/hwmon/hwmon7/device ../../../coretemp.0
+l devices/virtual/thermal/thermal_zone8/hwmon8/device ../../thermal_zone8
